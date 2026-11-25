@@ -1,5 +1,5 @@
 why: writes the pre-registration below the first key; the checks and a reader look for it above
-expect: no comment line above the first key starts ['Unit:', 'Primary:', 'Secondary:', 'Decision:']
+expect: no comment line above the first key starts ['Unit:', 'Primary:', 'Secondary:', 'Decision:', 'Cap:']
 before: RED (author)
 diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
 --- a/experiments/retrieval.toml

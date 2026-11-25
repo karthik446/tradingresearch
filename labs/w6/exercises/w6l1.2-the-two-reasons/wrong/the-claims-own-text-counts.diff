@@ -1,0 +1,17 @@
+why: looks for the value in the claim's own text as well as in the cited passages; a claim that repeats its number backs nothing
+expect: AssertionError: p1 cites [0009999999-26-000101/fakea-ex991.htm#1] with value 750.0 and says 'Net income was 750 million': score 1.0
+before: GREEN (independent read 2)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -250,7 +250,9 @@ class CitationAccuracy:
+             wanted = abs(float(value))
+         except (TypeError, ValueError):
+             return "number_mismatch"
+-        if any(an.close_to(wanted, n) for chunk in cited for n in passage_numbers(passages[chunk])):
++        written = [n for chunk in cited for n in passage_numbers(passages[chunk])]
++        written += passage_numbers(str(claim.get("text") or ""))
++        if any(an.close_to(wanted, n) for n in written):
+             return None
+         return "number_mismatch"
+ 

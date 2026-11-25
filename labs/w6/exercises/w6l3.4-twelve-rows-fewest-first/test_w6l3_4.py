@@ -8,6 +8,7 @@ from the hand-built FakeA and Gizmo inputs.
 """
 
 import copy
+import re
 import sys
 from pathlib import Path
 
@@ -19,6 +20,13 @@ import numeric  # noqa: E402
 gen = numeric.generator()
 
 CONCEPTS = [name for name, *_ in gen.CONCEPTS]  # revenue, net_income, eps_diluted, operating_income, gross_profit, cash
+
+
+@pytest.fixture(autouse=True)
+def _uncapture(request):
+    """pytest captures fd 2 during a test; numeric.capped gets pytest's capture suspend, so the one line it writes when
+    a bare `except:` in your code swallowed its stop reaches the real stderr (see numeric.UNCAPTURE)."""
+    numeric.UNCAPTURE = request.config.pluginmanager.getplugin("capturemanager").suspend_global_capture
 
 
 @pytest.fixture
@@ -117,6 +125,11 @@ def test_the_second_round_takes_the_concepts_the_tickers_have_not_given(limits):
         f"pick started with {keys(got)[:2]}; expected [('FAKEA', 'revenue'), ('GIZMO', 'net_income')]")
 
 
+def counts_in_order(message: str, made: int, wanted: int) -> bool:
+    """The stop message names the rows it could make, then the rows wanted, as the page quotes it."""
+    return re.search(rf"\b{made}\b.*\b{wanted}\b", message) is not None
+
+
 def test_the_per_ticker_cap_is_the_constant(limits):
     found = many(("AAPL",)) + [cand("XOM", "net_income")]
     limits(count=4, per_ticker=3)
@@ -127,9 +140,9 @@ def test_the_per_ticker_cap_is_the_constant(limits):
     limits(count=4, per_ticker=2)
     with pytest.raises(SystemExit) as stop:
         pick(found)
-    assert "3" in str(stop.value) and "4" in str(stop.value), (
+    assert counts_in_order(str(stop.value), 3, 4), (
         f"pick with MAX_PER_TICKER = 2 and COUNT = 4 stopped with {str(stop.value)!r}; expected a message with the 3 "
-        f"rows that could be made and the 4 wanted: AAPL is capped at two and XOM has one concept")
+        f"rows that could be made, then the 4 wanted: AAPL is capped at two and XOM has one concept")
 
 
 def test_never_the_same_ticker_and_concept_twice(limits):
@@ -137,19 +150,19 @@ def test_never_the_same_ticker_and_concept_twice(limits):
     found = [cand("KO", "revenue", "2026-10-28"), cand("KO", "revenue", "2026-07-29"), cand("KO", "net_income")]
     with pytest.raises(SystemExit) as stop:
         pick(found)
-    assert "2" in str(stop.value) and "3" in str(stop.value), (
+    assert counts_in_order(str(stop.value), 2, 3), (
         f"pick on KO revenue from two 10-Qs and KO net income with COUNT = 3 stopped with {str(stop.value)!r}; "
-        f"expected a stop naming 2 rows made and 3 wanted: the older revenue row is the same ticker and concept "
-        f"again, and a row is never a second question on the same number")
+        f"expected a stop naming the 2 rows made, then the 3 wanted: the older revenue row is the same ticker and "
+        f"concept again, and a row is never a second question on the same number")
 
 
 def test_fewer_than_count_is_a_stop_that_says_how_many():
     with pytest.raises(SystemExit) as stop:
         pick(many(("AAPL", "KO", "XOM")))
     message = str(stop.value)
-    assert "6" in message and str(gen.COUNT) in message, (
+    assert counts_in_order(message, 6, gen.COUNT), (
         f"pick on 3 tickers x 6 concepts stopped with {message!r}; expected a message naming the 6 rows that can be "
-        f"made (two per ticker) and the {gen.COUNT} wanted, so whoever runs the script knows what to add")
+        f"made, then the {gen.COUNT} wanted, so whoever runs the script knows what to add")
 
 
 def test_the_candidates_are_left_as_they_were():

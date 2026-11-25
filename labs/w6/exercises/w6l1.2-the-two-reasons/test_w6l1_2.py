@@ -120,6 +120,23 @@ def test_only_claims_citing_a_chunk_id_are_graded():
         f"1.0: only p1 cites a chunk id, so only p1 is graded; a claim citing a SOURCES row, nothing, or no list is not")
 
 
+def test_a_claim_is_graded_whatever_its_tag():
+    inference = fakea.cites("p1", UNSEEN) | {"tag": "inference"}
+    score = grade(inference)
+    assert (score.value, reasons(score)) == (0.0, "not_retrieved"), (
+        f"p1 is tagged 'inference' and cites [{UNSEEN}]: score {score.value} ({score.explanation!r}); expected 0.0 "
+        f"with `not_retrieved`: a claim is graded for citing a chunk id, whatever its tag; the tag is not this "
+        f"grader's business")
+
+
+def test_the_number_is_looked_for_in_the_passage_not_in_the_claim():
+    score = grade(fakea.cites("p1", EX991, value=750.0, text="Net income was 750 million"))
+    assert (score.value, reasons(score)) == (0.0, "number_mismatch"), (
+        f"p1 cites [{EX991}] with value 750.0 and says 'Net income was 750 million': score {score.value} "
+        f"({score.explanation!r}); expected 0.0 with `number_mismatch`: the value is looked for in the cited passage, "
+        f"never in the claim's own text, which is what the citation is meant to back")
+
+
 def test_the_score_is_the_share_with_the_sorted_reasons_first():
     holds, wrong, unseen = (fakea.cites("p1", EX991, value=701.0), fakea.cites("p2", EX991, value=750.0),
                             fakea.cites("p3", UNSEEN))

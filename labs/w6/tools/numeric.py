@@ -202,18 +202,43 @@ class OutOfTime(BaseException):
     the loop under test cannot swallow it and keep looping until pytest is killed."""
 
 
+UNCAPTURE = None
+"""Set by a check's tests to pytest's capture suspend: during a test, fd 2 is pytest's capture file, and the one line
+`capped` writes before it ends the process (a bare `except:` swallowed the stop) must reach the real stderr, where
+`tr lab` and prove.py read it. Observe runs without pytest and leaves it None."""
+
+
 def capped(seconds: float, call, *args):
     """`call(*args)`, interrupted with OutOfTime after `seconds` (an interval timer on the main thread), so a loop
-    that never ends fails the test instead of hanging it."""
+    that never ends fails the test instead of hanging it. A bare `except:` (or `except BaseException`) around the
+    loop swallows even that, and a one-shot timer would never fire again; so the timer keeps firing once a second,
+    and on the second firing, the loop still running, `capped` writes one pytest-shaped `E   FAIL: ...` line to
+    stderr and ends the process with exit 1: a red check, not a hang. A call that swallowed the stop and returned
+    anyway is OutOfTime too. Nothing stays armed after a normal return or a normal stop."""
+    import os
     import signal
 
+    message = f"{getattr(call, '__name__', call)} did not return within {seconds:g} seconds"
+    fired = 0
+
     def out_of_time(signum, frame):
-        raise OutOfTime(f"{getattr(call, '__name__', call)} did not return within {seconds:g} seconds")
+        nonlocal fired
+        fired += 1
+        if fired == 1:
+            raise OutOfTime(message)
+        if UNCAPTURE is not None:
+            UNCAPTURE()
+        os.write(2, f"\nE   FAIL: {message}, and an except: in your code swallowed the stop; let numeric.OutOfTime "
+                    f"through (catch Exception, not everything)\n".encode())
+        os._exit(1)
 
     previous = signal.signal(signal.SIGALRM, out_of_time)
-    signal.setitimer(signal.ITIMER_REAL, seconds)
+    signal.setitimer(signal.ITIMER_REAL, seconds, 1.0)
     try:
-        return call(*args)
+        result = call(*args)
     finally:
         signal.setitimer(signal.ITIMER_REAL, 0)
         signal.signal(signal.SIGALRM, previous)
+    if fired:
+        raise OutOfTime(f"{message}, and an except: in your code swallowed the stop")
+    return result

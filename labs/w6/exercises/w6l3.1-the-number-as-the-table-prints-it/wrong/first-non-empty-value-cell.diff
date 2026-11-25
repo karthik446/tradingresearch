@@ -1,0 +1,14 @@
+why: skips empty value cells and takes the first non-empty one
+expect: AssertionError: row_quote(..., '701', ('net income', 'net earnings')) = 'Net income | $701'; expected None: the first value cell is empty
+before: GREEN (independent read 2)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -72,6 +72,7 @@ def row_quote(text: str, number: str, words: tuple[str, ...]) -> str | None:
+     cell is `number` (with or without `$` and parentheses)."""
+     for line in text.splitlines():
+         cells = line.split(" | ")
++        cells = cells[:1] + [c for c in cells[1:] if c.strip()]
+         if len(cells) < 2 or not any(w in cells[0].lower() for w in words):
+             continue
+         if cells[1].strip("$() ") == number and len(f"{cells[0]} | {cells[1]}".split()) <= 25:

@@ -1,0 +1,18 @@
+why: gives the none arm a 0.0 when no claim cites a chunk, where the retrieval arm gets no score: a reply with nothing to grade has no score in either arm
+expect: AssertionError: grade returned Score(value=0.0, explanation='not_retrieved: the arm retrieved no passages'
+before: GREEN (independent read 2)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -230,8 +230,10 @@ class CitationAccuracy:
+         passages: dict[str, str] = expected.get("passages") or {}
+         graded = [c for c in claims if isinstance(c, dict)
+                   and any(CHUNK_ID.fullmatch(str(s)) for s in c.get("source_ids") or [])]
+-        if not graded:
++        if not graded and passages:
+             raise CannotGrade(f"no_claims: none of {len(claims)} claims cites a passage")
++        if not graded:
++            return Score(value=0.0, explanation="not_retrieved: the arm retrieved no passages")
+         reasons = [r for r in (self.failure(c, passages) for c in graded) if r]
+         if not reasons:
+             return Score(value=1.0, explanation=f"{len(graded)} claims citing passages")

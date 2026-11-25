@@ -1,0 +1,15 @@
+why: raises max_usd_per_arm to 5.00 and leaves the header at $1.00; the cap that was pre-registered is not the cap the run is held to
+expect: expected it to state the cap the config sets, max_usd_per_arm = 5.00
+before: GREEN (independent read 2)
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -20,7 +20,7 @@
+ # $0.34 for `none` (week 5's identical requests) and $0.40 for `hybrid` (RETRIEVAL-SPIKE §4.4 put it at $0.39).
+ name = "retrieval"
+ model = "anthropic/claude-sonnet-5.5"
+-max_usd_per_arm = 1.00
++max_usd_per_arm = 5.00
+ tickers = ["AAPL", "MSFT", "NVDA", "AMZN", "JPM", "XOM", "UNH", "HD", "KO", "CAT"]
+ sessions = ["2026-11-12", "2026-11-13"]
+ cluster = "ticker"

@@ -1,0 +1,15 @@
+why: accepts a cell that starts with the number (701 matches $7010)
+expect: = 'Net income | $7010'; expected 'Net income | $701': $7010 begins with 701 but does not print it
+before: GREEN (independent read 2)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -74,7 +74,7 @@ def row_quote(text: str, number: str, words: tuple[str, ...]) -> str | None:
+         cells = line.split(" | ")
+         if len(cells) < 2 or not any(w in cells[0].lower() for w in words):
+             continue
+-        if cells[1].strip("$() ") == number and len(f"{cells[0]} | {cells[1]}".split()) <= 25:
++        if cells[1].strip("$() ").startswith(number) and len(f"{cells[0]} | {cells[1]}".split()) <= 25:
+             return f"{cells[0]} | {cells[1]}"
+     return None
+ 

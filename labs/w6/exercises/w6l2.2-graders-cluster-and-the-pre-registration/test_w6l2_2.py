@@ -1,13 +1,14 @@
 """w6l2.2 graders, cluster and the pre-registration: experiments/retrieval.toml names the four code graders both arms
 are read by (parsed, claims_valid, all_claims_valid, citation_accuracy, each once), writes `cluster = "ticker"` among
 its top-level keys, and carries its pre-registration as comment lines above the first key: items labelled `Unit:`,
-`Primary:`, `Secondary:` and `Decision:`, each once. The unit is the ticker-day, paired and clustered by ticker, with a
-95% interval; the primary names claims_valid and no other grader, with a non-inferiority rule on the interval's lower
-bound and its bound -0.05; the secondary names all_claims_valid and parsed; the decision says the default stays `none`
-unless the primary holds AND passage-citing claims occur in at least 25% of hybrid items AND their citation_accuracy
-is at least 0.90 (every condition, never one of them). Replayed at $0 (tools/fakea.py `replay`), the hybrid arm scores
-parsed, claims_valid and all_claims_valid 1.0 on the recorded reply and citation_accuracy leaves no score: the grader
-raises CannotGrade `no_claims...` on it.
+`Primary:`, `Secondary:`, `Decision:` and `Cap:`, each once. The unit is the ticker-day, paired and clustered by
+ticker, with a 95% interval; the primary names claims_valid and no other grader, with a non-inferiority rule on the
+interval's lower bound and its bound -0.05; the secondary names all_claims_valid and parsed; the decision says the
+default stays `none` unless the primary holds AND passage-citing claims occur in at least 25% of hybrid items AND
+their citation_accuracy is at least 0.90 (every condition, never one of them); the cap states the per-arm figure
+`max_usd_per_arm` sets. Replayed at $0 (tools/fakea.py `replay`), the hybrid arm scores parsed, claims_valid and
+all_claims_valid 1.0 on the recorded reply and citation_accuracy leaves no score: the grader raises CannotGrade
+`no_claims...` on it.
 """
 
 import re
@@ -24,8 +25,8 @@ import fakea  # noqa: E402
 from tradingresearch import evals, experiment  # noqa: E402
 
 GRADERS = ["all_claims_valid", "citation_accuracy", "claims_valid", "parsed"]
-LABELS = ("Unit:", "Primary:", "Secondary:", "Decision:")
-LABEL = re.compile(r"(Unit|Primary|Secondary|Decision)\b[^:]{0,40}:")  # `Secondary, not deciding:` is Secondary:
+LABELS = ("Unit:", "Primary:", "Secondary:", "Decision:", "Cap:")
+LABEL = re.compile(r"(Unit|Primary|Secondary|Decision|Cap)\b[^:]{0,40}:")  # `Secondary, not deciding:` is Secondary:
 WORD = re.compile(r"[A-Za-z_][A-Za-z_]*|-?\d+(?:\.\d+)?%?")
 JOINER = re.compile(r"(,|;|\b(?:and|or)\b)", re.I)
 
@@ -39,7 +40,8 @@ def config():
 
 
 def header_items() -> dict[str, str]:
-    """Label -> the item's text (its lines joined), from the comment lines above the config's first key."""
+    """Label -> the item's text (its lines joined), from the comment lines above the config's first key. An item goes
+    on over the comment lines under it (`#` then whitespace) until a bare `#`, a blank line or the next item."""
     items: dict[str, list[str]] = {}
     current = None
     for line in fakea.CONFIG.read_text().splitlines():
@@ -53,7 +55,7 @@ def header_items() -> dict[str, str]:
             assert label not in items, f"{fakea.CONFIG}: the item {label!r} starts twice above the first key"
             current = label
             items[label] = [text[found.end():].strip()]
-        elif current is not None and text and line.startswith("#  "):  # indented under the item: it goes on
+        elif current is not None and text and line[1:2].isspace():  # a comment line under the item: it goes on
             items[current].append(text)
         else:
             current = None
@@ -95,7 +97,9 @@ def test_the_pre_registration_items_once_each_above_the_first_key():
         f"{fakea.CONFIG}: no comment line above the first key starts {missing} (after `# ` or `# - `); found "
         f"{sorted(items)}; expected each of {list(LABELS)} once")
     for label, text in items.items():
-        assert len(text) >= 40, f"{fakea.CONFIG}: the {label!r} item is {text!r}; expected a sentence"
+        assert len(text) >= 40, (
+            f"{fakea.CONFIG}: the {label!r} item is {text!r}; expected a sentence: an item goes on over the comment "
+            f"lines under it until a bare `#`, a blank line or the next item")
 
 
 def test_the_primary_is_claims_valid_with_a_non_inferiority_bound():
@@ -145,11 +149,23 @@ def test_the_decision_keeps_none_unless_the_citation_bar_is_cleared():
 def test_the_unit_is_the_ticker_day_paired_and_clustered():
     items = header_items()
     text = items.get("Unit:", "")
+    assert re.search(r"\bticker[- ]?days?\b", text, re.I), (
+        f"Unit: {text!r}; expected the unit to be the ticker-day, one ticker on one session (20 of them); the 10 "
+        f"tickers are the clusters the interval is computed over, not the unit")
     assert re.search(r"\bpair", text.lower()) and "ticker" in words(text), (
         f"Unit: {text!r}; expected the ticker-day, paired by item (a pair per ticker-day) and clustered by ticker")
     assert re.search(r"\b95%|\b0\.95\b", text + " " + items.get("Primary:", "")), (
         f"Unit: {text!r}, Primary: {items.get('Primary:', '')!r}; expected one of them to name the 95% interval the "
         f"bound is read from")
+
+
+def test_the_cap_item_states_the_per_arm_cap_the_config_sets(config):
+    text = header_items().get("Cap:", "")
+    amount = f"{config.max_usd_per_arm:.2f}"
+    assert re.search(rf"(?<![\d.])\$?\s?{re.escape(amount)}\b", text), (
+        f"Cap: {text!r}; expected it to state the cap the config sets, max_usd_per_arm = {amount} (as ${amount} or "
+        f"{amount}): the header and the key are read together, and a cap raised in one and not the other is a cap "
+        f"changed after the fact")
 
 
 @pytest.mark.parametrize("which", ["hybrid", "none"])

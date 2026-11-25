@@ -1,0 +1,15 @@
+why: keeps every row of the accession whatever its form, so a 10-K accession yields its instants
+expect: AssertionError: quarter_fact(FakeA facts, cash, 'USD', '0009999999-26-000050') = {'accn': '0009999999-26-000050', 'form': '10-K'
+before: GREEN (independent read 2)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -53,7 +53,7 @@ def quarter_fact(facts: dict, concepts: tuple[str, ...], unit: str, accession: s
+     ending on the latest date that filing reports."""
+     for concept in concepts:
+         rows = facts["facts"].get("us-gaap", {}).get(concept, {}).get("units", {}).get(unit, [])
+-        rows = [r for r in rows if r["accn"] == accession and r["form"] == "10-Q"]
++        rows = [r for r in rows if r["accn"] == accession]
+         if not rows:
+             continue
+         end = max(r["end"] for r in rows)

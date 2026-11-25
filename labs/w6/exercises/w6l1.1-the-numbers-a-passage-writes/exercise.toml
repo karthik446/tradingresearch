@@ -2,7 +2,7 @@ id = "w6l1.1"
 title = "The numbers a passage writes"
 effect = "Observe's first table goes from NotImplementedError under each recorded passage to the numbers it writes, in order: the statement's dates first, then 3210, 2816, 1045, 990 and on to 701 and 633; the 10-Q's 6, 1045, 2, 2980 and 5.1 among its dates; the recall 8-K's 2.02, 6 and 2026. The eleven claims below still say the grader is not written."
 goal = "Write passage_numbers: every number a passage writes, as floats in the order written. A thousands separator and a decimal part belong to the number; what surrounds the digits ($, parentheses, %, a sign) does not; a passage with no digit gives []."
-what_tested = "passage_numbers on hand-made lines and on the three recorded passages: floats in the order written; `$3,210` is 3210.0; `(45)` and `-45` are 45.0; `$1.23.`, `$0.95`, `$1.236` and `41.2%` keep their decimals as written; `2025-2026` gives both years; a date gives its day and year; a line without a digit gives []; a number written twice is listed twice; the statement's eight numbers in order."
+what_tested = "passage_numbers on hand-made lines and the three recorded passages: floats in the order written; `$3,210` is 3210.0; `(45)` and `-45` are 45.0; `$1.23.`, `$0.95`, `$1.236`, `$0.2325` and `41.2%` keep their decimals; `2025-2026` gives both years; a date gives its day and year; no digit gives []; a number written twice is listed twice; the statement's eight numbers."
 writes = [
   "A regex for one number: a digit, then digits or commas, then an optional decimal part; nothing before the first digit and nothing after the last is part of it.",
   "passage_numbers: every match in the text, in order, with its commas removed and read as a float; an empty list when nothing matches.",

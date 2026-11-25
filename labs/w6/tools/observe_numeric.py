@@ -9,8 +9,10 @@ index), in the order the lab writes them: `rendered` on sample values, `row_quot
 then `candidates` and `pick` end to end (NAMES extended with FakeA and Gizmo for the run). A function the lab has
 not written yet is reported as such and the rest still runs.
 
-Exits 0 in every case: it shows what your code does, the exercise's check decides. The offline guard
-(tools/offline.py) is installed before your code is imported; a guarded call it tried is named in a `note:` line.
+Exits 0 in every case but one: it shows what your code does, the exercise's check decides. The one exception is a
+loop that never ends under a bare `except:`, which swallows the 10-second stop; `numeric.capped` then prints one
+FAIL line and ends the run with exit 1 rather than hang. The offline guard (tools/offline.py) is installed before
+your code is imported; a guarded call it tried is named in a `note:` line.
 """
 
 from __future__ import annotations

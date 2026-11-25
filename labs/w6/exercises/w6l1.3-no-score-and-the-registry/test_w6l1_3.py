@@ -91,6 +91,17 @@ def test_an_arm_without_passages_finds_every_cited_chunk_not_retrieved(view):
         f"0.0 with `not_retrieved`: the none arm retrieved nothing, so no cited chunk can be among its passages")
 
 
+def test_the_recorded_reply_in_the_none_arm_is_no_score_too():
+    try:
+        score = grade(fakea.recorded(), view=fakea.bare_expected())
+    except CannotGrade as exc:
+        assert str(exc).startswith("no_claims"), f"CannotGrade({str(exc)!r}); expected a message starting `no_claims`"
+        return
+    raise AssertionError(f"grade returned {score!r} on the recorded reply in the none arm (no passages); expected "
+                         f"CannotGrade `no_claims...`: none of its 12 claims cites a chunk, so there is nothing to "
+                         f"grade, and an arm that retrieved nothing does not turn that into a 0.0")
+
+
 def test_the_grader_still_scores_the_cases_of_w6l1_2():
     [built] = evals.graders([GRADER])
     holds = built.grade(fakea.sample_of({"claims": fakea.recorded()["claims"] + [fakea.cites("p1", EX991, value=703.0)]}),

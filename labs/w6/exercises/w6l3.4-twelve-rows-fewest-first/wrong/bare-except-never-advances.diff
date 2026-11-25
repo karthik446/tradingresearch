@@ -1,0 +1,40 @@
+why: a bare except: around the round swallows the stop when a round adds nothing, so a list that is too short loops forever; the same except: swallows the check's stop
+expect: FAIL: pick did not return within 5 seconds, and an except: in your code swallowed the stop
+before: GREEN (independent read 2)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -141,18 +141,21 @@ def pick(found: list[dict]) -> list[dict]:
+     per_ticker: dict[str, int] = {}
+     while len(chosen) < COUNT:
+         before = len(chosen)
+-        for name, *_ in CONCEPTS:
+-            taken = {(c["ticker"], c["concept"]) for c in chosen}
+-            options = [c for c in found if c["concept"] == name and (c["ticker"], name) not in taken
+-                       and per_ticker.get(c["ticker"], 0) < MAX_PER_TICKER]
+-            if not options or len(chosen) == COUNT:
+-                continue
+-            best = min(options, key=lambda c: (per_ticker.get(c["ticker"], 0), c["ticker"],
+-                                               -date.fromisoformat(c["as_of"]).toordinal()))
+-            chosen.append(best)
+-            per_ticker[best["ticker"]] = per_ticker.get(best["ticker"], 0) + 1
+-        if len(chosen) == before:
+-            raise SystemExit(f"only {len(chosen)} numeric rows can be generated, {COUNT} wanted")
++        try:
++            for name, *_ in CONCEPTS:
++                taken = {(c["ticker"], c["concept"]) for c in chosen}
++                options = [c for c in found if c["concept"] == name and (c["ticker"], name) not in taken
++                           and per_ticker.get(c["ticker"], 0) < MAX_PER_TICKER]
++                if not options or len(chosen) == COUNT:
++                    continue
++                best = min(options, key=lambda c: (per_ticker.get(c["ticker"], 0), c["ticker"],
++                                                   -date.fromisoformat(c["as_of"]).toordinal()))
++                chosen.append(best)
++                per_ticker[best["ticker"]] = per_ticker.get(best["ticker"], 0) + 1
++            if len(chosen) == before:
++                raise SystemExit(f"only {len(chosen)} numeric rows can be generated, {COUNT} wanted")
++        except:  # noqa: E722 - a bad candidate row must not take the script down
++            pass
+     return chosen
+ 
+ 

@@ -1,0 +1,15 @@
+why: grades only the claims tagged `fact`; an inference citing a chunk id is a citation too, and it is checked like any other
+expect: AssertionError: p1 is tagged 'inference' and cites [0009999999-26-000101/fakea-8k_20261029.htm#0]: score 1.0
+before: GREEN (independent read 2)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -228,7 +228,7 @@ class CitationAccuracy:
+         # module's decorator, so an experiment config can name it.
+         claims = sample.output_parsed["claims"]
+         passages: dict[str, str] = expected["passages"]
+-        graded = [c for c in claims if isinstance(c, dict)
++        graded = [c for c in claims if isinstance(c, dict) and c.get("tag") == "fact"
+                   and any(CHUNK_ID.fullmatch(str(s)) for s in c.get("source_ids") or [])]
+         reasons = [r for r in (self.failure(c, passages) for c in graded) if r]
+         if not reasons:

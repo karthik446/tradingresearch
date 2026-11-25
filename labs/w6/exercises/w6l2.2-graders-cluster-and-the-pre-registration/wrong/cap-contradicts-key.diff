@@ -1,0 +1,15 @@
+why: the header says $5.00 per arm where the key says 1.00; two caps are no cap
+expect: so the cap is $5.00 per arm
+before: GREEN (independent read 2)
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -16,7 +16,7 @@
+ #   claims occur in at least 25% of hybrid items AND their citation_accuracy is at least 0.90. Otherwise no change,
+ #   read as a measured negative (one model, one prompt, 20 ticker-days).
+ # Cap: gigai-core plans each arm's worst case (ceil(chars/4) input + 4,000 output tokens per call) before its first
+-# call: $0.85 for `none`, $0.90 for `hybrid` on these 20 items, so the cap is $1.00 per arm. Expected spend is about
++# call: $0.85 for `none`, $0.90 for `hybrid` on these 20 items, so the cap is $5.00 per arm. Expected spend is about
+ # $0.34 for `none` (week 5's identical requests) and $0.40 for `hybrid` (RETRIEVAL-SPIKE §4.4 put it at $0.39).
+ name = "retrieval"
+ model = "anthropic/claude-sonnet-5.5"

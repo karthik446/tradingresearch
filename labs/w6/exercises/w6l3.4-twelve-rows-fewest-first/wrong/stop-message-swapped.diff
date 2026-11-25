@@ -1,0 +1,15 @@
+why: the stop message names the wanted count first and the made count second
+expect: AssertionError: pick with MAX_PER_TICKER = 2 and COUNT = 4 stopped with 'only 4 numeric rows can be generated, 3 wanted'; expected a message with the 3 rows that could be made, then the 4 wanted
+before: GREEN (independent read 2)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -152,7 +152,7 @@ def pick(found: list[dict]) -> list[dict]:
+             chosen.append(best)
+             per_ticker[best["ticker"]] = per_ticker.get(best["ticker"], 0) + 1
+         if len(chosen) == before:
+-            raise SystemExit(f"only {len(chosen)} numeric rows can be generated, {COUNT} wanted")
++            raise SystemExit(f"only {COUNT} numeric rows can be generated, {len(chosen)} wanted")
+     return chosen
+ 
+ 

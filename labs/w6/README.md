@@ -18,11 +18,11 @@ Three labs, nine exercises, for the code half of the chapter's §7 (the `citatio
 
 ### Part A
 
-109 wrong fixes: 65 in w6l1 (22, 25, 18), 44 in w6l2 (19, 25).
+117 wrong fixes: 69 in w6l1 (23, 27, 19), 48 in w6l2 (19, 29).
 
 61 are `before: RED (author)`, written with the exercise (w6l1 12, 14, 12; w6l2 12, 11). 29 come from a break pass against the finished checks (`before: RED (independent break pass)`; w6l1 6, 5, 6; w6l2 6, 6), all red when first tried.
 
-17 come from an independent read of part A by a reader who did not write it (`before: GREEN (independent read)`; w6l1 4, 4, 0; w6l2 1, 8): each passed the checks as they then stood and now has a test that catches it. 1 more passed the break pass (`before: GREEN (independent break pass)`, in w6l1.2: a chunk of a retrieved filing that was not retrieved) and 1 passed the author's own (`before: GREEN (author)`, in w6l1.2: a share divided by every claim of the reply instead of the graded ones).
+17 come from an independent read of part A by a reader who did not write it (`before: GREEN (independent read)`; w6l1 4, 4, 0; w6l2 1, 8): each passed the checks as they then stood and now has a test that catches it. 8 more come from a second independent read by another reader (`before: GREEN (independent read 2)`; w6l1 1, 2, 1; w6l2 0, 4). 1 more passed the break pass (`before: GREEN (independent break pass)`, in w6l1.2: a chunk of a retrieved filing that was not retrieved) and 1 passed the author's own (`before: GREEN (author)`, in w6l1.2: a share divided by every claim of the reply instead of the graded ones).
 
 Two valid alternatives were made red on purpose by the read: a tokeniser that drops `2025-2026` as a number (w6l1.1) and arms not named `none` and `hybrid` (w6l2.1), which the chapter, the observe output and the decision record read by name.
 
@@ -32,9 +32,9 @@ Alternatives that are right but not the reference, each green: w6l1.1 3 (a token
 
 ### Part B
 
-Lab w6l3 rebuilds `evals/make_numeric_queries.py`, the script that wrote the twelve numeric rows of the chapter's thirty labelled queries, in four exercises; `candidates` and `main` are given, since they only glue the four functions to the EDGAR folder and the index. 62 wrong fixes: 18, 17, 12, 15.
+Lab w6l3 rebuilds `evals/make_numeric_queries.py`, the script that wrote the twelve numeric rows of the chapter's thirty labelled queries, in four exercises; `candidates` and `main` are given, since they only glue the four functions to the EDGAR folder and the index. 69 wrong fixes: 21, 18, 13, 17.
 
-22 are `before: RED (author)`, written with the exercise (7, 5, 4, 6). 32 come from a break pass against the finished checks (`before: RED (independent break pass)`; 8, 9, 8, 7), all red when first tried. 8 come from an independent read by a reader who did not write it (`before: GREEN (independent read)`; 3, 3, 0, 2). One author candidate was dropped as near-equivalent (w6l3.1, the 25 words counted over the whole line rather than the quote) and one as not wrong on real data (w6l3.2, a filter on the form: a 10-K's accession is never asked for).
+22 are `before: RED (author)`, written with the exercise (7, 5, 4, 6). 32 come from a break pass against the finished checks (`before: RED (independent break pass)`; 8, 9, 8, 7), all red when first tried. 8 come from an independent read by a reader who did not write it (`before: GREEN (independent read)`; 3, 3, 0, 2). 7 more come from a second independent read (`before: GREEN (independent read 2)`; 3, 1, 1, 2), among them the two author candidates first dropped as near-equivalent (w6l3.1, the 25 words counted over the whole line rather than the quote) or as not wrong on real data (w6l3.2, no filter on the form: a 10-K's accession holds a qualifying cash row), both now caught by a test.
 
 Every wrong fix is red with its `expect:`. Alternatives that are right but not the reference, each green: w6l3.1 2 (`divmod` and `format`, a regex-cleaned value and an explicit loop over the words; per-share first and integer millions through `int`, stripped cells and a generator over the qualifying rows), w6l3.2 2 (a helper that says whether a row is the quarter, rows sorted newest first; `try`/`except` on the lookups and `max` over the rows), w6l3.3 2 (a bounded for loop over the next year of dates; `while True` with an early return), w6l3.4 2 (a `Counter`, sorted options and an early return; the candidates grouped per concept up front).
 

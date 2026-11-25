@@ -24,6 +24,7 @@ The offline guard (tools/offline.py) is installed before your code is imported; 
 from __future__ import annotations
 
 import importlib
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -34,7 +35,7 @@ import offline  # noqa: E402
 offline.install()  # before fakea and your code are imported
 import fakea  # noqa: E402
 
-LABELS = ("Unit:", "Primary:", "Secondary:", "Decision:", "Cap:")
+LABEL = re.compile(r"(Unit|Primary|Secondary|Decision|Cap)\b[^:]{0,40}:")  # the test's reading of a label
 GRADER = "citation_accuracy"
 
 
@@ -116,15 +117,23 @@ def grader_mode() -> None:
 
 
 def header(path: Path) -> list[str]:
-    """The comment lines above the config's first key that start a pre-registration item."""
-    lines = []
+    """The pre-registration items above the config's first key, as the test reads them: `<label>: <text>`, an item
+    going on over the comment lines under it (`#` then whitespace) until a bare `#`, a blank line or the next item."""
+    items: list[list[str]] = []
+    current = None
     for line in path.read_text().splitlines():
         if line and not line.startswith("#"):
             break
-        item = line.lstrip("#").strip().removeprefix("- ")
-        if item.startswith(LABELS):
-            lines.append(item)
-    return lines
+        text = line.lstrip("#").strip().removeprefix("- ")
+        found = LABEL.match(text)
+        if found:
+            current = [f"{found.group(1)}:", text[found.end():].strip()]
+            items.append(current)
+        elif current is not None and text and line[1:2].isspace():
+            current.append(text)
+        else:
+            current = None
+    return [" ".join(item) for item in items]
 
 
 def retrieval_mode() -> None:
@@ -145,7 +154,7 @@ def retrieval_mode() -> None:
     print(f"graders: {list(config.graders)}")
     print("pre-registration lines above the first key:")
     for line in header(fakea.CONFIG) or ["(none)"]:
-        print(f"  {cut(line, 110)}")
+        print(f"  {line}")
     missing = [g for g in config.graders if g not in evals.GRADERS]
     if missing:
         print(f"\nnot in evals.GRADERS: {missing}; the replay needs every grader the config names")

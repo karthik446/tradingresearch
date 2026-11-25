@@ -42,11 +42,13 @@ def numbers(text: str) -> list:
     ("Diluted earnings per share were $1.23.", [1.23]),
     ("Diluted EPS of $0.95", [0.95]),
     ("EPS $1.236", [1.236]),
+    ("a quarterly dividend of $0.2325 per share", [0.2325]),
     ("fiscal 2025-2026", [2025.0, 2026.0]),
     ("Revenue rose in Sep. as Gizmo demand held up.", []),
     ("", []),
 ], ids=["dollars", "separator", "parenthesised", "decimal", "percent", "prose", "no_dot", "billion", "dates", "signs",
-        "long", "sentence_final_decimal", "below_one", "three_decimals", "hyphenated_pair", "no_digits", "empty"])
+        "long", "sentence_final_decimal", "below_one", "three_decimals", "four_decimals", "hyphenated_pair", "no_digits",
+        "empty"])
 def test_every_number_written_in_order(text, want):
     got = numbers(text)
     assert got == want, (

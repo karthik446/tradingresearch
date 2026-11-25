@@ -133,6 +133,18 @@ def test_rows_of_other_filings_are_ignored_even_when_later():
         f"expected None")
 
 
+def test_a_ten_k_accession_is_not_a_quarter():
+    got = quarter_fact(numeric.FACTS, ("CashAndCashEquivalentsAtCarryingValue",), "USD", numeric.TENK_ACCN)
+    assert got is None, (
+        f"quarter_fact(FakeA facts, cash, 'USD', {numeric.TENK_ACCN!r}) = {got!r}; expected None: the accession is "
+        f"the FY2025 10-K, whose balance sheet has a cash instant at 2025-12-31; only rows of form 10-Q count, "
+        f"whatever the accession")
+    got = quarter_fact(numeric.FACTS, ("NetIncomeLoss",), "USD", numeric.TENK_ACCN)
+    assert got is None, (
+        f"quarter_fact(FakeA facts, ('NetIncomeLoss',), 'USD', {numeric.TENK_ACCN!r}) = {got!r}; expected None: "
+        f"the 10-K's net income row is a year, and the form is not 10-Q")
+
+
 def test_the_latest_end_wins_whatever_the_order_of_the_rows():
     facts = facts_with("NetIncomeLoss", [row("2025-09-30", 633_000_000, "2025-07-01"),
                                          row("2026-06-30", 640_000_000, "2026-04-01"),
@@ -210,8 +222,7 @@ def test_the_facts_are_left_as_they_were():
     quarter_fact(facts, ("NetIncomeLoss",), "USD", ACCN)
     assert facts == before, (
         f"quarter_fact changed the facts it was given: {facts['facts']['us-gaap']['NetIncomeLoss']['units']['USD']}; "
-        f"expected the rows as they were: the concept goes on a copy of the row (r | {{'concept': concept}}), not on "
-        f"the file's own dict")
+        f"expected the rows as they were: build a new dict with the concept added; do not write into the fact")
 
 
 def test_the_first_qualifying_row_at_the_latest_end_is_returned():

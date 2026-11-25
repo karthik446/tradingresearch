@@ -131,9 +131,12 @@ def test_the_same_in_the_ten_q_statement(number, words, want):
                                               "value cell"),
     (numeric.TENQ_TABLE, "701", ("million",), "'Net income was $701 million for the quarter' is prose, not a table "
                                               "row: it has no cells"),
-    ("Net income | | $701\n", "701", NET_INCOME, "the first value cell is empty; the quote stops after the first "
-                                                 "cell and does not look further along the row"),
-], ids=["second_cell", "no_separator", "wrong_label", "nine_month_cell", "prose_line", "empty_first_cell"])
+    ("Net income |  | $701\n", "701", NET_INCOME, "the first value cell is empty; the quote stops after the first "
+                                                  "cell and does not look further along the row"),
+    ("Net income | | $701\n", "701", NET_INCOME, "`| $701` is the first value cell, a bar glued to the number; the "
+                                                 "cell is not 701 as printed"),
+], ids=["second_cell", "no_separator", "wrong_label", "nine_month_cell", "prose_line", "empty_first_cell",
+        "glued_bar"])
 def test_no_row_qualifies(text, number, words, why):
     got = row_quote(text, number, words)
     assert got is None, f"row_quote(..., {number!r}, {words!r}) = {got!r}; expected None: {why}"
@@ -159,6 +162,10 @@ def test_the_words_are_matched_in_the_label_cell_whatever_its_case():
     assert got is None, (
         f"row_quote('Memo | net income reclassified | 701', '701', ...) = {got!r}; expected None: the label is "
         f"'Memo'; a word in a value cell does not make the row")
+    got = row_quote("Memo | $701 | net income reclassified\n", "701", NET_INCOME)
+    assert got is None, (
+        f"row_quote('Memo | $701 | net income reclassified', '701', ...) = {got!r}; expected None: the label is "
+        f"'Memo', the number sits beside a cell that holds the words; the words are looked for in the label cell only")
 
 
 @pytest.mark.parametrize("label_words, found", [(23, True), (25, False), (30, False)],
@@ -197,6 +204,19 @@ def test_two_tables_in_a_row_do_not_mix():
      "$14,255 holds 4,255 but is not it: the whole cell is compared with the number, so the second row is the one"),
 ], ids=["spaces_in_the_cell", "one_value_cell", "whole_cell_not_substring"])
 def test_the_value_cell_is_read_whole_and_stripped(text, number, words, want, why):
+    got = row_quote(text, number, words)
+    assert got == want, f"row_quote({text!r}, {number!r}, {words!r}) = {got!r}; expected {want!r}: {why}"
+
+
+@pytest.mark.parametrize("text, number, words, want, why", [
+    ("Net income | $7010 | $633\nNet income | $701 | $633\n", "701", NET_INCOME, "Net income | $701",
+     "$7010 begins with 701 but does not print it; the cell is the number whole, so the second row is the one"),
+    ("Diluted earnings per share | $1.234\n", "1.23", ("per share",), None,
+     "$1.234 begins with 1.23 but is not it; no row prints 1.23"),
+    ("Net income | $1,701 | $633\nNet income | $701 | $633\n", "701", NET_INCOME, "Net income | $701",
+     "$1,701 ends with 701 but does not print it; the second row is the one"),
+], ids=["prefix", "per_share_prefix", "suffix"])
+def test_the_cell_prints_exactly_the_number(text, number, words, want, why):
     got = row_quote(text, number, words)
     assert got == want, f"row_quote({text!r}, {number!r}, {words!r}) = {got!r}; expected {want!r}: {why}"
 

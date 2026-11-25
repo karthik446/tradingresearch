@@ -18,6 +18,13 @@ import numeric  # noqa: E402
 gen = numeric.generator()
 
 
+@pytest.fixture(autouse=True)
+def _uncapture(request):
+    """pytest captures fd 2 during a test; numeric.capped gets pytest's capture suspend, so the one line it writes when
+    a bare `except:` in your code swallowed its stop reaches the real stderr (see numeric.UNCAPTURE)."""
+    numeric.UNCAPTURE = request.config.pluginmanager.getplugin("capturemanager").suspend_global_capture
+
+
 def first_session_after(moment: datetime) -> date:
     try:
         got = numeric.capped(5, gen.first_session_after, moment)
