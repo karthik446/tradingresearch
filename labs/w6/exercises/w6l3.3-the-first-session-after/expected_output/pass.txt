@@ -1,0 +1,31 @@
+PASS w6l3.3: The first session after
+observe: python labs/w6/tools/observe_numeric.py
+  | rendered (w6l3.1): the number as a filing's table prints it
+  |   rendered(701000000, 'USD'): '701'
+  |   rendered(3210000000, 'USD'): '3,210'
+  |   rendered(109417000000, 'USD'): '109,417'
+  |   rendered(-45000000, 'USD'): '45'
+  |   rendered(4766500000, 'USD'): None
+  |   rendered(1.23, 'USD/shares'): '1.23'
+  | row_quote (w6l3.1): each concept's row in the two FakeA tables
+  |   revenue in the release: 'Total net revenue | $4,255'
+  |   revenue in the 10-Q  : 'Net sales | $4,255'
+  |   net_income in the release: 'Net income | $701'
+  |   net_income in the 10-Q  : 'Net income | $701'
+  |   eps_diluted in the release: 'Diluted earnings per share | $1.23'
+  |   eps_diluted in the 10-Q  : 'Earnings per share – diluted | $1.23'
+  |   operating_income in the release: 'Operating income | 912'
+  |   operating_income in the 10-Q  : 'Operating income | 912'
+  |   gross_profit in the release: None
+  |   gross_profit in the 10-Q  : 'Gross profit | 1,753'
+  |   cash in the release: None
+  |   cash in the 10-Q  : 'Cash and cash equivalents | $2,980'
+  | quarter_fact (w6l3.2): the Q3 2026 10-Q's own fact for each concept, from the hand-built facts
+  |   revenue          USD       : {'start': '2026-07-01', 'accn': '0009999999-26-000102', 'form':
+  | '10-Q', 'end': '2026-09-30', 'val': 4255000000, 'fy': 2026, 'filed': '2026-09-30', 'concept':
+  | 'RevenueFromContractWithCustomerExcludingAssessedTax'}
+  |   net_income       USD       : {'start': '2026-07-01', 'accn': '0009999999-26-000102', 'form':
+  | '10-Q', 'end': '2026-09-30', 'val': 701000000, 'fy': 2026, 'filed': '2026-09-30', 'concept':
+  | 'NetIncomeLoss'}
+  |   eps_diluted      USD/shares: {'start': '2026-07-01', 'accn': '0009999999-26-000102', 'form':
+[... 48 more lines not shown]

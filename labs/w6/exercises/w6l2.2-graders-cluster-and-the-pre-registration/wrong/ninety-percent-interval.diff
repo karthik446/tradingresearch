@@ -1,0 +1,18 @@
+why: a 90% interval in Unit and Primary; the pre-registration reads the bound from the 95% interval
+expect: AssertionError: Unit: 'the ticker-day, paired by item (hybrid minus none), clustered by ticker (10 clusters), 90%
+before: GREEN (independent read)
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -6,9 +6,9 @@
+ # The hybrid arm embeds its query with bge-small, so run it as `uv run --extra retrieval tr exp run <this file>`.
+ #
+ # Pre-registered before any paid run (ADR-009 "Pre-registration" has the full text):
+-# - Unit: the ticker-day, paired by item (hybrid minus none), clustered by ticker (10 clusters), 95% interval from
++# - Unit: the ticker-day, paired by item (hybrid minus none), clustered by ticker (10 clusters), 90% interval from
+ #   `tr exp` (gigai-core `compare`).
+-# - Primary: claims_valid. Hybrid is non-inferior if the lower bound of the 95% interval is above -0.05.
++# - Primary: claims_valid. Hybrid is non-inferior if the lower bound of the 90% interval is above -0.05.
+ # - Secondary, reported and not deciding: all_claims_valid; parsed; the share of hybrid items in which any claim cites
+ #   a passage (items with a citation_accuracy score over all 20 hybrid items); citation_accuracy in the hybrid arm over
+ #   the items with graded claims (n stated, no interval if n < 10); input tokens, cost and latency per item.

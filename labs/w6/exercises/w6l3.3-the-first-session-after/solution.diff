@@ -1,0 +1,18 @@
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -90,10 +90,10 @@ def row_quote(text: str, number: str, words: tuple[str, ...]) -> str | None:
+ 
+ 
+ def first_session_after(moment) -> date:
+-    # TODO(w6l3.3): the first NYSE session (sessions.is_session) whose cutoff (evaluate.cutoff, the last instant a
+-    # document may appear and still be seen by that session's run) comes at or after `moment`, an aware datetime:
+-    # the day itself when the moment is at or before its cutoff, else the next session, across weekends and holidays.
+-    raise NotImplementedError("write first_session_after (TODO(w6l3.3))")
++    day = moment.date()
++    while not (sessions.is_session(day) and evaluate.cutoff(day) >= moment):
++        day += timedelta(days=1)
++    return day
+ 
+ 
+ def candidates(index: manifest.Index, edgar: Path) -> list[dict]:

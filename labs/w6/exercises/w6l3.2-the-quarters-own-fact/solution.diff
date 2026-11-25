@@ -1,0 +1,34 @@
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -49,13 +49,23 @@ CONCEPTS = (
+ 
+ 
+ def quarter_fact(facts: dict, concepts: tuple[str, ...], unit: str, accession: str) -> dict | None:
+-    # TODO(w6l3.2): the fact a 10-Q reports for its own quarter, out of the companyfacts JSON `facts` (the SEC's
+-    # shape: facts["facts"]["us-gaap"][concept]["units"][unit] is a list of rows with `accn`, `form`, `end`, `val`
+-    # and, for a duration, `start`). Only rows of this accession and form 10-Q count; the concepts are tried in the
+-    # order given and the first with a fact wins. The quarter's own fact ends on the latest date that filing reports
+-    # and is either an instant (no `start`) or a duration of 80 to 100 days; a year-to-date row is not it. The row
+-    # comes back with its concept under `concept`; None when no concept has one.
+-    raise NotImplementedError("write quarter_fact (TODO(w6l3.2))")
++    """The fact the 10-Q reports for its own quarter: the three-month duration (or, for a balance, the instant)
++    ending on the latest date that filing reports."""
++    for concept in concepts:
++        rows = facts["facts"].get("us-gaap", {}).get(concept, {}).get("units", {}).get(unit, [])
++        rows = [r for r in rows if r["accn"] == accession and r["form"] == "10-Q"]
++        if not rows:
++            continue
++        end = max(r["end"] for r in rows)
++        for r in rows:
++            if r["end"] != end:
++                continue
++            if "start" not in r:
++                return r | {"concept": concept}
++            days = (date.fromisoformat(r["end"]) - date.fromisoformat(r["start"])).days
++            if 80 <= days <= 100:
++                return r | {"concept": concept}
++    return None
+ 
+ 
+ def rendered(value: float, unit: str) -> str | None:

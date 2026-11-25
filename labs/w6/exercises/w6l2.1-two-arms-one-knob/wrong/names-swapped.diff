@@ -1,0 +1,20 @@
+why: the retrieval knob sits under the arm named `none` and the bare arm is `hybrid`; observe and ADR-009 read the arms by name
+expect: AssertionError: the arm without a knob is named 'hybrid' and the arm with it 'none'; expected 'none' and 'hybrid': the
+before: GREEN (independent read)
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -16,11 +16,11 @@ graders = ["parsed"]
+ # TODO(w6l2.2): the cluster the interval is computed over, and the graders both arms are read by.
+ 
+ [[arms]]
+-name = "none"
++name = "hybrid"
+ prompt = "analyze-3"
+ 
+ [[arms]]
+-name = "hybrid"
++name = "none"
+ prompt = "analyze-3"
+ 
+ [arms.retrieval]

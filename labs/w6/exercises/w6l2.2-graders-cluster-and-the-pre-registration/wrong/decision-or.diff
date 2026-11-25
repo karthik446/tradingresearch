@@ -1,0 +1,17 @@
+why: the decision joins its three conditions with OR; the default changes only when all three hold
+expect: AssertionError: Decision: 'the retrieval default stays `none` UNLESS hybrid is non-inferior on claims_valid OR
+before: GREEN (independent read)
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -12,8 +12,8 @@
+ # - Secondary, reported and not deciding: all_claims_valid; parsed; the share of hybrid items in which any claim cites
+ #   a passage (items with a citation_accuracy score over all 20 hybrid items); citation_accuracy in the hybrid arm over
+ #   the items with graded claims (n stated, no interval if n < 10); input tokens, cost and latency per item.
+-# - Decision: the retrieval default stays `none` UNLESS hybrid is non-inferior on claims_valid AND passage-citing
+-#   claims occur in at least 25% of hybrid items AND their citation_accuracy is at least 0.90. Otherwise no change,
++# - Decision: the retrieval default stays `none` UNLESS hybrid is non-inferior on claims_valid OR passage-citing
++#   claims occur in at least 25% of hybrid items OR their citation_accuracy is at least 0.90. Otherwise no change,
+ #   read as a measured negative (one model, one prompt, 20 ticker-days).
+ # Cap: gigai-core plans each arm's worst case (ceil(chars/4) input + 4,000 output tokens per call) before its first
+ # call: $0.85 for `none`, $0.90 for `hybrid` on these 20 items, so the cap is $1.00 per arm. Expected spend is about

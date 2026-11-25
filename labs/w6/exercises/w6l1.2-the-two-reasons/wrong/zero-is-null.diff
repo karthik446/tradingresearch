@@ -1,0 +1,15 @@
+why: `if not value` treats a value of 0.0 as no value; a claim of 0 that no passage writes must be number_mismatch
+expect: AssertionError: p1 cites ['0009999999-26-000101/fakea-ex991.htm#1'] with value 0.0: score 1.0 ('1 claims citing
+before: GREEN (independent read)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -244,7 +244,7 @@ class CitationAccuracy:
+         if any(chunk not in passages for chunk in cited):
+             return "not_retrieved"
+         value = claim.get("value")
+-        if value is None:
++        if not value:
+             return None
+         try:
+             wanted = abs(float(value))

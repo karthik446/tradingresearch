@@ -1,0 +1,4 @@
+FAIL w6l3.4 (try 1): Twelve rows, fewest first
+  pick raised NotImplementedError: write pick (TODO(w6l3.4))
+  hint 1 unlocks after 2 failed runs; hint 2 unlocks after 5 failed runs; the solution unlocks after
+  10 failed runs or when the check is green

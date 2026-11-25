@@ -1,0 +1,20 @@
+id = "w6l3.2"
+title = "The quarter's own fact"
+effect = "Observe's numeric mode goes from quarter_fact reporting not written yet to the six FakeA concepts read from the hand-built company facts: revenue 4,255,000,000 from the second concept (FakeA files no Revenues), net income 701,000,000 for 2026-07-01 to 2026-09-30 past the nine-month row listed first, EPS 1.23 in USD/shares, cash 2,980,000,000 as the instant at 2026-09-30, and Gizmo's two facts."
+goal = "Write quarter_fact: from a company-facts file, the row the 10-Q with that accession reports for its own quarter, the concepts tried in order, at the latest end date the filing reports, the instant for a balance or the 80-to-100-day duration, returned with a concept key."
+what_tested = "On the hand-built FakeA and Gizmo facts: the three-month row at the latest end date past a nine-month row listed first and last year's comparative; the row returned with its own keys and `concept`; concepts tried in order, the first that yields a quarter winning, a first concept with only a nine-month row giving way to the next; the unit asked for, a missing unit giving None; a balance as the instant at the latest date, not the year-end instant filed under the same accession; another accession's own quarter; next year's filings ignored; the latest end whatever the row order; durations of 79, 80, 91, 100, 101 and 272 days; None, not an error, for no facts, no rows, an absent concept, another accession."
+writes = [
+  "quarter_fact(facts, concepts, unit, accession): for each concept in order, take facts['facts']['us-gaap'][concept]['units'][unit], treating any missing level as no rows, and keep the rows whose accn is the accession and whose form is 10-Q.",
+  "Among those rows find the latest end date; a row at that date is the quarter when it has no start (a balance, an instant) or when end minus start is 80 to 100 days inclusive.",
+  "Return the first such row as a dict with a `concept` key added, naming the concept that held it; when a concept yields no quarter, try the next; None when none does.",
+]
+show_tests = ["test_the_three_month_row_ending_on_the_latest_date_the_filing_reports", "test_a_quarter_is_80_to_100_days"]
+lab = "w6l3"
+concepts = ["the-quarters-own-fact"]
+touches = ["evals/make_numeric_queries.py"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w6/exercises/w6l3.2-the-quarters-own-fact/test_w6l3_2.py"
+observe = "python labs/w6/tools/observe_numeric.py"
+paid = false
+fixtures = []
+origin = "rebuild of week-6-end evals/make_numeric_queries.py (quarter_fact); reference = the tag's own file"
+red_expect = "quarter_fact raised NotImplementedError"

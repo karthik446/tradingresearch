@@ -1,0 +1,15 @@
+why: accepts a row when the number appears anywhere in it, so last year's column is quoted as this quarter's
+expect: AssertionError: row_quote(..., '633', ('net income', 'net earnings')) = 'Net income | $701'; expected None: 633 is the
+before: RED (independent break pass)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -74,7 +74,7 @@ def row_quote(text: str, number: str, words: tuple[str, ...]) -> str | None:
+         cells = line.split(" | ")
+         if len(cells) < 2 or not any(w in cells[0].lower() for w in words):
+             continue
+-        if cells[1].strip("$() ") == number and len(f"{cells[0]} | {cells[1]}".split()) <= 25:
++        if number in line and len(f"{cells[0]} | {cells[1]}".split()) <= 25:
+             return f"{cells[0]} | {cells[1]}"
+     return None
+ 

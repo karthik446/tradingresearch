@@ -1,0 +1,15 @@
+why: removes the chosen row from the candidate list, so the caller's list shrinks
+expect: AssertionError: pick returned a row that is not one of the candidates: {'ticker': 'AAPL', 'as_of': '2026-11-04'
+before: RED (author)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -149,7 +149,7 @@ def pick(found: list[dict]) -> list[dict]:
+                 continue
+             best = min(options, key=lambda c: (per_ticker.get(c["ticker"], 0), c["ticker"],
+                                                -date.fromisoformat(c["as_of"]).toordinal()))
+-            chosen.append(best)
++            chosen.append(found.pop(found.index(best)))
+             per_ticker[best["ticker"]] = per_ticker.get(best["ticker"], 0) + 1
+         if len(chosen) == before:
+             raise SystemExit(f"only {len(chosen)} numeric rows can be generated, {COUNT} wanted")

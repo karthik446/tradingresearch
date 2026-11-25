@@ -1,0 +1,15 @@
+why: compares the moment with the session's open instead of its close, so a filing during the day waits for the next session
+expect: AssertionError: first_session_after(2026-07-30T14:00:00+00:00) = 2026-07-31; expected 2026-07-30: a Thursday at 10:00
+before: RED (independent break pass)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -91,7 +91,7 @@ def row_quote(text: str, number: str, words: tuple[str, ...]) -> str | None:
+ 
+ def first_session_after(moment) -> date:
+     day = moment.date()
+-    while not (sessions.is_session(day) and evaluate.cutoff(day) >= moment):
++    while not (sessions.is_session(day) and sessions.open_close(day)[0] >= moment):
+         day += timedelta(days=1)
+     return day
+ 

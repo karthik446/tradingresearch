@@ -1,4 +1,4 @@
-# Concept index (week 6, labs w6l1-w6l2)
+# Concept index (week 6, labs w6l1-w6l3)
 
 One entry per term: what it means, where to read it in the [week 6 chapter](https://scout.edgelab.one/learn/ai-engineering/week-6/), and the exercises that practise it.
 
@@ -11,6 +11,10 @@ One entry per term: what it means, where to read it in the [week 6 chapter](http
 | [The registry](#the-registry) | `evals.GRADERS`, filled by the `@grader` decorator: a config names a grader, and the retrieval package finds the citation grader under its id | w6l1.3 |
 | [One knob between two arms](#one-knob-between-two-arms) | two arms on one prompt and one model that differ in the `[arms.retrieval]` table only, so a change belongs to the passages | w6l2.1 |
 | [A rule that can say no](#a-rule-that-can-say-no) | a pre-registration with a non-inferiority margin, a citation floor and a citation bar, written above the first key before any paid call | w6l2.2 |
+| [The number as the table prints it](#the-number-as-the-table-prints-it) | the gold quote is the row of the filing that prints the number: USD in whole millions with a separator and no sign, per-share to two decimals, and only a value a table can print this way qualifies | w6l3.1 |
+| [The quarter's own fact](#the-quarters-own-fact) | of the rows a 10-Q files under its accession, the one at the latest end date it reports that is an instant or a duration of 80 to 100 days, the concepts tried in order | w6l3.2 |
+| [The first session after](#the-first-session-after) | a query is dated at the first session whose close is at or after the moment the filing became available, read from the exchange calendar | w6l3.3 |
+| [Twelve rows, fewest first](#twelve-rows-fewest-first) | COUNT rows one concept at a time, each from the ticker with the fewest rows so far, capped per ticker, never the same ticker and concept twice, and a stop with counts rather than fewer rows | w6l3.4 |
 
 ### The numbers a passage writes
 
@@ -39,3 +43,19 @@ The retrieval config asks analyze-3 of one model in two arms. `none` has no retr
 ### A rule that can say no
 
 Week 5's rule had no margin, so it could only say "go". This one is written above the first key, before any paid call: the unit (the ticker-day, paired hybrid minus none, 10 ticker clusters, a 95% interval), the primary (`claims_valid`, non-inferior when the interval's lower bound is above −0.05), and the decision: the retrieval default stays `none` unless hybrid is non-inferior and at least 25% of hybrid items cite a passage and their `citation_accuracy` is at least 0.90. The cluster is written out, `cluster = "ticker"`, since the two sessions of a ticker are not independent. On the author's rerun, the rule said no on all three counts, and the default stayed `none`, a measured negative for one model, one prompt and 20 ticker-days. Read [section 8](https://scout.edgelab.one/learn/ai-engineering/week-6/#8-pre-register-run-once-a-run-that-did-not-count-and-the-rerun-2-h-the-authors-paid-runs-cost-1271586).
+
+### The number as the table prints it
+
+Company facts hold `701000000` under `NetIncomeLoss`; the filing's table prints `$701` under "in millions", and the retriever only ever sees the table. So the gold quote of a numeric query is built from the number as the table prints it, and only a number a table prints this way qualifies: USD that is a whole number of millions, with a thousands separator and no sign (a loss is printed as `(45)`, and the quote strips the parentheses); a per-share value to two decimals, sign and all; `None` for 4,766,500,000, which a table in millions rounds and the quote would then misquote. The quote is the first row whose label holds one of the concept's words and whose first value cell prints that number, `Net income | $701`; a row of the same name whose value is a nine-month column is skipped and the next rows tried, and a quote over 25 words is not used. Read [section 6](https://scout.edgelab.one/learn/ai-engineering/week-6/#6-thirty-labelled-queries-and-recall-for-four-retrievers-25-h-0). Practised in w6l3.1.
+
+### The quarter's own fact
+
+A companyfacts file lists every value a company reported under a concept, each row with its accession, form, end date, value and, for a duration, a start. A 10-Q files several under its own accession: the quarter, the nine months to date, last year's comparatives, and for a balance the instant at the quarter's end beside the year-end one. The 10-Q's own quarter is the row at the latest end date that filing reports which has no start (an instant) or runs 80 to 100 days. Companies file revenue under different concepts, so the concepts of `CONCEPTS` are tried in order and the first that yields a quarter wins; the row comes back with its concept named, so the query's notes can say where the number came from. Read [section 6](https://scout.edgelab.one/learn/ai-engineering/week-6/#6-thirty-labelled-queries-and-recall-for-four-retrievers-25-h-0). Practised in w6l3.2.
+
+### The first session after
+
+A query about a filing is dated at the first session whose run could have seen it: the first session whose cutoff, the close as week 5's `evaluate.cutoff` computes it, is at or after the moment the filing became available. A 10-Q accepted at 21:30 UTC on a Monday in November, after the 21:00 close, is a query for Tuesday; a release published at noon is a query for the same day; the close itself counts. Weekends, holidays, the 13:00 early close after Thanksgiving and the change of clocks all come from the exchange calendar, never from arithmetic on weekdays. Read [section 6](https://scout.edgelab.one/learn/ai-engineering/week-6/#6-thirty-labelled-queries-and-recall-for-four-retrievers-25-h-0). Practised in w6l3.3.
+
+### Twelve rows, fewest first
+
+`candidates` finds every (10-Q, concept) a table quotes, most of them from the tickers with the most filings. `pick` spreads `COUNT` rows over the tickers: one concept at a time in `CONCEPTS` order, round after round, each row from the ticker with the fewest rows so far (ties by name, then its newest 10-Q), at most `MAX_PER_TICKER` per ticker, never the same ticker and concept twice, the candidate list left as it was. When a round adds nothing before `COUNT` is reached, the script stops with a message that says how many rows it could make and how many were wanted; it never quietly writes fewer, since a query set of eleven would pass as thirty's worth nowhere. Read [section 6](https://scout.edgelab.one/learn/ai-engineering/week-6/#6-thirty-labelled-queries-and-recall-for-four-retrievers-25-h-0). Practised in w6l3.4.

@@ -1,0 +1,15 @@
+why: the regex takes any run of digits, commas and dots, so `$1.23.` at the end of a sentence becomes `1.23.` and float() cannot read it
+expect: ValueError: could not convert string to float: '1.23.'
+before: GREEN (independent read)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -201,7 +201,7 @@ class HeadlinesGrounded(SectionGrounded):
+ 
+ 
+ CHUNK_ID = re.compile(r".+#\d+")  # `<doc id>#<n>`, as `tr retrieval query` prints it; SOURCES row ids are `src_...`
+-NUMBER_IN_PASSAGE = re.compile(r"\d[\d,]*(?:\.\d+)?")
++NUMBER_IN_PASSAGE = re.compile(r"\d[\d,.]*")
+ 
+ 
+ def passage_numbers(text: str) -> list[float]:

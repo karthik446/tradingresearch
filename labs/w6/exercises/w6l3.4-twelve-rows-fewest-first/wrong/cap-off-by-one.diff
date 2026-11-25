@@ -1,0 +1,15 @@
+why: lets a ticker reach MAX_PER_TICKER + 1 rows
+expect: Failed: DID NOT RAISE SystemExit
+before: RED (independent break pass)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -144,7 +144,7 @@ def pick(found: list[dict]) -> list[dict]:
+         for name, *_ in CONCEPTS:
+             taken = {(c["ticker"], c["concept"]) for c in chosen}
+             options = [c for c in found if c["concept"] == name and (c["ticker"], name) not in taken
+-                       and per_ticker.get(c["ticker"], 0) < MAX_PER_TICKER]
++                       and per_ticker.get(c["ticker"], 0) <= MAX_PER_TICKER]
+             if not options or len(chosen) == COUNT:
+                 continue
+             best = min(options, key=lambda c: (per_ticker.get(c["ticker"], 0), c["ticker"],

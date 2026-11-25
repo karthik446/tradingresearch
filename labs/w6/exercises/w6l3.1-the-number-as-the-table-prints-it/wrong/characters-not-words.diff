@@ -1,0 +1,15 @@
+why: limits the quote to 25 characters, not 25 words
+expect: AssertionError: row_quote(exhibit 99.1, '4,255', ('revenue', 'net sales')) = None; expected 'Total net revenue |
+before: RED (independent break pass)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -74,7 +74,7 @@ def row_quote(text: str, number: str, words: tuple[str, ...]) -> str | None:
+         cells = line.split(" | ")
+         if len(cells) < 2 or not any(w in cells[0].lower() for w in words):
+             continue
+-        if cells[1].strip("$() ") == number and len(f"{cells[0]} | {cells[1]}".split()) <= 25:
++        if cells[1].strip("$() ") == number and len(f"{cells[0]} | {cells[1]}") <= 25:
+             return f"{cells[0]} | {cells[1]}"
+     return None
+ 

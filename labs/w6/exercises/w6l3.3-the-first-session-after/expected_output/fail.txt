@@ -1,0 +1,4 @@
+FAIL w6l3.3 (try 1): The first session after
+  first_session_after raised NotImplementedError: write first_session_after (TODO(w6l3.3))
+  hint 1 unlocks after 2 failed runs; hint 2 unlocks after 5 failed runs; the solution unlocks after
+  10 failed runs or when the check is green

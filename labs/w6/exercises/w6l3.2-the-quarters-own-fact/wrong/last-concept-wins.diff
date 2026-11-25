@@ -1,0 +1,15 @@
+why: tries the concepts in reverse, so a fallback concept beats the one the generator lists first
+expect: AssertionError: quarter_fact(both concepts filed, ('Revenues', 'RevenueFromContractWithCustomerExcludingAssessedTax')
+before: RED (independent break pass)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -51,7 +51,7 @@ CONCEPTS = (
+ def quarter_fact(facts: dict, concepts: tuple[str, ...], unit: str, accession: str) -> dict | None:
+     """The fact the 10-Q reports for its own quarter: the three-month duration (or, for a balance, the instant)
+     ending on the latest date that filing reports."""
+-    for concept in concepts:
++    for concept in reversed(concepts):
+         rows = facts["facts"].get("us-gaap", {}).get(concept, {}).get("units", {}).get(unit, [])
+         rows = [r for r in rows if r["accn"] == accession and r["form"] == "10-Q"]
+         if not rows:

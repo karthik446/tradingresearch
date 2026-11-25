@@ -1,0 +1,15 @@
+why: removes the thousands separator from the cell before comparing it with a rendered number that keeps it
+expect: AssertionError: row_quote(exhibit 99.1, '3,210', ('revenue', 'net sales')) = None; expected 'Widget revenue | $3,210'
+before: RED (independent break pass)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -74,7 +74,7 @@ def row_quote(text: str, number: str, words: tuple[str, ...]) -> str | None:
+         cells = line.split(" | ")
+         if len(cells) < 2 or not any(w in cells[0].lower() for w in words):
+             continue
+-        if cells[1].strip("$() ") == number and len(f"{cells[0]} | {cells[1]}".split()) <= 25:
++        if cells[1].strip("$() ").replace(",", "") == number and len(f"{cells[0]} | {cells[1]}".split()) <= 25:
+             return f"{cells[0]} | {cells[1]}"
+     return None
+ 

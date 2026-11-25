@@ -1,0 +1,15 @@
+why: returns whatever was chosen when a round adds nothing, so fewer than COUNT rows come back with no word
+expect: Failed: DID NOT RAISE SystemExit
+before: RED (author)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -152,7 +152,7 @@ def pick(found: list[dict]) -> list[dict]:
+             chosen.append(best)
+             per_ticker[best["ticker"]] = per_ticker.get(best["ticker"], 0) + 1
+         if len(chosen) == before:
+-            raise SystemExit(f"only {len(chosen)} numeric rows can be generated, {COUNT} wanted")
++            return chosen
+     return chosen
+ 
+ 

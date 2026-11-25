@@ -1,0 +1,15 @@
+why: rounds every number to two decimals: `$1.236` becomes 1.236 -> 1.24, a number the passage does not write
+expect: AssertionError: passage_numbers('EPS $1.236') = [1.24]; expected [1.236]: every number the line writes, in order
+before: GREEN (independent read)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -207,7 +207,7 @@ NUMBER_IN_PASSAGE = re.compile(r"\d[\d,]*(?:\.\d+)?")
+ def passage_numbers(text: str) -> list[float]:
+     """Every number written in a passage, thousands separators dropped and signs ignored: `(45)` and `$3,210` give
+     45.0 and 3210.0."""
+-    return [float(n.replace(",", "")) for n in NUMBER_IN_PASSAGE.findall(text)]
++    return [round(float(n.replace(",", "")), 2) for n in NUMBER_IN_PASSAGE.findall(text)]
+ 
+ 
+ class CitationAccuracy:

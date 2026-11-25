@@ -1,8 +1,8 @@
 """w6l2.1 two arms, one knob: experiments/retrieval.toml loads (experiment.load) with two arms that differ in one
-thing. Both ask prompt analyze-3 of the config's model, mode fixed, nothing dropped; one has no retrieval knob, the
-other retrieves the top 5 hybrid passages from the pinned index (the digest the stub's comment gives). Replayed at $0
-through the real adapter (tools/fakea.py `replay`), the hybrid arm's request is the recorded analyze-3 request byte for
-byte, and the none arm's is the same request without the passages.
+thing. Both ask prompt analyze-3 of the config's model, mode fixed, nothing dropped; the arm `none` has no retrieval
+knob, the arm `hybrid` retrieves the top 5 hybrid passages from the pinned index (the digest the stub's comment
+gives). Replayed at $0 through the real adapter (tools/fakea.py `replay`), the hybrid arm's request is the recorded
+analyze-3 request byte for byte, and the none arm's is the same request without the passages.
 """
 
 import sys
@@ -33,6 +33,9 @@ def arms(config) -> tuple:
     hybrid = [a for a in config.arms if a.retrieval is not None]
     assert len(none) == 1 and len(hybrid) == 1, (
         f"arms {[(a.name, a.retrieval) for a in config.arms]}; expected one arm without a retrieval knob and one with")
+    assert (none[0].name, hybrid[0].name) == ("none", "hybrid"), (
+        f"the arm without a knob is named {none[0].name!r} and the arm with it {hybrid[0].name!r}; expected 'none' "
+        f"and 'hybrid': the chapter, observe and ADR-009 read the arms by these names")
     return none[0], hybrid[0]
 
 
@@ -48,7 +51,6 @@ def test_two_arms_that_differ_in_the_knob_only(config):
     assert hybrid.retrieval.index == INDEX, (
         f"arm {hybrid.name!r} pins index {hybrid.retrieval.index!r}; expected the digest the author's build printed, "
         f"{INDEX}: the paid run reads one pinned index, not whatever is in the data dir")
-    assert len({a.name for a in config.arms}) == 2, f"both arms are named {config.arms[0].name!r}"
 
 
 def test_the_hybrid_arm_sends_the_recorded_request(config, tmp_path):

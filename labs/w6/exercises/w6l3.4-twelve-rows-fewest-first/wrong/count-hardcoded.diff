@@ -1,0 +1,22 @@
+why: hard-codes twelve instead of reading COUNT
+expect: SystemExit: only 4 numeric rows can be generated, 4 wanted
+before: RED (independent break pass)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -139,13 +139,13 @@ def pick(found: list[dict]) -> list[dict]:
+     10-Q first), at most MAX_PER_TICKER per ticker and never the same ticker and concept twice."""
+     chosen: list[dict] = []
+     per_ticker: dict[str, int] = {}
+-    while len(chosen) < COUNT:
++    while len(chosen) < 12:
+         before = len(chosen)
+         for name, *_ in CONCEPTS:
+             taken = {(c["ticker"], c["concept"]) for c in chosen}
+             options = [c for c in found if c["concept"] == name and (c["ticker"], name) not in taken
+                        and per_ticker.get(c["ticker"], 0) < MAX_PER_TICKER]
+-            if not options or len(chosen) == COUNT:
++            if not options or len(chosen) == 12:
+                 continue
+             best = min(options, key=lambda c: (per_ticker.get(c["ticker"], 0), c["ticker"],
+                                                -date.fromisoformat(c["as_of"]).toordinal()))

@@ -1,0 +1,15 @@
+why: indexes the concept directly, so a concept the company never filed raises KeyError instead of giving None
+expect: KeyError: 'Revenues'
+before: RED (author)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -52,7 +52,7 @@ def quarter_fact(facts: dict, concepts: tuple[str, ...], unit: str, accession: s
+     """The fact the 10-Q reports for its own quarter: the three-month duration (or, for a balance, the instant)
+     ending on the latest date that filing reports."""
+     for concept in concepts:
+-        rows = facts["facts"].get("us-gaap", {}).get(concept, {}).get("units", {}).get(unit, [])
++        rows = facts["facts"].get("us-gaap", {})[concept].get("units", {}).get(unit, [])
+         rows = [r for r in rows if r["accn"] == accession and r["form"] == "10-Q"]
+         if not rows:
+             continue

@@ -1,0 +1,15 @@
+why: keeps the sign on a USD loss, so the rendered number can never equal the parenthesised cell
+expect: AssertionError: rendered(-45000000, 'USD') = '-45'; expected '45': a filing's table prints USD in millions, with a
+before: RED (author)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -64,7 +64,7 @@ def rendered(value: float, unit: str) -> str | None:
+         return f"{value:.2f}"
+     if value % 1_000_000:
+         return None  # not a whole number of millions, so no table prints it this way
+-    return f"{abs(value) / 1_000_000:,.0f}"
++    return f"{value / 1_000_000:,.0f}"
+ 
+ 
+ def row_quote(text: str, number: str, words: tuple[str, ...]) -> str | None:

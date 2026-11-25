@@ -1,0 +1,15 @@
+why: lets a 79-day duration through: the quarter is 80 to 100 days
+expect: AssertionError: quarter_fact(one row of 79 days, 2026-07-13 to 2026-09-30) = {'start': '2026-07-13', 'accn'
+before: RED (author)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -63,7 +63,7 @@ def quarter_fact(facts: dict, concepts: tuple[str, ...], unit: str, accession: s
+             if "start" not in r:
+                 return r | {"concept": concept}
+             days = (date.fromisoformat(r["end"]) - date.fromisoformat(r["start"])).days
+-            if 80 <= days <= 100:
++            if 79 <= days <= 100:
+                 return r | {"concept": concept}
+     return None
+ 

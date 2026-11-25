@@ -1,0 +1,15 @@
+why: compares the cutoff's date with the moment's date, so the time of day is lost and an after-close moment keeps its day
+expect: AssertionError: first_session_after(2026-07-30T20:00:01+00:00) = 2026-07-30; expected 2026-07-31: one second after the
+before: RED (author)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -91,7 +91,7 @@ def row_quote(text: str, number: str, words: tuple[str, ...]) -> str | None:
+ 
+ def first_session_after(moment) -> date:
+     day = moment.date()
+-    while not (sessions.is_session(day) and evaluate.cutoff(day) >= moment):
++    while not (sessions.is_session(day) and evaluate.cutoff(day).date() >= moment.date()):
+         day += timedelta(days=1)
+     return day
+ 

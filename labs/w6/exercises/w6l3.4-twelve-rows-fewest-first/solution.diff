@@ -1,0 +1,35 @@
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -135,12 +135,25 @@ def candidates(index: manifest.Index, edgar: Path) -> list[dict]:
+ 
+ 
+ def pick(found: list[dict]) -> list[dict]:
+-    # TODO(w6l3.4): COUNT rows out of `found` (the dicts `candidates` builds: ticker, as_of, concept, ...), one
+-    # concept at a time in CONCEPTS order, round after round: each pick goes to the ticker with the fewest rows chosen
+-    # so far (ties: the ticker first in alphabetical order, then its newest 10-Q), at most MAX_PER_TICKER rows per
+-    # ticker, never the same ticker and concept twice, `found` left as it was. SystemExit, with a message that says
+-    # how many rows could be made and how many were wanted, when a round adds nothing before COUNT is reached.
+-    raise NotImplementedError("write pick (TODO(w6l3.4))")
++    """COUNT rows, one concept at a time in CONCEPTS order, each from the ticker with the fewest rows so far (newest
++    10-Q first), at most MAX_PER_TICKER per ticker and never the same ticker and concept twice."""
++    chosen: list[dict] = []
++    per_ticker: dict[str, int] = {}
++    while len(chosen) < COUNT:
++        before = len(chosen)
++        for name, *_ in CONCEPTS:
++            taken = {(c["ticker"], c["concept"]) for c in chosen}
++            options = [c for c in found if c["concept"] == name and (c["ticker"], name) not in taken
++                       and per_ticker.get(c["ticker"], 0) < MAX_PER_TICKER]
++            if not options or len(chosen) == COUNT:
++                continue
++            best = min(options, key=lambda c: (per_ticker.get(c["ticker"], 0), c["ticker"],
++                                               -date.fromisoformat(c["as_of"]).toordinal()))
++            chosen.append(best)
++            per_ticker[best["ticker"]] = per_ticker.get(best["ticker"], 0) + 1
++        if len(chosen) == before:
++            raise SystemExit(f"only {len(chosen)} numeric rows can be generated, {COUNT} wanted")
++    return chosen
+ 
+ 
+ def main() -> None:

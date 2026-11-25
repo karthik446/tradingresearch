@@ -1,0 +1,17 @@
+why: breaks a tie on rows so far by the newest 10-Q before the ticker name, so the order of the rows depends on filing dates rather than names
+expect: AssertionError: pick on KO (10-Q of 2026-10-28) and HD (10-Q of 2026-08-25), revenue, net income and EPS each, with
+before: RED (independent break pass)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -147,8 +147,8 @@ def pick(found: list[dict]) -> list[dict]:
+                        and per_ticker.get(c["ticker"], 0) < MAX_PER_TICKER]
+             if not options or len(chosen) == COUNT:
+                 continue
+-            best = min(options, key=lambda c: (per_ticker.get(c["ticker"], 0), c["ticker"],
+-                                               -date.fromisoformat(c["as_of"]).toordinal()))
++            best = min(options, key=lambda c: (per_ticker.get(c["ticker"], 0),
++                                               -date.fromisoformat(c["as_of"]).toordinal(), c["ticker"]))
+             chosen.append(best)
+             per_ticker[best["ticker"]] = per_ticker.get(best["ticker"], 0) + 1
+         if len(chosen) == before:

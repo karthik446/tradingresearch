@@ -1,0 +1,15 @@
+why: stops with a message that says neither how many rows could be made nor how many were wanted
+expect: AssertionError: pick with MAX_PER_TICKER = 2 and COUNT = 4 stopped with 'not enough numeric rows'; expected a message
+before: RED (independent break pass)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -152,7 +152,7 @@ def pick(found: list[dict]) -> list[dict]:
+             chosen.append(best)
+             per_ticker[best["ticker"]] = per_ticker.get(best["ticker"], 0) + 1
+         if len(chosen) == before:
+-            raise SystemExit(f"only {len(chosen)} numeric rows can be generated, {COUNT} wanted")
++            raise SystemExit("not enough numeric rows")
+     return chosen
+ 
+ 

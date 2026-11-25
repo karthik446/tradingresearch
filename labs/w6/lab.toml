@@ -21,7 +21,9 @@ solution = 10
 [suite]
 deselect = [
     # Written by hand from the chapter's sections 5, 6, 7 and 8, not in these labs: the scoping page, the thirty
-    # labelled queries and their gold quotes, the spec file, and ADR-009 with its recall and experiment tables.
+    # labelled queries and their gold quotes, the spec file, and ADR-009 with its recall and experiment tables. Lab
+    # w6l3 writes the generator of the numeric queries, not the query set: the generator reads the EDGAR data dir,
+    # which the labs do not have, so the two query-set cases stay red after it.
     "tests/test_week6.py::test_the_scoping_doc_covers_corpus_permissions_freshness_scope_and_threats",
     "tests/test_week6.py::test_the_query_set_holds_30_valid_rows_over_at_least_two_kinds",
     "tests/test_week6.py::test_every_gold_quote_resolves_in_the_local_index",
@@ -44,18 +46,24 @@ section = [7]
 [labs.w6l1.suite]
 deselect = ["tests/test_week6.py::test_the_retrieval_experiment_compares_no_passages_with_hybrid_k5"]
 
-# After w6l2, the only tests still red are the eight in [suite], so w6l2 has no list of its own.
+# After w6l2 and w6l3, the only tests still red are the eight in [suite], so neither has a list of its own.
 [labs.w6l2]
 title = "The retrieval experiment config"
 page = "pages/w6l2.md"
 goal = "Write experiments/retrieval.toml: a none arm and a hybrid arm on one analyze-3 prompt that differ only in the retrieval knob, the four code graders, the ticker cluster, and the pre-registration above the first key with its unit, primary metric and decision rule."
 section = [3, 8]
 
+[labs.w6l3]
+title = "The numeric query generator"
+page = "pages/w6l3.md"
+goal = "Write the four functions of evals/make_numeric_queries.py: the number as a filing's table prints it and the row that holds it, the quarter's own fact from companyfacts, the first session after a document is available, and the pick of COUNT rows one concept at a time from the ticker with the fewest rows so far."
+section = [6]
+
 # What labs/tools/prove.py checks after the last exercise: these files must equal the tag byte for byte (the runner
-# ignores this table). They are the two files these labs write, each whole at the end: evals.py (w6l1) and
-# experiments/retrieval.toml (w6l2). The week-6-end files no lab writes are not listed: the scoping page, the query
-# set and its gold quotes, evals/specs/citation_accuracy.md and ADR-009 (sections 5, 6, 7 and 8, written by hand),
-# the numeric query generator, README.md, docs/runbook.md and docs/measured-costs.md.
+# ignores this table). They are the three files these labs write, each whole at the end: evals.py (w6l1),
+# experiments/retrieval.toml (w6l2) and evals/make_numeric_queries.py (w6l3). The week-6-end files no lab writes are
+# not listed: the scoping page, the query set and its gold quotes, evals/specs/citation_accuracy.md and ADR-009
+# (sections 5, 6, 7 and 8, written by hand), README.md, docs/runbook.md and docs/measured-costs.md.
 [end]
 tag = "week-6-end"
-files = ["src/tradingresearch/evals.py", "experiments/retrieval.toml"]
+files = ["src/tradingresearch/evals.py", "experiments/retrieval.toml", "evals/make_numeric_queries.py"]

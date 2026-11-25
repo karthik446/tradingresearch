@@ -1,0 +1,15 @@
+why: keeps every 10-Q row of the concept, so the newest 10-Q in the file (next year's) is taken for this one
+expect: AssertionError: quarter_fact(FakeA facts, ('Revenues', 'RevenueFromContractWithCustomerExcludingAssessedTax'), 'USD'
+before: RED (author)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -53,7 +53,7 @@ def quarter_fact(facts: dict, concepts: tuple[str, ...], unit: str, accession: s
+     ending on the latest date that filing reports."""
+     for concept in concepts:
+         rows = facts["facts"].get("us-gaap", {}).get(concept, {}).get("units", {}).get(unit, [])
+-        rows = [r for r in rows if r["accn"] == accession and r["form"] == "10-Q"]
++        rows = [r for r in rows if r["form"] == "10-Q"]
+         if not rows:
+             continue
+         end = max(r["end"] for r in rows)

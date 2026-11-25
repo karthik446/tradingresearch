@@ -1,0 +1,17 @@
+why: rounds the value to the nearest million instead of asking whether it is a whole number of millions, so 4,766,500,000 becomes a number no table prints
+expect: AssertionError: rendered(4766500000, 'USD') = '4,766'; expected None: 4766500000 is not a whole number of millions, so
+before: RED (author)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -62,9 +62,7 @@ def rendered(value: float, unit: str) -> str | None:
+     """The number as a filing's table prints it: USD in millions with separators, per-share to 2 decimals."""
+     if unit == "USD/shares":
+         return f"{value:.2f}"
+-    if value % 1_000_000:
+-        return None  # not a whole number of millions, so no table prints it this way
+-    return f"{abs(value) / 1_000_000:,.0f}"
++    return f"{abs(round(value / 1_000_000)):,}"
+ 
+ 
+ def row_quote(text: str, number: str, words: tuple[str, ...]) -> str | None:

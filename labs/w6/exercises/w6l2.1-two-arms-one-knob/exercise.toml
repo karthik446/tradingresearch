@@ -2,7 +2,7 @@ id = "w6l2.1"
 title = "Two arms, one knob"
 effect = "Observe's retrieval mode goes from experiment.load refusing experiments/retrieval.toml (no arms) to two arms listed, none with no retrieval and hybrid with mode hybrid, k 5 and the pinned index, then the $0 replay: hybrid sends the recorded request byte for byte, none sends it without its passages, and parsed scores 1.000 (1) in both arms."
 goal = "Write the two [[arms]] of experiments/retrieval.toml: both ask prompt analyze-3 of the config's model and differ in one thing, the retrieval sub-table of the hybrid arm: mode hybrid, k 5, the index digest the stub's comment gives."
-what_tested = "experiment.load accepts the file with exactly two arms on the same prompt, model, provider and mode with nothing dropped, their retrieval knobs (none, 0) and (hybrid, 5) with the full digest; replayed at $0 through the adapter, the hybrid arm's one request is the recorded analyze-3 request byte for byte, and the none arm's is the same request with the passages block cut out of its system turn."
+what_tested = "experiment.load accepts the file with exactly two arms, named none and hybrid, on the same prompt, model, provider and mode with nothing dropped, their retrieval knobs (none, 0) and (hybrid, 5) with the full digest; replayed at $0 through the adapter, the hybrid arm's one request is the recorded analyze-3 request byte for byte, and the none arm's is it without the passages block."
 writes = [
   "An arm named none with prompt analyze-3 and no retrieval table.",
   "An arm named hybrid with prompt analyze-3 and a retrieval sub-table: mode hybrid, k 5, index the sha256 digest from the stub's comment, written whole.",

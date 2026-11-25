@@ -1,0 +1,16 @@
+why: no `Secondary:` item; the pre-registration lists what is reported but does not decide (all_claims_valid, parsed, ...)
+expect: AssertionError: experiments/retrieval.toml: no comment line above the first key starts ['Secondary:'] (after `# ` or `#
+before: GREEN (independent read)
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -9,9 +9,6 @@
+ # - Unit: the ticker-day, paired by item (hybrid minus none), clustered by ticker (10 clusters), 95% interval from
+ #   `tr exp` (gigai-core `compare`).
+ # - Primary: claims_valid. Hybrid is non-inferior if the lower bound of the 95% interval is above -0.05.
+-# - Secondary, reported and not deciding: all_claims_valid; parsed; the share of hybrid items in which any claim cites
+-#   a passage (items with a citation_accuracy score over all 20 hybrid items); citation_accuracy in the hybrid arm over
+-#   the items with graded claims (n stated, no interval if n < 10); input tokens, cost and latency per item.
+ # - Decision: the retrieval default stays `none` UNLESS hybrid is non-inferior on claims_valid AND passage-citing
+ #   claims occur in at least 25% of hybrid items AND their citation_accuracy is at least 0.90. Otherwise no change,
+ #   read as a measured negative (one model, one prompt, 20 ticker-days).

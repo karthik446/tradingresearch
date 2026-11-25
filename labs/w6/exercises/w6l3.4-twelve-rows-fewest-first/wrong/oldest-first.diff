@@ -1,0 +1,15 @@
+why: takes a ticker's oldest 10-Q instead of its newest
+expect: AssertionError: pick on KO revenue from two 10-Qs (['2026-07-29', '2026-10-28']) gave as_of ['2026-07-29']; expected
+before: RED (author)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -148,7 +148,7 @@ def pick(found: list[dict]) -> list[dict]:
+             if not options or len(chosen) == COUNT:
+                 continue
+             best = min(options, key=lambda c: (per_ticker.get(c["ticker"], 0), c["ticker"],
+-                                               -date.fromisoformat(c["as_of"]).toordinal()))
++                                               date.fromisoformat(c["as_of"]).toordinal()))
+             chosen.append(best)
+             per_ticker[best["ticker"]] = per_ticker.get(best["ticker"], 0) + 1
+         if len(chosen) == before:

@@ -50,9 +50,11 @@ def test_the_registered_code_grader():
     cls = evals.GRADERS.get(GRADER)
     assert cls is evals.CitationAccuracy, f"evals.GRADERS[{GRADER!r}] is {cls!r}; expected CitationAccuracy"
     [built] = evals.graders([GRADER])
-    assert (built.id, built.kind) == (GRADER, "code"), (
-        f"evals.graders([{GRADER!r}]) built id {built.id!r} of kind {built.kind!r}; expected ({GRADER!r}, 'code')")
-    assert isinstance(built.version, str) and built.version, f"version {built.version!r}; expected a string like '1'"
+    kind, version = getattr(built, "kind", None), getattr(built, "version", None)
+    assert (built.id, kind) == (GRADER, "code"), (
+        f"evals.graders([{GRADER!r}]) built id {built.id!r} of kind {kind!r}; expected ({GRADER!r}, 'code'): a grader "
+        f"carries id, kind and version")
+    assert isinstance(version, str) and version, f"version {version!r}; expected a string like '1'"
     assert evaluate.citation_grader() is evals.CitationAccuracy, (
         f"retrieval.evaluate.citation_grader() returned {evaluate.citation_grader()!r}; expected CitationAccuracy")
 

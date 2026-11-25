@@ -1,0 +1,15 @@
+why: splits the row on the bar alone, so the cells keep their surrounding spaces and the quote is not the row's text
+expect: AssertionError: row_quote(exhibit 99.1, '701', ('net income', 'net earnings')) = 'Net income  |  $701 '; expected 'Net
+before: RED (independent break pass)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -71,7 +71,7 @@ def row_quote(text: str, number: str, words: tuple[str, ...]) -> str | None:
+     """`<label> | <first value cell>` of the first table row whose label has one of `words` and whose first value
+     cell is `number` (with or without `$` and parentheses)."""
+     for line in text.splitlines():
+-        cells = line.split(" | ")
++        cells = line.split("|")
+         if len(cells) < 2 or not any(w in cells[0].lower() for w in words):
+             continue
+         if cells[1].strip("$() ") == number and len(f"{cells[0]} | {cells[1]}".split()) <= 25:

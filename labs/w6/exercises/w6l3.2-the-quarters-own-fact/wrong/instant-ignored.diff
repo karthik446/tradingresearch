@@ -1,0 +1,15 @@
+why: computes a duration for every row, so a balance (no start date) raises KeyError
+expect: KeyError: 'start'
+before: RED (independent break pass)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -60,8 +60,6 @@ def quarter_fact(facts: dict, concepts: tuple[str, ...], unit: str, accession: s
+         for r in rows:
+             if r["end"] != end:
+                 continue
+-            if "start" not in r:
+-                return r | {"concept": concept}
+             days = (date.fromisoformat(r["end"]) - date.fromisoformat(r["start"])).days
+             if 80 <= days <= 100:
+                 return r | {"concept": concept}

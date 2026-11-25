@@ -1,13 +1,14 @@
 id = "w6l2.2"
 title = "Graders, cluster and the pre-registration"
 effect = "Observe's retrieval mode lists the four graders and the Unit, Primary, Decision and Cap lines above the first key; the replay scores all_claims_valid, claims_valid and parsed 1.000 (1) in both arms, and a last line says why citation_accuracy left no score on the recorded reply: CannotGrade no_claims, none of 12 claims cites a passage."
-goal = "Finish experiments/retrieval.toml: the four code graders both arms are read by, the cluster key set to ticker, and the pre-registration as comment lines above the first key: the unit, the primary metric with its non-inferiority bound, and the decision rule with its citation floor and bar."
-what_tested = "The four graders once each, every one in evals.GRADERS; cluster ticker; comment lines above the first key labelled Unit:, Primary: and Decision:, once each: the ticker-day, paired and clustered by ticker; claims_valid first, non-inferiority, -0.05; none kept unless citation_accuracy, 0.90 and 25% are named; replayed, three graders score 1.0 and citation_accuracy raises CannotGrade no_claims."
+goal = "Finish experiments/retrieval.toml: the four code graders both arms are read by, the cluster key set to ticker, and the pre-registration as comment lines above the first key: the unit, the primary metric with its non-inferiority bound, the secondary metrics, and the decision rule with its citation floor and bar."
+what_tested = "The four graders once each, every one in evals.GRADERS; a top-level cluster = ticker; items above the first key labelled Unit:, Primary:, Secondary: and Decision:, once each: the ticker-day, paired, clustered by ticker, a 95% interval; claims_valid alone, non-inferior, the LOWER bound above -0.05; all_claims_valid and parsed reported; none unless claims_valid AND 25% of hybrid items AND 0.90, no OR."
 writes = [
   "graders = the four code graders, parsed, claims_valid, all_claims_valid and citation_accuracy, each once, and the cluster key set to ticker among the top-level keys.",
   "Above the first key, a comment item labelled Unit: naming the ticker-day as the unit, paired (hybrid minus none) and clustered by ticker with a 95% interval.",
-  "A Primary: item naming claims_valid first and the rule: hybrid is non-inferior when the interval's lower bound is above -0.05.",
-  "A Decision: item saying the default stays none unless hybrid is non-inferior and passage-citing claims occur in at least 25% of hybrid items and their citation_accuracy is at least 0.90.",
+  "A Primary: item naming claims_valid and no other grader, and the rule: hybrid is non-inferior when the interval's lower bound is above -0.05.",
+  "A Secondary: item (`Secondary, reported and not deciding:` reads as Secondary:) naming what is reported but does not decide: all_claims_valid, parsed, the citing share, citation_accuracy with its n, tokens, cost and latency.",
+  "A Decision: item saying the default stays none unless hybrid is non-inferior on claims_valid AND passage-citing claims occur in at least 25% of hybrid items AND their citation_accuracy is at least 0.90: every condition, never one of them.",
 ]
 show_tests = ["test_the_decision_keeps_none_unless_the_citation_bar_is_cleared", "test_the_replay_scores_three_graders_and_the_citation_grader_none"]
 lab = "w6l2"

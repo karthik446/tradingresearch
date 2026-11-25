@@ -1,0 +1,15 @@
+why: renders every USD value in millions with no decimals, so a value that is not whole millions is rounded
+expect: AssertionError: rendered(4766500000, 'USD') = '4,766'; expected None: 4766500000 is not a whole number of millions, so
+before: RED (independent break pass)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -62,8 +62,6 @@ def rendered(value: float, unit: str) -> str | None:
+     """The number as a filing's table prints it: USD in millions with separators, per-share to 2 decimals."""
+     if unit == "USD/shares":
+         return f"{value:.2f}"
+-    if value % 1_000_000:
+-        return None  # not a whole number of millions, so no table prints it this way
+     return f"{abs(value) / 1_000_000:,.0f}"
+ 
+ 

@@ -1,0 +1,15 @@
+why: drops the sign of a per-share value: only the USD rendering drops it
+expect: AssertionError: rendered(-0.5, 'USD/shares') = '0.50'; expected '-0.50': a per-share value is printed as it is, to two
+before: RED (author)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -61,7 +61,7 @@ def quarter_fact(facts: dict, concepts: tuple[str, ...], unit: str, accession: s
+ def rendered(value: float, unit: str) -> str | None:
+     """The number as a filing's table prints it: USD in millions with separators, per-share to 2 decimals."""
+     if unit == "USD/shares":
+-        return f"{value:.2f}"
++        return f"{abs(value):.2f}"
+     if value % 1_000_000:
+         return None  # not a whole number of millions, so no table prints it this way
+     return f"{abs(value) / 1_000_000:,.0f}"

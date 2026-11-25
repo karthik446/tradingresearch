@@ -1,0 +1,15 @@
+why: orders the candidates by ticker name before the count of rows so far, so the first tickers by name fill up
+expect: AssertionError: pick on KO (10-Q of 2026-10-28) and HD (10-Q of 2026-08-25), revenue, net income and EPS each, with
+before: RED (author)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -147,7 +147,7 @@ def pick(found: list[dict]) -> list[dict]:
+                        and per_ticker.get(c["ticker"], 0) < MAX_PER_TICKER]
+             if not options or len(chosen) == COUNT:
+                 continue
+-            best = min(options, key=lambda c: (per_ticker.get(c["ticker"], 0), c["ticker"],
++            best = min(options, key=lambda c: (c["ticker"], per_ticker.get(c["ticker"], 0),
+                                                -date.fromisoformat(c["as_of"]).toordinal()))
+             chosen.append(best)
+             per_ticker[best["ticker"]] = per_ticker.get(best["ticker"], 0) + 1

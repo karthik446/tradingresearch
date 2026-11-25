@@ -1,0 +1,18 @@
+why: stops at the first row whose label matches even when its value does not, so a later matching row is never quoted
+expect: AssertionError: row_quote(exhibit 99.1, '4,255', ('revenue', 'net sales')) = None; expected 'Total net revenue |
+before: RED (author)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -74,8 +74,9 @@ def row_quote(text: str, number: str, words: tuple[str, ...]) -> str | None:
+         cells = line.split(" | ")
+         if len(cells) < 2 or not any(w in cells[0].lower() for w in words):
+             continue
+-        if cells[1].strip("$() ") == number and len(f"{cells[0]} | {cells[1]}".split()) <= 25:
+-            return f"{cells[0]} | {cells[1]}"
++        if not (cells[1].strip("$() ") == number and len(f"{cells[0]} | {cells[1]}".split()) <= 25):
++            return None
++        return f"{cells[0]} | {cells[1]}"
+     return None
+ 
+ 

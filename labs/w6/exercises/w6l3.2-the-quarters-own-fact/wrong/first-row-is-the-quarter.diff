@@ -1,0 +1,15 @@
+why: takes the first row's end date as the filing's latest instead of the maximum
+expect: AssertionError: quarter_fact(FakeA facts, cash, 'USD', '0009999999-26-000102') = {'accn': '0009999999-26-000102'
+before: RED (author)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -56,7 +56,7 @@ def quarter_fact(facts: dict, concepts: tuple[str, ...], unit: str, accession: s
+         rows = [r for r in rows if r["accn"] == accession and r["form"] == "10-Q"]
+         if not rows:
+             continue
+-        end = max(r["end"] for r in rows)
++        end = rows[0]["end"]
+         for r in rows:
+             if r["end"] != end:
+                 continue

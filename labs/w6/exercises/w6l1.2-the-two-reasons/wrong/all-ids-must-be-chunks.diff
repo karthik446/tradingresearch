@@ -1,0 +1,17 @@
+why: a claim is graded only if all its source ids are chunk ids, so a claim citing a chunk beside a SOURCES row is skipped
+expect: AssertionError: p1 cites ['src_0001', '0009999999-26-000101/fakea-8k_20261029.htm#0'] with value 701.0: score 1.0 ('0
+before: GREEN (independent read)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -228,8 +228,8 @@ class CitationAccuracy:
+         # module's decorator, so an experiment config can name it.
+         claims = sample.output_parsed["claims"]
+         passages: dict[str, str] = expected["passages"]
+-        graded = [c for c in claims if isinstance(c, dict)
+-                  and any(CHUNK_ID.fullmatch(str(s)) for s in c.get("source_ids") or [])]
++        graded = [c for c in claims if isinstance(c, dict) and c.get("source_ids")
++                  and all(CHUNK_ID.fullmatch(str(s)) for s in c["source_ids"])]
+         reasons = [r for r in (self.failure(c, passages) for c in graded) if r]
+         if not reasons:
+             return Score(value=1.0, explanation=f"{len(graded)} claims citing passages")

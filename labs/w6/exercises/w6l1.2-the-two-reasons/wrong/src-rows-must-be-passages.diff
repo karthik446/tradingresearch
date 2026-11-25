@@ -1,0 +1,15 @@
+why: `failure` reads every source id, so a SOURCES row (`src_0001`) beside a chunk id is reported as not_retrieved
+expect: AssertionError: p1 cites ['src_0001', '0009999999-26-000101/fakea-ex991.htm#1'] with value 701.0: score 0.0
+before: GREEN (independent read)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -240,7 +240,7 @@ class CitationAccuracy:
+     @staticmethod
+     def failure(claim: dict, passages: dict[str, str]) -> str | None:
+         """The claim's failure reason, or None when its citation holds."""
+-        cited = [str(s) for s in claim.get("source_ids") or [] if CHUNK_ID.fullmatch(str(s))]
++        cited = [str(s) for s in claim.get("source_ids") or []]
+         if any(chunk not in passages for chunk in cited):
+             return "not_retrieved"
+         value = claim.get("value")

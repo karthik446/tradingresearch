@@ -1,0 +1,15 @@
+why: forgets which ticker and concept are already chosen, so a second 10-Q of the same ticker asks the same question again
+expect: AssertionError: pick on two tickers x 6 concepts with COUNT = 12 and MAX_PER_TICKER = 6 gave [('FAKEA', 'revenue')
+before: RED (author)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -143,7 +143,7 @@ def pick(found: list[dict]) -> list[dict]:
+         before = len(chosen)
+         for name, *_ in CONCEPTS:
+             taken = {(c["ticker"], c["concept"]) for c in chosen}
+-            options = [c for c in found if c["concept"] == name and (c["ticker"], name) not in taken
++            options = [c for c in found if c["concept"] == name
+                        and per_ticker.get(c["ticker"], 0) < MAX_PER_TICKER]
+             if not options or len(chosen) == COUNT:
+                 continue

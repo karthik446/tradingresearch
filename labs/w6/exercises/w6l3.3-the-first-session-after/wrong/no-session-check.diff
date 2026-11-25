@@ -1,0 +1,15 @@
+why: walks the days by their cutoff alone and never asks whether the day is a session
+expect: exchange_calendars.errors.NotSessionError: Parameter `session` takes a session although received input that parsed to
+before: RED (author)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -91,7 +91,7 @@ def row_quote(text: str, number: str, words: tuple[str, ...]) -> str | None:
+ 
+ def first_session_after(moment) -> date:
+     day = moment.date()
+-    while not (sessions.is_session(day) and evaluate.cutoff(day) >= moment):
++    while not (evaluate.cutoff(day) >= moment):
+         day += timedelta(days=1)
+     return day
+ 

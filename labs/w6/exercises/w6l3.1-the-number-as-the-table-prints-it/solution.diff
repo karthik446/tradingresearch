@@ -1,0 +1,37 @@
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -59,18 +59,24 @@ def quarter_fact(facts: dict, concepts: tuple[str, ...], unit: str, accession: s
+ 
+ 
+ def rendered(value: float, unit: str) -> str | None:
+-    # TODO(w6l3.1): the number as a filing's table prints it. A per-share value (unit "USD/shares") to two decimals;
+-    # a USD value in whole millions with a thousands separator and no sign (a loss is printed in parentheses, and the
+-    # row quote strips them); None for a USD value that is not a whole number of millions, since no table prints it.
+-    raise NotImplementedError("write rendered (TODO(w6l3.1))")
++    """The number as a filing's table prints it: USD in millions with separators, per-share to 2 decimals."""
++    if unit == "USD/shares":
++        return f"{value:.2f}"
++    if value % 1_000_000:
++        return None  # not a whole number of millions, so no table prints it this way
++    return f"{abs(value) / 1_000_000:,.0f}"
+ 
+ 
+ def row_quote(text: str, number: str, words: tuple[str, ...]) -> str | None:
+-    # TODO(w6l3.1): `<label> | <first value cell>` of the first table row of `text` (one row per line, cells
+-    # separated by ` | `) whose label holds one of `words` and whose first value cell is `number` once `$`, the
+-    # parentheses of a loss and spaces are stripped, and the quote is at most 25 words. A row whose label matches
+-    # but whose value does not is skipped, and the next rows are still tried. None when no row qualifies.
+-    raise NotImplementedError("write row_quote (TODO(w6l3.1))")
++    """`<label> | <first value cell>` of the first table row whose label has one of `words` and whose first value
++    cell is `number` (with or without `$` and parentheses)."""
++    for line in text.splitlines():
++        cells = line.split(" | ")
++        if len(cells) < 2 or not any(w in cells[0].lower() for w in words):
++            continue
++        if cells[1].strip("$() ") == number and len(f"{cells[0]} | {cells[1]}".split()) <= 25:
++            return f"{cells[0]} | {cells[1]}"
++    return None
+ 
+ 
+ def first_session_after(moment) -> date:

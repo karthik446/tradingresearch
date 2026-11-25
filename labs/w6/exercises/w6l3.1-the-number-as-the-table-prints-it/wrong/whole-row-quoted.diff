@@ -1,0 +1,15 @@
+why: returns the whole row, every column, instead of the label and its first value cell
+expect: AssertionError: row_quote(exhibit 99.1, '701', ('net income', 'net earnings')) = 'Net income | $701 | $633'; expected
+before: RED (independent break pass)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -75,7 +75,7 @@ def row_quote(text: str, number: str, words: tuple[str, ...]) -> str | None:
+         if len(cells) < 2 or not any(w in cells[0].lower() for w in words):
+             continue
+         if cells[1].strip("$() ") == number and len(f"{cells[0]} | {cells[1]}".split()) <= 25:
+-            return f"{cells[0]} | {cells[1]}"
++            return line
+     return None
+ 
+ 

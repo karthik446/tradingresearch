@@ -1,0 +1,22 @@
+why: `cluster = "ticker"` written under an arm table, not among the top-level keys; the loader's default hides it
+expect: AssertionError: experiments/retrieval.toml has no top-level `cluster` key; expected cluster = "ticker" written out
+before: GREEN (independent read)
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -23,7 +23,6 @@ model = "anthropic/claude-sonnet-5.5"
+ max_usd_per_arm = 1.00
+ tickers = ["AAPL", "MSFT", "NVDA", "AMZN", "JPM", "XOM", "UNH", "HD", "KO", "CAT"]
+ sessions = ["2026-11-12", "2026-11-13"]
+-cluster = "ticker"
+ graders = ["parsed", "claims_valid", "all_claims_valid", "citation_accuracy"]
+ 
+ [[arms]]
+@@ -33,6 +32,7 @@ prompt = "analyze-3"
+ [[arms]]
+ name = "hybrid"
+ prompt = "analyze-3"
++cluster = "ticker"
+ 
+ [arms.retrieval]
+ mode = "hybrid"

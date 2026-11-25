@@ -1,5 +1,5 @@
 why: names both arms `none`; the journal and the comparison tell the arms apart by name
-expect: AssertionError: both arms are named 'none'
+expect: AssertionError: the arm without a knob is named 'none' and the arm with it 'none'; expected 'none' and 'hybrid'
 before: RED (author)
 diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
 --- a/experiments/retrieval.toml

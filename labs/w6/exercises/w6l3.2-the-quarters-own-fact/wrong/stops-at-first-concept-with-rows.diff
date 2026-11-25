@@ -1,0 +1,14 @@
+why: gives up after the first concept that has rows for the filing, even when none of them is the quarter
+expect: AssertionError: quarter_fact(Revenues holds only the nine months, ...) = None; expected the second concept's
+before: RED (independent break pass)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -65,6 +65,7 @@ def quarter_fact(facts: dict, concepts: tuple[str, ...], unit: str, accession: s
+             days = (date.fromisoformat(r["end"]) - date.fromisoformat(r["start"])).days
+             if 80 <= days <= 100:
+                 return r | {"concept": concept}
++        return None
+     return None
+ 
+ 

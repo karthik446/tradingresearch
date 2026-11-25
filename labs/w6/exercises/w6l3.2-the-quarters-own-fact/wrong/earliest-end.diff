@@ -1,0 +1,15 @@
+why: takes the earliest end date the filing reports instead of the latest, so last year's comparative quarter is returned
+expect: AssertionError: quarter_fact(FakeA facts, ('NetIncomeLoss',), 'USD', '0009999999-26-000102') = {'start': '2025-07-01'
+before: RED (independent break pass)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -56,7 +56,7 @@ def quarter_fact(facts: dict, concepts: tuple[str, ...], unit: str, accession: s
+         rows = [r for r in rows if r["accn"] == accession and r["form"] == "10-Q"]
+         if not rows:
+             continue
+-        end = max(r["end"] for r in rows)
++        end = min(r["end"] for r in rows)
+         for r in rows:
+             if r["end"] != end:
+                 continue

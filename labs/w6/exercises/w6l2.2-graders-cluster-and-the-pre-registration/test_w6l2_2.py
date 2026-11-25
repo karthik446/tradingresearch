@@ -1,14 +1,18 @@
 """w6l2.2 graders, cluster and the pre-registration: experiments/retrieval.toml names the four code graders both arms
-are read by (parsed, claims_valid, all_claims_valid, citation_accuracy, each once), clusters by ticker, and carries
-its pre-registration as comment lines above the first key: items labelled `Unit:`, `Primary:` and `Decision:`, each
-once. The primary names claims_valid first, with a non-inferiority rule and its bound -0.05; the decision says the
-default stays `none` unless the primary holds and the citation metric clears its bar (citation_accuracy, 0.90, 25%).
-Replayed at $0 (tools/fakea.py `replay`), the hybrid arm scores parsed, claims_valid and all_claims_valid 1.0 on the
-recorded reply and citation_accuracy leaves no score: the grader raises CannotGrade `no_claims...` on it.
+are read by (parsed, claims_valid, all_claims_valid, citation_accuracy, each once), writes `cluster = "ticker"` among
+its top-level keys, and carries its pre-registration as comment lines above the first key: items labelled `Unit:`,
+`Primary:`, `Secondary:` and `Decision:`, each once. The unit is the ticker-day, paired and clustered by ticker, with a
+95% interval; the primary names claims_valid and no other grader, with a non-inferiority rule on the interval's lower
+bound and its bound -0.05; the secondary names all_claims_valid and parsed; the decision says the default stays `none`
+unless the primary holds AND passage-citing claims occur in at least 25% of hybrid items AND their citation_accuracy
+is at least 0.90 (every condition, never one of them). Replayed at $0 (tools/fakea.py `replay`), the hybrid arm scores
+parsed, claims_valid and all_claims_valid 1.0 on the recorded reply and citation_accuracy leaves no score: the grader
+raises CannotGrade `no_claims...` on it.
 """
 
 import re
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
@@ -20,8 +24,10 @@ import fakea  # noqa: E402
 from tradingresearch import evals, experiment  # noqa: E402
 
 GRADERS = ["all_claims_valid", "citation_accuracy", "claims_valid", "parsed"]
-LABELS = ("Unit:", "Primary:", "Decision:")
+LABELS = ("Unit:", "Primary:", "Secondary:", "Decision:")
+LABEL = re.compile(r"(Unit|Primary|Secondary|Decision)\b[^:]{0,40}:")  # `Secondary, not deciding:` is Secondary:
 WORD = re.compile(r"[A-Za-z_][A-Za-z_]*|-?\d+(?:\.\d+)?%?")
+JOINER = re.compile(r"(,|;|\b(?:and|or)\b)", re.I)
 
 
 @pytest.fixture(scope="module")
@@ -41,11 +47,12 @@ def header_items() -> dict[str, str]:
             break
         stripped = line.lstrip("#").strip()
         text = stripped.removeprefix("- ")
-        label = next((lab for lab in LABELS if text.startswith(lab)), None)
+        found = LABEL.match(text)
+        label = f"{found.group(1)}:" if found else None
         if label is not None:
             assert label not in items, f"{fakea.CONFIG}: the item {label!r} starts twice above the first key"
             current = label
-            items[label] = [text[len(label):].strip()]
+            items[label] = [text[found.end():].strip()]
         elif current is not None and text and line.startswith("#  "):  # indented under the item: it goes on
             items[current].append(text)
         else:
@@ -55,6 +62,12 @@ def header_items() -> dict[str, str]:
 
 def words(text: str) -> list[str]:
     return [w.lower() for w in WORD.findall(text)]
+
+
+def clauses(text: str) -> tuple[list[str], list[str]]:
+    """The text's clauses and the joiners between them: split at commas, semicolons, `and` and `or`."""
+    parts = JOINER.split(text)
+    return parts[0::2], [j.strip().lower() for j in parts[1::2]]
 
 
 def test_the_four_code_graders_once_each(config):
@@ -70,6 +83,9 @@ def test_clustered_by_ticker(config):
     assert config.cluster == "ticker", (
         f"cluster = {config.cluster!r}; expected 'ticker': the interval is over tickers, the two sessions of a ticker "
         f"are not independent")
+    assert "cluster" in tomllib.loads(fakea.CONFIG.read_text()), (
+        f"{fakea.CONFIG} has no top-level `cluster` key; expected cluster = \"ticker\" written out among the top-level "
+        f"keys: the loader defaults to ticker, and a pre-registration does not lean on a default")
 
 
 def test_the_pre_registration_items_once_each_above_the_first_key():
@@ -85,12 +101,24 @@ def test_the_pre_registration_items_once_each_above_the_first_key():
 def test_the_primary_is_claims_valid_with_a_non_inferiority_bound():
     text = header_items().get("Primary:", "")
     named = [w for w in words(text) if w in GRADERS]
-    assert named and named[0] == "claims_valid", (
-        f"Primary: {text!r} names {named or 'no grader'}; expected claims_valid first: the primary metric is the one "
-        f"the decision turns on")
+    assert named and set(named) == {"claims_valid"}, (
+        f"Primary: {text!r} names {named or 'no grader'}; expected claims_valid and no other grader: the primary "
+        f"metric is the one the decision turns on")
     assert "non-inferior" in text.lower() or "non_inferior" in text.lower() or "noninferior" in text.lower(), (
         f"Primary: {text!r}; expected the rule to say hybrid must be non-inferior (not better) on claims_valid")
     assert "-0.05" in text, f"Primary: {text!r}; expected the bound -0.05 the interval's lower end must stay above"
+    assert re.search(r"\blower\b", text, re.I), (
+        f"Primary: {text!r}; expected the LOWER bound of the interval above -0.05: non-inferiority reads the lower "
+        f"end of the interval, not the upper")
+
+
+def test_the_secondary_metrics_are_named():
+    text = header_items().get("Secondary:", "")
+    named = [w for w in words(text) if w in GRADERS]
+    assert "all_claims_valid" in named and "parsed" in named, (
+        f"Secondary: {text!r} names {named or 'no grader'}; expected the secondary metrics, reported and not deciding, "
+        f"to name all_claims_valid and parsed at least (the chapter also lists the citing share, citation_accuracy "
+        f"with its n, tokens, cost and latency)")
 
 
 def test_the_decision_keeps_none_unless_the_citation_bar_is_cleared():
@@ -102,12 +130,26 @@ def test_the_decision_keeps_none_unless_the_citation_bar_is_cleared():
             f"non-inferior on claims_valid, passage-citing claims occur in at least 25% of hybrid items and their "
             f"citation_accuracy is at least 0.90")
     assert re.search(r"\b0\.90?\b|\b90%", text), f"Decision: {text!r}; expected the citation_accuracy bar 0.90"
+    parts, joiners = clauses(text)
+    where = [i for i, part in enumerate(parts) if {"claims_valid", "citation_accuracy", "25%"} & set(words(part))]
+    between = joiners[min(where):max(where)]
+    assert "and" in between and "or" not in between, (
+        f"Decision: {text!r} joins its conditions with {between}; expected `and` between them and no `or`: the "
+        f"default changes only when all three hold, not when any one of them does")
+    [share] = [part for part in parts if "25%" in words(part)]
+    assert "hybrid" in words(share) and re.search(r"\bitems?\b|\bticker-?days?\b", share, re.I), (
+        f"Decision: the 25% is of {share.strip()!r}; expected the share of hybrid items with a passage-citing claim "
+        f"(5 of the 20 hybrid ticker-days), not of claims and not of all items")
 
 
 def test_the_unit_is_the_ticker_day_paired_and_clustered():
-    text = header_items().get("Unit:", "")
+    items = header_items()
+    text = items.get("Unit:", "")
     assert re.search(r"\bpair", text.lower()) and "ticker" in words(text), (
         f"Unit: {text!r}; expected the ticker-day, paired by item (a pair per ticker-day) and clustered by ticker")
+    assert re.search(r"\b95%|\b0\.95\b", text + " " + items.get("Primary:", "")), (
+        f"Unit: {text!r}, Primary: {items.get('Primary:', '')!r}; expected one of them to name the 95% interval the "
+        f"bound is read from")
 
 
 @pytest.mark.parametrize("which", ["hybrid", "none"])

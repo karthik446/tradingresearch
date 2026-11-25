@@ -39,15 +39,20 @@ def numbers(text: str) -> list:
     ("Three Months Ended September 30, 2026 | September 30, 2025", [30.0, 2026.0, 30.0, 2025.0]),
     ("a loss of -45 and a gain of +12", [45.0, 12.0]),
     ("12,345,678.9", [12345678.9]),
+    ("Diluted earnings per share were $1.23.", [1.23]),
+    ("Diluted EPS of $0.95", [0.95]),
+    ("EPS $1.236", [1.236]),
+    ("fiscal 2025-2026", [2025.0, 2026.0]),
     ("Revenue rose in Sep. as Gizmo demand held up.", []),
     ("", []),
 ], ids=["dollars", "separator", "parenthesised", "decimal", "percent", "prose", "no_dot", "billion", "dates", "signs",
-        "long", "no_digits", "empty"])
+        "long", "sentence_final_decimal", "below_one", "three_decimals", "hyphenated_pair", "no_digits", "empty"])
 def test_every_number_written_in_order(text, want):
     got = numbers(text)
     assert got == want, (
         f"passage_numbers({text!r}) = {got}; expected {want}: every number the line writes, in order, separators "
-        f"dropped, a decimal part kept, the characters around the digits and any sign left out")
+        f"dropped, a decimal part kept as written (however many decimals, and whether or not a full stop follows), "
+        f"the characters around the digits and any sign left out")
 
 
 def in_order(table: list, got: list) -> bool:

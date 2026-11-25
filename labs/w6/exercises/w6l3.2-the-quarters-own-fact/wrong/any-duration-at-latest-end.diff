@@ -1,0 +1,15 @@
+why: returns the first row at the latest end date whatever its length, so a year-to-date row is taken
+expect: AssertionError: quarter_fact(FakeA facts, ('NetIncomeLoss',), 'USD', '0009999999-26-000102') = {'start': '2026-01-01'
+before: RED (independent break pass)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -63,7 +63,7 @@ def quarter_fact(facts: dict, concepts: tuple[str, ...], unit: str, accession: s
+             if "start" not in r:
+                 return r | {"concept": concept}
+             days = (date.fromisoformat(r["end"]) - date.fromisoformat(r["start"])).days
+-            if 80 <= days <= 100:
++            if days:
+                 return r | {"concept": concept}
+     return None
+ 

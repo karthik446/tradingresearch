@@ -46,17 +46,20 @@ def reasons(score: Score) -> str:
     ((EX991,), 3210.0),  # $3,210: the thousands separator is ignored
     ((EX991,), -45.0),  # (45): the sign is ignored
     ((EX991,), 1.23),  # diluted EPS
-    ((TENQ, EX991), 2980.0),  # in one of the two cited passages
+    ((EX991, TENQ), 2980.0),  # cash is in the 10-Q, the second cited passage, and not in the statement
+    ((TENQ, EX991), 2980.0),  # the same two chunks cited the other way round: the 10-Q is now the first
+    (("src_0001", EX991), 701.0),  # a SOURCES row beside the chunk id: the row is not a citation, the chunk is
     ((RECALL,), None),  # no number to check
     ((TENQ, EX991), None),
-], ids=["exact", "integer", "rounded", "separator", "parenthesised", "decimal", "second_passage", "no_value",
-        "no_value_two_passages"])
+], ids=["exact", "integer", "rounded", "separator", "parenthesised", "decimal", "second_passage", "first_passage",
+        "beside_a_sources_row", "no_value", "no_value_two_passages"])
 @pytest.mark.parametrize("after_recorded", [False, True], ids=["alone", "after_recorded"])
 def test_a_citation_holds_when_its_passages_were_retrieved_and_hold_its_value(chunks, value, after_recorded):
     score = grade(fakea.cites("p1", *chunks, value=value), after_recorded=after_recorded)
     assert score.value == 1.0, (
         f"p1 cites {list(chunks)} with value {value!r}: score {score.value} ({score.explanation!r}); expected 1.0: "
-        f"every cited chunk was retrieved and the value matches a number written in a cited passage"
+        f"every cited chunk was retrieved and the value matches a number written in a cited passage (a SOURCES row "
+        f"beside a chunk id is neither a passage to find nor a reason to skip the claim)"
         f"{', and the 12 recorded claims cite no passage, so they are not graded' if after_recorded else ''}")
 
 
@@ -65,7 +68,8 @@ def test_a_citation_holds_when_its_passages_were_retrieved_and_hold_its_value(ch
     ((EX991,), 2980.0),  # cash is in the 10-Q, which p1 does not cite
     ((RECALL,), 701.0),  # net income is in the statement, not the 8-K
     ((EX991,), "seven hundred"),  # not a number
-], ids=["wrong", "in_an_uncited_passage", "not_in_the_passage", "not_a_number"])
+    ((EX991,), 0.0),  # a value of zero is a value: no passage writes a 0
+], ids=["wrong", "in_an_uncited_passage", "not_in_the_passage", "not_a_number", "zero"])
 @pytest.mark.parametrize("after_recorded", [False, True], ids=["alone", "after_recorded"])
 def test_a_value_no_cited_passage_holds_is_number_mismatch(chunks, value, after_recorded):
     score = grade(fakea.cites("p1", *chunks, value=value), after_recorded=after_recorded)
@@ -94,7 +98,8 @@ def test_the_tolerance_is_relative(value, holds):
     ((EX991, UNSEEN), 701.0),  # one of two not retrieved, though the value is in the other
     ((EX991, UNSEEN), 750.0),  # both faults: not_retrieved is the reason
     ((RECALL.rsplit("#", 1)[0] + "#1",), 2026.0),  # the retrieved filing's other chunk: a chunk id, not a filing
-], ids=["unseen", "one_of_two_unseen", "unseen_and_wrong", "sibling_chunk"])
+    (("src_0001", UNSEEN), 701.0),  # a SOURCES row beside an unseen chunk: the chunk is what is checked
+], ids=["unseen", "one_of_two_unseen", "unseen_and_wrong", "sibling_chunk", "sources_row_and_unseen"])
 @pytest.mark.parametrize("after_recorded", [False, True], ids=["alone", "after_recorded"])
 def test_citing_a_chunk_that_was_not_retrieved_is_not_retrieved(chunks, value, after_recorded):
     score = grade(fakea.cites("p1", *chunks, value=value), after_recorded=after_recorded)

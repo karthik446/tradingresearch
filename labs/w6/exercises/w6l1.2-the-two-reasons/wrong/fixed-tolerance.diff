@@ -1,5 +1,5 @@
 why: allows a gap of 5 whatever the size of the number; the tolerance is relative (0.5% of the larger number)
-expect: AssertionError: p1 cites ['0009999999-26-000101/fakea-ex991.htm#1'] with value 704.6: score 1.0 ('1 claims citing
+expect: AssertionError: p1 cites ['0009999999-26-000101/fakea-ex991.htm#1'] with value 0.0: score 1.0 ('1 claims citing
 before: RED (author)
 diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
 --- a/src/tradingresearch/evals.py

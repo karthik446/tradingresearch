@@ -1,0 +1,15 @@
+why: makes one pass over the concepts and stops, so the second round that fills the remaining rows never runs
+expect: AssertionError: pick on 8 tickers x 6 concepts returned 6 rows; expected COUNT = 12
+before: RED (independent break pass)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -139,7 +139,7 @@ def pick(found: list[dict]) -> list[dict]:
+     10-Q first), at most MAX_PER_TICKER per ticker and never the same ticker and concept twice."""
+     chosen: list[dict] = []
+     per_ticker: dict[str, int] = {}
+-    while len(chosen) < COUNT:
++    for _round in range(1):
+         before = len(chosen)
+         for name, *_ in CONCEPTS:
+             taken = {(c["ticker"], c["concept"]) for c in chosen}
