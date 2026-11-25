@@ -6,25 +6,25 @@ Three labs, nine exercises, for the code half of the chapter's §7 (the `citatio
 
 | Exercise | What the learner does | Edits | Wrong fixes |
 |---|---|---|---|
-| [w6l1.1](exercises/w6l1.1-the-numbers-a-passage-writes/) | Read every number a passage writes, in order, as floats: separators dropped, decimals kept, signs never read | `evals.py` | 18 |
-| [w6l1.2](exercises/w6l1.2-the-two-reasons/) | Grade the claims citing a chunk id: `not_retrieved` before `number_mismatch`, the share supported, sorted reasons first | `evals.py` | 21 |
+| [w6l1.1](exercises/w6l1.1-the-numbers-a-passage-writes/) | Read every number a passage writes, in order, as floats: separators dropped, decimals kept, signs never read | `evals.py` | 22 |
+| [w6l1.2](exercises/w6l1.2-the-two-reasons/) | Grade the claims citing a chunk id: `not_retrieved` before `number_mismatch`, the share supported, sorted reasons first | `evals.py` | 25 |
 | [w6l1.3](exercises/w6l1.3-no-score-and-the-registry/) | Give no score to a reply with no graded claim or that did not parse; an arm without passages; register the grader | `evals.py` | 18 |
-| [w6l2.1](exercises/w6l2.1-two-arms-one-knob/) | Write a none arm and a hybrid arm on one analyze-3 prompt that differ in the retrieval knob only | `experiments/retrieval.toml` | 18 |
-| [w6l2.2](exercises/w6l2.2-graders-cluster-and-the-pre-registration/) | Name the four code graders once each, write the cluster out, and the unit, primary metric and decision above the first key | `experiments/retrieval.toml` | 17 |
-| [w6l3.1](exercises/w6l3.1-the-number-as-the-table-prints-it/) | Render a company-facts value as a table prints it (whole millions with a separator, no sign; per-share to two decimals) and quote the first row whose label and first value cell match, 25 words at most | `evals/make_numeric_queries.py` | 15 |
-| [w6l3.2](exercises/w6l3.2-the-quarters-own-fact/) | From a companyfacts file, the row a 10-Q reports for its own quarter: the latest end date, an instant or 80 to 100 days, the concepts tried in order | `evals/make_numeric_queries.py` | 14 |
+| [w6l2.1](exercises/w6l2.1-two-arms-one-knob/) | Write a none arm and a hybrid arm on one analyze-3 prompt that differ in the retrieval knob only | `experiments/retrieval.toml` | 19 |
+| [w6l2.2](exercises/w6l2.2-graders-cluster-and-the-pre-registration/) | Name the four code graders once each, write the cluster out, and the unit, primary metric and decision above the first key | `experiments/retrieval.toml` | 25 |
+| [w6l3.1](exercises/w6l3.1-the-number-as-the-table-prints-it/) | Render a company-facts value as a table prints it (whole millions with a separator, no sign; per-share to two decimals) and quote the first row whose label and first value cell match, 25 words at most | `evals/make_numeric_queries.py` | 18 |
+| [w6l3.2](exercises/w6l3.2-the-quarters-own-fact/) | From a companyfacts file, the row a 10-Q reports for its own quarter: the latest end date, an instant or 80 to 100 days, the concepts tried in order | `evals/make_numeric_queries.py` | 17 |
 | [w6l3.3](exercises/w6l3.3-the-first-session-after/) | The first session whose close is at or after the moment a filing became available, from the exchange calendar | `evals/make_numeric_queries.py` | 12 |
-| [w6l3.4](exercises/w6l3.4-twelve-rows-fewest-first/) | Pick COUNT rows one concept at a time from the ticker with the fewest rows so far, capped per ticker, never a pair twice, a stop with counts | `evals/make_numeric_queries.py` | 13 |
+| [w6l3.4](exercises/w6l3.4-twelve-rows-fewest-first/) | Pick COUNT rows one concept at a time from the ticker with the fewest rows so far, capped per ticker, never a pair twice, a stop with counts | `evals/make_numeric_queries.py` | 15 |
 
 ### Part A
 
-92 wrong fixes: 57 in w6l1, 35 in w6l2.
+109 wrong fixes: 65 in w6l1 (22, 25, 18), 44 in w6l2 (19, 25).
 
-61 are `before: RED (author)`, written with the exercise (w6l1 12, 14, 12; w6l2 12, 11).
+61 are `before: RED (author)`, written with the exercise (w6l1 12, 14, 12; w6l2 12, 11). 29 come from a break pass against the finished checks (`before: RED (independent break pass)`; w6l1 6, 5, 6; w6l2 6, 6), all red when first tried.
 
-29 come from an independent break pass, written against the finished checks by a second writer, all red when first tried (`before: RED (independent break pass)`; w6l1 6, 5, 6; w6l2 6, 6). 1 more passed the check as it then stood and now has a test (`before: GREEN (independent break pass)`): in w6l1.2, a cited chunk matched by its filing alone, so a chunk of a retrieved filing that was not retrieved passed; the sibling-chunk case was added.
+17 come from an independent read of part A by a reader who did not write it (`before: GREEN (independent read)`; w6l1 4, 4, 0; w6l2 1, 8): each passed the checks as they then stood and now has a test that catches it. 1 more passed the break pass (`before: GREEN (independent break pass)`, in w6l1.2: a chunk of a retrieved filing that was not retrieved) and 1 passed the author's own (`before: GREEN (author)`, in w6l1.2: a share divided by every claim of the reply instead of the graded ones).
 
-1 is `before: GREEN (author)`, in w6l1.2: a share divided by every claim of the reply instead of the graded ones, which the 1.0 and 0.0 cases hide; the case of one graded claim after the 12 recorded ones was added for it.
+Two valid alternatives were made red on purpose by the read: a tokeniser that drops `2025-2026` as a number (w6l1.1) and arms not named `none` and `hybrid` (w6l2.1), which the chapter, the observe output and the decision record read by name.
 
 Every wrong fix is red with its `expect:` and passes the earlier exercises of its lab, so its own check is the one that catches it (checked in a scratch clone; `prove.py` checks the first part, not the second). Two w6l2.2 wrong fixes were dropped rather than kept: a config with no `cluster` key is not wrong (`experiment.load` defaults it to `ticker`), and `cluster = "session"` makes the loader refuse the whole file, so w6l2.1's check fails on it first.
 
@@ -32,13 +32,13 @@ Alternatives that are right but not the reference, each green: w6l1.1 3 (a token
 
 ### Part B
 
-Lab w6l3 rebuilds `evals/make_numeric_queries.py`, the script that wrote the twelve numeric rows of the chapter's thirty labelled queries, in four exercises; `candidates` and `main` are given, since they only glue the four functions to the EDGAR folder and the index. 54 wrong fixes: 15, 14, 12, 13.
+Lab w6l3 rebuilds `evals/make_numeric_queries.py`, the script that wrote the twelve numeric rows of the chapter's thirty labelled queries, in four exercises; `candidates` and `main` are given, since they only glue the four functions to the EDGAR folder and the index. 62 wrong fixes: 18, 17, 12, 15.
 
-22 are `before: RED (author)`, written with the exercise (7, 5, 4, 6). 32 come from a break pass against the finished checks (`before: RED (independent break pass)`; 8, 9, 8, 7), all red when first tried; none passed. One writer wrote both passes, the second against the finished checks rather than with them. One author candidate was dropped as near-equivalent (w6l3.1, the 25 words counted over the whole line rather than the quote, which no announced case tells apart) and one as not wrong on real data (w6l3.2, a filter on the form: a 10-K's accession is never asked for).
+22 are `before: RED (author)`, written with the exercise (7, 5, 4, 6). 32 come from a break pass against the finished checks (`before: RED (independent break pass)`; 8, 9, 8, 7), all red when first tried. 8 come from an independent read by a reader who did not write it (`before: GREEN (independent read)`; 3, 3, 0, 2). One author candidate was dropped as near-equivalent (w6l3.1, the 25 words counted over the whole line rather than the quote) and one as not wrong on real data (w6l3.2, a filter on the form: a 10-K's accession is never asked for).
 
 Every wrong fix is red with its `expect:`. Alternatives that are right but not the reference, each green: w6l3.1 2 (`divmod` and `format`, a regex-cleaned value and an explicit loop over the words; per-share first and integer millions through `int`, stripped cells and a generator over the qualifying rows), w6l3.2 2 (a helper that says whether a row is the quarter, rows sorted newest first; `try`/`except` on the lookups and `max` over the rows), w6l3.3 2 (a bounded for loop over the next year of dates; `while True` with an early return), w6l3.4 2 (a `Counter`, sorted options and an early return; the candidates grouped per concept up front).
 
-Two checks give each call five seconds (`numeric.capped`, an interval timer): `first_session_after` written as a loop that never moves to the next day, and `pick` written without a stop when a round adds nothing, fail with a message instead of hanging the check.
+Two checks give each call five seconds (`numeric.capped`, an interval timer that raises an exception `except Exception` does not catch): `first_session_after` written as a loop that never moves to the next day, and `pick` written without a stop when a round adds nothing, fail with a message instead of hanging the check.
 
 ## Layout
 
