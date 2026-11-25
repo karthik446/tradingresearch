@@ -1,0 +1,15 @@
+why: registers the grader under a hyphenated id; the config, the chapter and the spec name `citation_accuracy`
+expect: AssertionError: evals.GRADERS['citation_accuracy'] is None; expected CitationAccuracy
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -219,7 +219,7 @@ class CitationAccuracy:
+     null, must match a number written in one of its cited passages within analyze.REL_TOL, signs ignored (else
+     `number_mismatch`). No graded claim, or a reply that did not parse, raises CannotGrade("no_claims ...")."""
+ 
+-    id = "citation_accuracy"
++    id = "citation-accuracy"
+     version = "1"
+     kind = "code"
+ 

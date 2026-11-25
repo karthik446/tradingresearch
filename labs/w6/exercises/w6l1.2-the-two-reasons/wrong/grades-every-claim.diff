@@ -1,0 +1,16 @@
+why: grades every claim, so the 12 recorded claims citing SOURCES rows fail too (their rows are not passages)
+expect: AssertionError: p1 cites ['0009999999-26-000101/fakea-ex991.htm#1'] with value 701.0: score 0.46153846153846156
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -228,8 +228,7 @@ class CitationAccuracy:
+         # module's decorator, so an experiment config can name it.
+         claims = sample.output_parsed["claims"]
+         passages: dict[str, str] = expected["passages"]
+-        graded = [c for c in claims if isinstance(c, dict)
+-                  and any(CHUNK_ID.fullmatch(str(s)) for s in c.get("source_ids") or [])]
++        graded = [c for c in claims if isinstance(c, dict)]
+         reasons = [r for r in (self.failure(c, passages) for c in graded) if r]
+         if not reasons:
+             return Score(value=1.0, explanation=f"{len(graded)} claims citing passages")

@@ -1,0 +1,15 @@
+why: gives the none arm a different prompt, so the arms differ in two things and the passages cannot be credited
+expect: AssertionError: experiment.load refused experiments/retrieval.toml: experiments/retrieval.toml: fixed arms hybrid show
+before: RED (author)
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -17,7 +17,7 @@ graders = ["parsed"]
+ 
+ [[arms]]
+ name = "none"
+-prompt = "analyze-3"
++prompt = "analyze-2"
+ 
+ [[arms]]
+ name = "hybrid"

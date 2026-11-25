@@ -1,0 +1,20 @@
+# Week 6: do retrieved filing passages help an analysis? analyze-3 with no passages vs the same prompt with the top 5
+# hybrid passages (BM25 + bge-small, reciprocal rank fusion) from one pinned index, on the same 20 ticker-days as
+# weeks 4 and 5 (ADR-007). analyze-3 shows headlines, so run `tr news TICKER --session S` for every ticker and
+# session first (the config refuses unfetched windows). The index digest is the one `tr retrieval build` printed for
+# the 10 tickers below with --quarters 4 --dense; rebuild if `<data dir>/retrieval/` has no folder of that digest.
+# The hybrid arm embeds its query with bge-small, so run it as `uv run --extra retrieval tr exp run <this file>`.
+#
+# TODO(w6l2.2): the pre-registration, above the first key, before any paid run: the unit, the primary metric and its
+# rule, the secondary metrics, the decision and the cap.
+name = "retrieval"
+model = "anthropic/claude-sonnet-5.5"
+max_usd_per_arm = 1.00
+tickers = ["AAPL", "MSFT", "NVDA", "AMZN", "JPM", "XOM", "UNH", "HD", "KO", "CAT"]
+sessions = ["2026-11-12", "2026-11-13"]
+graders = ["parsed"]
+# TODO(w6l2.2): the cluster the interval is computed over, and the graders both arms are read by.
+
+# TODO(w6l2.1): the two arms, both asking analyze-3 of the model above: one sends no passages, the other the top 5
+# hybrid passages from the index `tr retrieval build` printed for the tickers above with --quarters 4 --dense:
+# sha256:71917448df40d8bedb619d7937e674591cb3124fcf38a3a12b66758136e761eb

@@ -1,0 +1,15 @@
+why: leaves the w6l1.2 behaviour in place: a reply with no graded claim scores 1.0, so an arm that never cites a passage looks perfect
+expect: AssertionError: grade returned Score(value=1.0, explanation='0 claims citing passages', answer=None, judge=None) on no
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -230,8 +230,6 @@ class CitationAccuracy:
+         passages: dict[str, str] = expected.get("passages") or {}
+         graded = [c for c in claims if isinstance(c, dict)
+                   and any(CHUNK_ID.fullmatch(str(s)) for s in c.get("source_ids") or [])]
+-        if not graded:
+-            raise CannotGrade(f"no_claims: none of {len(claims)} claims cites a passage")
+         reasons = [r for r in (self.failure(c, passages) for c in graded) if r]
+         if not reasons:
+             return Score(value=1.0, explanation=f"{len(graded)} claims citing passages")

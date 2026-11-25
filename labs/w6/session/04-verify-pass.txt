@@ -1,0 +1,35 @@
+PASS w6l1.1: The numbers a passage writes
+observe: python labs/w6/tools/observe.py grader
+  | the numbers each recorded passage writes (evals.passage_numbers):
+  |   statement  0009999999-26-000101/fakea-ex991.htm#1
+  |              30, 2026, 30, 2025, 2026, 2025, 3210, 2816, 1045, 990, 4255, 3806, 912, 804, 45,
+  | 12, 701, 633, …
+  |   10-Q MD&A  0009999999-26-000102/fakea-20260930.htm#0
+  |              10, 2, 6, 1045, 2, 2980, 30, 2026, 5.1
+  |   recall 8-K 0009999999-26-000103/fakea-8k_20261106.htm#0
+  |              2.02, 6, 2026
+
+  | one claim at a time, against the retrieval arm's view (3 passages):
+  |   701 <- statement               NotImplementedError: write grade (TODO(w6l1.2))
+  |   703 <- statement (0.5%)        NotImplementedError: write grade (TODO(w6l1.2))
+  |   3210 <- statement ($3,210)     NotImplementedError: write grade (TODO(w6l1.2))
+  |   -45 <- statement ((45))        NotImplementedError: write grade (TODO(w6l1.2))
+  |   2980 <- 10-Q, statement        NotImplementedError: write grade (TODO(w6l1.2))
+  |   null <- 10-Q                   NotImplementedError: write grade (TODO(w6l1.2))
+  |   750 <- statement               NotImplementedError: write grade (TODO(w6l1.2))
+  |   2980 <- statement              NotImplementedError: write grade (TODO(w6l1.2))
+  |   704.6 <- statement             NotImplementedError: write grade (TODO(w6l1.2))
+  |   701 <- unseen 8-K              NotImplementedError: write grade (TODO(w6l1.2))
+  |   701 <- src_98651de31e6271aa    NotImplementedError: write grade (TODO(w6l1.2))
+
+  | whole replies:
+  |   p1, p7, p10 together           NotImplementedError: write grade (TODO(w6l1.2))
+  |   the recorded reply (12 claims) NotImplementedError: write grade (TODO(w6l1.2))
+  |   a reply that did not parse     NotImplementedError: write grade (TODO(w6l1.2))
+  |   p1 in the none arm (no passages) NotImplementedError: write grade (TODO(w6l1.2))
+
+  | evals.GRADERS has no 'citation_accuracy' yet: ['all_claims_valid', 'claims_valid',
+  | 'edgar_grounded', 'headlines_grounded', 'indicators_grounded', 'inferences_grounded',
+  | 'levels_grounded', 'p1_judge', 'p2_evidence_valid', 'p3_invalidation_testable',
+  | 'p4_levels_coherent', 'parsed', 'tool_calls_ok']
+next: `tr lab next` commits it and moves on; `tr lab solution` shows the reference to compare

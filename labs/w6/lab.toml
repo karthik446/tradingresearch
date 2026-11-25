@@ -1,0 +1,61 @@
+# Week 6 labs: the base, titles, pages, the unlock policy and the suite gate `tr lab` uses.
+#
+# base: the first `tr lab start` of this week makes the repo's files equal to the author's code at this tag (labs/
+# and the runner's own files excepted) and commits it as `lab: week 6 base (week-6-start)`.
+#
+# [unlock] counts FAILED runs of `tr lab verify` on the current exercise. A run where the check could not start
+# (syntax or import error, no tests collected) is not a failed run and does not count.
+#   hints = [2, 5]   hint 1 unlocks after 2 failed runs, hint 2 after 5.
+#   solution = 10    `tr lab solution` unlocks after 10 failed runs, or as soon as the check is green.
+#
+# [suite] deselect: tests/test_week6.py covers the whole chapter, so the repo suite is red until the week ends. The
+# end-of-lab gate (`tr lab next` on a lab's last exercise) passes these node ids to pytest as --deselect (a node id
+# without its [param] deselects every case), plus the ids in that lab's own [labs.<id>.suite]. Plain
+# `python -m pytest -q` still runs them.
+base = "week-6-start"
+
+[unlock]
+hints = [2, 5]
+solution = 10
+
+[suite]
+deselect = [
+    # Written by hand from the chapter's sections 5, 6, 7 and 8, not in these labs: the scoping page, the thirty
+    # labelled queries and their gold quotes, the spec file, and ADR-009 with its recall and experiment tables.
+    "tests/test_week6.py::test_the_scoping_doc_covers_corpus_permissions_freshness_scope_and_threats",
+    "tests/test_week6.py::test_the_query_set_holds_30_valid_rows_over_at_least_two_kinds",
+    "tests/test_week6.py::test_every_gold_quote_resolves_in_the_local_index",
+    "tests/test_week6.py::test_the_citation_accuracy_spec_says_what_counts_as_supported",
+    "tests/test_week6.py::test_adr_009_records_the_options_the_decision_and_the_readings",
+    "tests/test_week6.py::test_adr_009_has_a_recall_table_per_retriever",
+    "tests/test_week6.py::test_adr_009_has_the_paired_experiment_table",
+    # Pinned at week-6-start that no grader is registered under citation_accuracy yet; the author deleted it at
+    # week-6-end, when lab w6l1 registers one. A lab does not edit the repo's tests, so it stays deselected.
+    "tests/test_retrieval_dense.py::test_unregistered_citation_hook_is_a_clear_error",
+]
+
+[labs.w6l1]
+title = "The citation_accuracy grader"
+page = "pages/w6l1.md"
+goal = "Write passage_numbers and the registered CitationAccuracy grader: the claims citing a retrieved chunk id, not_retrieved before number_mismatch, a value matched within analyze.REL_TOL, signs and separators ignored, the share supported, sorted reasons first, no score where no claim cites a passage."
+section = [7]
+
+# After w6l1, evals.py is complete and experiments/retrieval.toml is still missing: its test is lab w6l2.
+[labs.w6l1.suite]
+deselect = ["tests/test_week6.py::test_the_retrieval_experiment_compares_no_passages_with_hybrid_k5"]
+
+# After w6l2, the only tests still red are the eight in [suite], so w6l2 has no list of its own.
+[labs.w6l2]
+title = "The retrieval experiment config"
+page = "pages/w6l2.md"
+goal = "Write experiments/retrieval.toml: a none arm and a hybrid arm on one analyze-3 prompt that differ only in the retrieval knob, the four code graders, the ticker cluster, and the pre-registration above the first key with its unit, primary metric and decision rule."
+section = [3, 8]
+
+# What labs/tools/prove.py checks after the last exercise: these files must equal the tag byte for byte (the runner
+# ignores this table). They are the two files these labs write, each whole at the end: evals.py (w6l1) and
+# experiments/retrieval.toml (w6l2). The week-6-end files no lab writes are not listed: the scoping page, the query
+# set and its gold quotes, evals/specs/citation_accuracy.md and ADR-009 (sections 5, 6, 7 and 8, written by hand),
+# the numeric query generator, README.md, docs/runbook.md and docs/measured-costs.md.
+[end]
+tag = "week-6-end"
+files = ["src/tradingresearch/evals.py", "experiments/retrieval.toml"]

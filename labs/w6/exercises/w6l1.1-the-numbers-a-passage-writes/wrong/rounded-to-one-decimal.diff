@@ -1,0 +1,15 @@
+why: rounds every number to one decimal, so `2.02` reads as 2.0 and `$1.23` as 1.2
+expect: AssertionError: passage_numbers('Diluted earnings per share | $1.23 | $1.10') = [1.2, 1.1]; expected [1.23, 1.1]: every
+before: RED (independent break pass)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -207,7 +207,7 @@ NUMBER_IN_PASSAGE = re.compile(r"\d[\d,]*(?:\.\d+)?")
+ def passage_numbers(text: str) -> list[float]:
+     """Every number written in a passage, thousands separators dropped and signs ignored: `(45)` and `$3,210` give
+     45.0 and 3210.0."""
+-    return [float(n.replace(",", "")) for n in NUMBER_IN_PASSAGE.findall(text)]
++    return [round(float(n.replace(",", "")), 1) for n in NUMBER_IN_PASSAGE.findall(text)]
+ 
+ 
+ class CitationAccuracy:

@@ -1,0 +1,5 @@
+FAIL w6l1.2 (try 1): The two reasons
+  grade raised NotImplementedError on p1: 701.0 <- ['0009999999-26-000101/fakea-ex991.htm#1']: write
+  grade (TODO(w6l1.2))
+  hint 1 unlocks after 2 failed runs; hint 2 unlocks after 5 failed runs; the solution unlocks after
+  10 failed runs or when the check is green

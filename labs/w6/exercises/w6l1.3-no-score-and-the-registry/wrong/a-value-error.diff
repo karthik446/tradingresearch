@@ -1,0 +1,15 @@
+why: raises ValueError; only CannotGrade tells an experiment to leave the score out instead of failing the run
+expect: ValueError: no_claims: none of 0 claims cites a passage
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -231,7 +231,7 @@ class CitationAccuracy:
+         graded = [c for c in claims if isinstance(c, dict)
+                   and any(CHUNK_ID.fullmatch(str(s)) for s in c.get("source_ids") or [])]
+         if not graded:
+-            raise CannotGrade(f"no_claims: none of {len(claims)} claims cites a passage")
++            raise ValueError(f"no_claims: none of {len(claims)} claims cites a passage")
+         reasons = [r for r in (self.failure(c, passages) for c in graded) if r]
+         if not reasons:
+             return Score(value=1.0, explanation=f"{len(graded)} claims citing passages")

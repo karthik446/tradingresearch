@@ -1,0 +1,15 @@
+why: looks at output_parsed only; a reply whose parse_status is not ok must get no score whatever output_parsed holds
+expect: AssertionError: grade returned Score(value=1.0, explanation='1 claims citing passages', answer=None, judge=None) on p1
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -225,7 +225,7 @@ class CitationAccuracy:
+ 
+     def grade(self, sample, expected) -> Score:
+         claims = sample.output_parsed.get("claims") if isinstance(sample.output_parsed, dict) else None
+-        if sample.parse_status != "ok" or not isinstance(claims, list):
++        if not isinstance(claims, list):
+             raise CannotGrade(f"no_claims: the reply did not parse ({sample.parse_status})")
+         passages: dict[str, str] = expected.get("passages") or {}
+         graded = [c for c in claims if isinstance(c, dict)

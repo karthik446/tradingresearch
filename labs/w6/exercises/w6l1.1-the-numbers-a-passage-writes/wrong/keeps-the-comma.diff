@@ -1,0 +1,15 @@
+why: forgets to drop the thousands separator before converting; float('3,210') raises
+expect: ValueError: could not convert string to float: '3,210'
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -207,7 +207,7 @@ NUMBER_IN_PASSAGE = re.compile(r"\d[\d,]*(?:\.\d+)?")
+ def passage_numbers(text: str) -> list[float]:
+     """Every number written in a passage, thousands separators dropped and signs ignored: `(45)` and `$3,210` give
+     45.0 and 3210.0."""
+-    return [float(n.replace(",", "")) for n in NUMBER_IN_PASSAGE.findall(text)]
++    return [float(n) for n in NUMBER_IN_PASSAGE.findall(text)]
+ 
+ 
+ class CitationAccuracy:

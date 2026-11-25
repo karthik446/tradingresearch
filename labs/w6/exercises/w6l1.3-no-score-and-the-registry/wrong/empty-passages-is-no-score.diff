@@ -1,0 +1,15 @@
+why: treats an arm without passages as no score; a citation there is not_retrieved, 0.0, and the none arm must be able to score 0.0
+expect: gigai_core.graders.protocol.CannotGrade: no_claims: the arm retrieved nothing
+before: RED (independent break pass)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -228,6 +228,8 @@ class CitationAccuracy:
+         if sample.parse_status != "ok" or not isinstance(claims, list):
+             raise CannotGrade(f"no_claims: the reply did not parse ({sample.parse_status})")
+         passages: dict[str, str] = expected.get("passages") or {}
++        if not passages:
++            raise CannotGrade("no_claims: the arm retrieved nothing")
+         graded = [c for c in claims if isinstance(c, dict)
+                   and any(CHUNK_ID.fullmatch(str(s)) for s in c.get("source_ids") or [])]
+         if not graded:

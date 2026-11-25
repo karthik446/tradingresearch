@@ -1,0 +1,20 @@
+id = "w6l1.3"
+title = "No score, and the registry"
+effect = "Observe's whole replies change: the recorded reply (12 claims, none citing a passage) goes from 1.000 over 0 claims to CannotGrade no_claims, the reply that did not parse from a TypeError to the same, and a claim in the none arm, whose view has no passages, from a KeyError to 0.000 not_retrieved. The last line appears: evals.graders builds CitationAccuracy under citation_accuracy, kind code."
+goal = "Finish the grader: a reply that did not parse, holds no claims list or has no claim citing a chunk id is no score (CannotGrade, message starting no_claims); an arm without passages in its view finds every cited chunk not_retrieved; and the class is registered under citation_accuracy."
+what_tested = "evals.GRADERS maps citation_accuracy to the class, kind code with a version; evals.graders and retrieval.evaluate.citation_grader find it. The recorded reply, a reply whose claims key is not a list and a reply that did not parse each raise CannotGrade, message starting no_claims. A view without passages, or with passages null, makes a cited chunk not_retrieved. The w6l1.2 scores still hold."
+writes = [
+  "Before grading: the claims list is output_parsed's claims when the reply parsed and that key is a list; otherwise raise CannotGrade with a message starting no_claims that names the parse status.",
+  "The passages are what the view holds under passages, or an empty mapping when the key is missing or null; no graded claim at all is CannotGrade no_claims with the count of claims.",
+  "Register the class with the module's grader decorator, as the graders above it are, so GRADERS, graders() and evaluate.citation_grader() find it under its id.",
+]
+show_tests = ["test_the_registered_code_grader", "test_nothing_to_grade_is_no_score"]
+lab = "w6l1"
+concepts = ["no-score-is-not-zero", "the-registry"]
+touches = ["src/tradingresearch/evals.py"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w6/exercises/w6l1.3-no-score-and-the-registry/test_w6l1_3.py"
+observe = "python labs/w6/tools/observe.py grader"
+paid = false
+fixtures = ["data/retrieved.json", "data/analyze3.reply.json"]
+origin = "rebuild of week-6-end evals.py CitationAccuracy (registration and the no_claims cases); reference = the tag's own code"
+red_expect = "evals.GRADERS['citation_accuracy'] is None"

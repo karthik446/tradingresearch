@@ -1,0 +1,22 @@
+why: writes the pre-registration below the first key; the checks and a reader look for it above
+expect: no comment line above the first key starts ['Unit:', 'Primary:', 'Decision:']
+before: RED (author)
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -5,6 +5,7 @@
+ # the 10 tickers below with --quarters 4 --dense; rebuild if `<data dir>/retrieval/` has no folder of that digest.
+ # The hybrid arm embeds its query with bge-small, so run it as `uv run --extra retrieval tr exp run <this file>`.
+ #
++name = "retrieval"
+ # Pre-registered before any paid run (ADR-009 "Pre-registration" has the full text):
+ # - Unit: the ticker-day, paired by item (hybrid minus none), clustered by ticker (10 clusters), 95% interval from
+ #   `tr exp` (gigai-core `compare`).
+@@ -18,7 +19,6 @@
+ # Cap: gigai-core plans each arm's worst case (ceil(chars/4) input + 4,000 output tokens per call) before its first
+ # call: $0.85 for `none`, $0.90 for `hybrid` on these 20 items, so the cap is $1.00 per arm. Expected spend is about
+ # $0.34 for `none` (week 5's identical requests) and $0.40 for `hybrid` (RETRIEVAL-SPIKE §4.4 put it at $0.39).
+-name = "retrieval"
+ model = "anthropic/claude-sonnet-5.5"
+ max_usd_per_arm = 1.00
+ tickers = ["AAPL", "MSFT", "NVDA", "AMZN", "JPM", "XOM", "UNH", "HD", "KO", "CAT"]

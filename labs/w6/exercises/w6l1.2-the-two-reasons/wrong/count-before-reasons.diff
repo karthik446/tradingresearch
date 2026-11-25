@@ -1,0 +1,17 @@
+why: puts the count first; the explanation announced starts with the reasons, which is what a reader greps for
+expect: AssertionError: p1 cites ['0009999999-26-000101/fakea-ex991.htm#1'] with value 750.0: score 0.0 ('1 of 1 claims citing
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -234,8 +234,8 @@ class CitationAccuracy:
+         if not reasons:
+             return Score(value=1.0, explanation=f"{len(graded)} claims citing passages")
+         return Score(value=(len(graded) - len(reasons)) / len(graded),
+-                     explanation=f"{', '.join(sorted(set(reasons)))}: {len(reasons)} of {len(graded)} claims citing "
+-                                 "passages fail")
++                     explanation=f"{len(reasons)} of {len(graded)} claims citing passages fail: "
++                                 f"{', '.join(sorted(set(reasons)))}")
+ 
+     @staticmethod
+     def failure(claim: dict, passages: dict[str, str]) -> str | None:

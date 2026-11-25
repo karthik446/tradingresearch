@@ -1,0 +1,19 @@
+why: drops the headlines from both arms to shorten the prompt; the recorded request shows them, and retrieval plus drop is refused
+expect: AssertionError: experiment.load refused experiments/retrieval.toml: experiments/retrieval.toml: arm hybrid: retrieval
+before: RED (independent break pass)
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -18,10 +18,12 @@ graders = ["parsed"]
+ [[arms]]
+ name = "none"
+ prompt = "analyze-3"
++drop = ["headlines"]
+ 
+ [[arms]]
+ name = "hybrid"
+ prompt = "analyze-3"
++drop = ["headlines"]
+ 
+ [arms.retrieval]
+ mode = "hybrid"

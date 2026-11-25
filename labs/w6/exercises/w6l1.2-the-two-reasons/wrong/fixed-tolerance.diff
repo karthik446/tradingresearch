@@ -1,0 +1,15 @@
+why: allows a gap of 5 whatever the size of the number; the tolerance is relative (0.5% of the larger number)
+expect: AssertionError: p1 cites ['0009999999-26-000101/fakea-ex991.htm#1'] with value 704.6: score 1.0 ('1 claims citing
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -250,7 +250,7 @@ class CitationAccuracy:
+             wanted = abs(float(value))
+         except (TypeError, ValueError):
+             return "number_mismatch"
+-        if any(an.close_to(wanted, n) for chunk in cited for n in passage_numbers(passages[chunk])):
++        if any(abs(wanted - n) <= 5 for chunk in cited for n in passage_numbers(passages[chunk])):
+             return None
+         return "number_mismatch"
+ 

@@ -1,0 +1,22 @@
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -201,16 +201,13 @@ class HeadlinesGrounded(SectionGrounded):
+ 
+ 
+ CHUNK_ID = re.compile(r".+#\d+")  # `<doc id>#<n>`, as `tr retrieval query` prints it; SOURCES row ids are `src_...`
++NUMBER_IN_PASSAGE = re.compile(r"\d[\d,]*(?:\.\d+)?")
+ 
+ 
+ def passage_numbers(text: str) -> list[float]:
+     """Every number written in a passage, thousands separators dropped and signs ignored: `(45)` and `$3,210` give
+     45.0 and 3210.0."""
+-    # TODO(w6l1.1): every number the passage writes, as floats in the order they appear. A thousands separator is
+-    # part of the number (`$3,210` is 3210.0) and so is a decimal part (`$1.23`, `41.2%`); what surrounds the digits
+-    # is not (`$`, `(45)`, `%`, `No. 2`); a sign is never read, since a filing prints a loss as (45); a passage
+-    # without digits gives [].
+-    raise NotImplementedError("write passage_numbers (TODO(w6l1.1))")
++    return [float(n.replace(",", "")) for n in NUMBER_IN_PASSAGE.findall(text)]
+ 
+ 
+ class CitationAccuracy:

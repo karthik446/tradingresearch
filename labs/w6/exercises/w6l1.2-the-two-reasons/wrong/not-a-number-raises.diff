@@ -1,0 +1,18 @@
+why: converts the value without catching a value that is not a number, so the grader crashes instead of failing the claim
+expect: ValueError: could not convert string to float: 'seven hundred'
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -246,10 +246,7 @@ class CitationAccuracy:
+         value = claim.get("value")
+         if value is None:
+             return None
+-        try:
+-            wanted = abs(float(value))
+-        except (TypeError, ValueError):
+-            return "number_mismatch"
++        wanted = abs(float(value))
+         if any(an.close_to(wanted, n) for chunk in cited for n in passage_numbers(passages[chunk])):
+             return None
+         return "number_mismatch"

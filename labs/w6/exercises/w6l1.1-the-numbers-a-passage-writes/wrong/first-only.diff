@@ -1,0 +1,16 @@
+why: returns only the first number of the passage; a statement line writes two
+expect: AssertionError: passage_numbers('Net income | $701 | $633') = [701.0]; expected [701.0, 633.0]: every number the line
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -207,7 +207,8 @@ NUMBER_IN_PASSAGE = re.compile(r"\d[\d,]*(?:\.\d+)?")
+ def passage_numbers(text: str) -> list[float]:
+     """Every number written in a passage, thousands separators dropped and signs ignored: `(45)` and `$3,210` give
+     45.0 and 3210.0."""
+-    return [float(n.replace(",", "")) for n in NUMBER_IN_PASSAGE.findall(text)]
++    found = NUMBER_IN_PASSAGE.search(text)
++    return [float(found.group().replace(",", ""))] if found else []
+ 
+ 
+ class CitationAccuracy:

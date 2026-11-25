@@ -1,0 +1,22 @@
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -15,6 +15,15 @@ sessions = ["2026-11-12", "2026-11-13"]
+ graders = ["parsed"]
+ # TODO(w6l2.2): the cluster the interval is computed over, and the graders both arms are read by.
+ 
+-# TODO(w6l2.1): the two arms, both asking analyze-3 of the model above: one sends no passages, the other the top 5
+-# hybrid passages from the index `tr retrieval build` printed for the tickers above with --quarters 4 --dense:
+-# sha256:71917448df40d8bedb619d7937e674591cb3124fcf38a3a12b66758136e761eb
++[[arms]]
++name = "none"
++prompt = "analyze-3"
++
++[[arms]]
++name = "hybrid"
++prompt = "analyze-3"
++
++[arms.retrieval]
++mode = "hybrid"
++k = 5
++index = "sha256:71917448df40d8bedb619d7937e674591cb3124fcf38a3a12b66758136e761eb"

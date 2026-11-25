@@ -1,0 +1,14 @@
+why: runs the hybrid arm in tools mode; the arms must share the mode
+expect: AssertionError: experiment.load refused experiments/retrieval.toml: experiments/retrieval.toml: arm hybrid: retrieval
+before: RED (author)
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -22,6 +22,7 @@ prompt = "analyze-3"
+ [[arms]]
+ name = "hybrid"
+ prompt = "analyze-3"
++mode = "tools"
+ 
+ [arms.retrieval]
+ mode = "hybrid"

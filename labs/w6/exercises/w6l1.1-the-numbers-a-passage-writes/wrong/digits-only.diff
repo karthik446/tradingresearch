@@ -1,0 +1,15 @@
+why: reads a run of digits as a number, so `$3,210` is two numbers and `$1.23` is 1 and 23
+expect: AssertionError: passage_numbers('Widget revenue | $3,210 | $2,816') = [3.0, 210.0, 2.0, 816.0]; expected [3210.0
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -201,7 +201,7 @@ class HeadlinesGrounded(SectionGrounded):
+ 
+ 
+ CHUNK_ID = re.compile(r".+#\d+")  # `<doc id>#<n>`, as `tr retrieval query` prints it; SOURCES row ids are `src_...`
+-NUMBER_IN_PASSAGE = re.compile(r"\d[\d,]*(?:\.\d+)?")
++NUMBER_IN_PASSAGE = re.compile(r"\d+")
+ 
+ 
+ def passage_numbers(text: str) -> list[float]:

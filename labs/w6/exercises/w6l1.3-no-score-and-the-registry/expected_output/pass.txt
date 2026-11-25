@@ -1,0 +1,31 @@
+PASS w6l1.3: No score, and the registry
+observe: python labs/w6/tools/observe.py grader
+  | the numbers each recorded passage writes (evals.passage_numbers):
+  |   statement  0009999999-26-000101/fakea-ex991.htm#1
+  |              30, 2026, 30, 2025, 2026, 2025, 3210, 2816, 1045, 990, 4255, 3806, 912, 804, 45,
+  | 12, 701, 633, …
+  |   10-Q MD&A  0009999999-26-000102/fakea-20260930.htm#0
+  |              10, 2, 6, 1045, 2, 2980, 30, 2026, 5.1
+  |   recall 8-K 0009999999-26-000103/fakea-8k_20261106.htm#0
+  |              2.02, 6, 2026
+
+  | one claim at a time, against the retrieval arm's view (3 passages):
+  |   701 <- statement               1.000  1 claims citing passages
+  |   703 <- statement (0.5%)        1.000  1 claims citing passages
+  |   3210 <- statement ($3,210)     1.000  1 claims citing passages
+  |   -45 <- statement ((45))        1.000  1 claims citing passages
+  |   2980 <- 10-Q, statement        1.000  1 claims citing passages
+  |   null <- 10-Q                   1.000  1 claims citing passages
+  |   750 <- statement               0.000  number_mismatch: 1 of 1 claims citing passages fail
+  |   2980 <- statement              0.000  number_mismatch: 1 of 1 claims citing passages fail
+  |   704.6 <- statement             0.000  number_mismatch: 1 of 1 claims citing passages fail
+  |   701 <- unseen 8-K              0.000  not_retrieved: 1 of 1 claims citing passages fail
+  |   701 <- src_98651de31e6271aa    CannotGrade: no_claims: none of 1 claims cites a passage
+
+  | whole replies:
+  |   p1, p7, p10 together           0.333  not_retrieved, number_mismatch: 2 of 3 claims citing
+  | passag…
+  |   the recorded reply (12 claims) CannotGrade: no_claims: none of 12 claims cites a passage
+  |   a reply that did not parse     CannotGrade: no_claims: the reply did not parse (not_json)
+  |   p1 in the none arm (no passages) 0.000  not_retrieved: 1 of 1 claims citing passages fail
+[... 4 more lines not shown]

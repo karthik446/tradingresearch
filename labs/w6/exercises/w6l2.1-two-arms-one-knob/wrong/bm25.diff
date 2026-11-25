@@ -1,0 +1,14 @@
+why: a BM25 knob; the decision was hybrid (BM25 + bge-small, reciprocal rank fusion)
+expect: AssertionError: arm 'hybrid' retrieves 'bm25' k 5; expected hybrid k 5
+before: RED (author)
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -24,6 +24,6 @@ name = "hybrid"
+ prompt = "analyze-3"
+ 
+ [arms.retrieval]
+-mode = "hybrid"
++mode = "bm25"
+ k = 5
+ index = "sha256:71917448df40d8bedb619d7937e674591cb3124fcf38a3a12b66758136e761eb"

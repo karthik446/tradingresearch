@@ -1,0 +1,20 @@
+why: runs both arms on analyze-2, which has no PASSAGES slot; the recorded request is analyze-3
+expect: AssertionError: arm 'none': prompt 'analyze-2', model 'anthropic/claude-sonnet-5.5', mode 'fixed', drop []; expected
+before: RED (independent break pass)
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -17,11 +17,11 @@ graders = ["parsed"]
+ 
+ [[arms]]
+ name = "none"
+-prompt = "analyze-3"
++prompt = "analyze-2"
+ 
+ [[arms]]
+ name = "hybrid"
+-prompt = "analyze-3"
++prompt = "analyze-2"
+ 
+ [arms.retrieval]
+ mode = "hybrid"

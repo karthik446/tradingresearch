@@ -1,0 +1,15 @@
+why: measures the tolerance against the smaller of the two numbers; analyze measures it against the larger
+expect: AssertionError: p1 cites ['0009999999-26-000101/fakea-ex991.htm#1'] with value 704.51: score 0.0 ('number_mismatch: 1
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -250,7 +250,7 @@ class CitationAccuracy:
+             wanted = abs(float(value))
+         except (TypeError, ValueError):
+             return "number_mismatch"
+-        if any(an.close_to(wanted, n) for chunk in cited for n in passage_numbers(passages[chunk])):
++        if any(abs(wanted - n) <= an.REL_TOL * min(wanted, n) for chunk in cited for n in passage_numbers(passages[chunk])):
+             return None
+         return "number_mismatch"
+ 

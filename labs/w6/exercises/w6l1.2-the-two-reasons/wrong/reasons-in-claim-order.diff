@@ -1,0 +1,15 @@
+why: lists the reasons in the order the claims came, repeated; the explanation announced starts with the sorted distinct reasons
+expect: AssertionError: score 0.3333333333333333 ('number_mismatch, not_retrieved: 2 of 3 claims citing passages fail') on p1
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -234,7 +234,7 @@ class CitationAccuracy:
+         if not reasons:
+             return Score(value=1.0, explanation=f"{len(graded)} claims citing passages")
+         return Score(value=(len(graded) - len(reasons)) / len(graded),
+-                     explanation=f"{', '.join(sorted(set(reasons)))}: {len(reasons)} of {len(graded)} claims citing "
++                     explanation=f"{', '.join(reasons)}: {len(reasons)} of {len(graded)} claims citing "
+                                  "passages fail")
+ 
+     @staticmethod

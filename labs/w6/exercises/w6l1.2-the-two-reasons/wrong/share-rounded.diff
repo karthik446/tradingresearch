@@ -1,0 +1,15 @@
+why: rounds the share to one decimal, so 2 of 3 is 0.7 and 1 of 3 is 0.3
+expect: AssertionError: score 0.3 ('not_retrieved, number_mismatch: 2 of 3 claims citing passages fail') on p1: 701.0 <-
+before: RED (independent break pass)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -233,7 +233,7 @@ class CitationAccuracy:
+         reasons = [r for r in (self.failure(c, passages) for c in graded) if r]
+         if not reasons:
+             return Score(value=1.0, explanation=f"{len(graded)} claims citing passages")
+-        return Score(value=(len(graded) - len(reasons)) / len(graded),
++        return Score(value=round((len(graded) - len(reasons)) / len(graded), 1),
+                      explanation=f"{', '.join(sorted(set(reasons)))}: {len(reasons)} of {len(graded)} claims citing "
+                                  "passages fail")
+ 

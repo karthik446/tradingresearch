@@ -1,0 +1,15 @@
+why: grades the first ten claims only; the recorded reply has twelve and a failing citation can be the eleventh
+expect: AssertionError: p1 cites ['0009999999-26-000101/fakea-ex991.htm#1'] with value 750.0: score 1.0 ('0 claims citing
+before: RED (independent break pass)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -228,7 +228,7 @@ class CitationAccuracy:
+         # module's decorator, so an experiment config can name it.
+         claims = sample.output_parsed["claims"]
+         passages: dict[str, str] = expected["passages"]
+-        graded = [c for c in claims if isinstance(c, dict)
++        graded = [c for c in claims[:10] if isinstance(c, dict)
+                   and any(CHUNK_ID.fullmatch(str(s)) for s in c.get("source_ids") or [])]
+         reasons = [r for r in (self.failure(c, passages) for c in graded) if r]
+         if not reasons:

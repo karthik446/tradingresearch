@@ -1,0 +1,15 @@
+why: names both arms `none`; the journal and the comparison tell the arms apart by name
+expect: AssertionError: both arms are named 'none'
+before: RED (author)
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -20,7 +20,7 @@ name = "none"
+ prompt = "analyze-3"
+ 
+ [[arms]]
+-name = "hybrid"
++name = "none"
+ prompt = "analyze-3"
+ 
+ [arms.retrieval]

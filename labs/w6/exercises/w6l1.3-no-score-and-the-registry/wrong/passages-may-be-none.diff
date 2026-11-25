@@ -1,0 +1,15 @@
+why: reads `passages` without a default, so the none arm (no key) crashes in the chunk check instead of scoring not_retrieved
+expect: TypeError: argument of type 'NoneType' is not iterable
+before: RED (independent break pass)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -227,7 +227,7 @@ class CitationAccuracy:
+         claims = sample.output_parsed.get("claims") if isinstance(sample.output_parsed, dict) else None
+         if sample.parse_status != "ok" or not isinstance(claims, list):
+             raise CannotGrade(f"no_claims: the reply did not parse ({sample.parse_status})")
+-        passages: dict[str, str] = expected.get("passages") or {}
++        passages: dict[str, str] = expected.get("passages")
+         graded = [c for c in claims if isinstance(c, dict)
+                   and any(CHUNK_ID.fullmatch(str(s)) for s in c.get("source_ids") or [])]
+         if not graded:

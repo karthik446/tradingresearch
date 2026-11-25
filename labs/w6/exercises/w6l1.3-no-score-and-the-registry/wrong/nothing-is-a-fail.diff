@@ -1,0 +1,15 @@
+why: scores a reply with no graded claim 0.0; that is a score, and it would drag the arm's mean down for not citing
+expect: AssertionError: grade returned Score(value=0.0, explanation='no_claims: none of 0 claims cites a passage', answer=None
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -231,7 +231,7 @@ class CitationAccuracy:
+         graded = [c for c in claims if isinstance(c, dict)
+                   and any(CHUNK_ID.fullmatch(str(s)) for s in c.get("source_ids") or [])]
+         if not graded:
+-            raise CannotGrade(f"no_claims: none of {len(claims)} claims cites a passage")
++            return Score(value=0.0, explanation=f"no_claims: none of {len(claims)} claims cites a passage")
+         reasons = [r for r in (self.failure(c, passages) for c in graded) if r]
+         if not reasons:
+             return Score(value=1.0, explanation=f"{len(graded)} claims citing passages")

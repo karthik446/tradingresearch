@@ -1,0 +1,4 @@
+lab
+ M src/tradingresearch/evals.py
+<sha> lab: week 6 base (week-6-start)
+<sha> the repo as you cloned it (capture scratch copy)

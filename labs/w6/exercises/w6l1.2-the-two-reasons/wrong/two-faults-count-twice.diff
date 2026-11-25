@@ -1,0 +1,28 @@
+why: counts a claim once per fault, so one claim with an unseen chunk and a wrong value fails twice and the score drops below zero
+expect: AssertionError: score value -1.0 is not a share
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -230,7 +230,20 @@ class CitationAccuracy:
+         passages: dict[str, str] = expected["passages"]
+         graded = [c for c in claims if isinstance(c, dict)
+                   and any(CHUNK_ID.fullmatch(str(s)) for s in c.get("source_ids") or [])]
+-        reasons = [r for r in (self.failure(c, passages) for c in graded) if r]
++        reasons = []
++        for c in graded:
++            cited = [str(s) for s in c.get("source_ids") or [] if CHUNK_ID.fullmatch(str(s))]
++            if any(chunk not in passages for chunk in cited):
++                reasons.append("not_retrieved")
++            value = c.get("value")
++            if value is not None:
++                try:
++                    wanted = abs(float(value))
++                except (TypeError, ValueError):
++                    wanted = None
++                if wanted is None or not any(an.close_to(wanted, n) for chunk in cited if chunk in passages
++                                             for n in passage_numbers(passages[chunk])):
++                    reasons.append("number_mismatch")
+         if not reasons:
+             return Score(value=1.0, explanation=f"{len(graded)} claims citing passages")
+         return Score(value=(len(graded) - len(reasons)) / len(graded),

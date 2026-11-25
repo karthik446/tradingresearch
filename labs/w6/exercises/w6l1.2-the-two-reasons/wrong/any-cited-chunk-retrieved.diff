@@ -1,0 +1,15 @@
+why: lets a claim through when at least one of its chunks was retrieved; every cited chunk must be
+expect: AssertionError: p1 cites ['0009999999-26-000101/fakea-ex991.htm#1', '0009999999-26-000101/fakea-8k_20261029.htm#0']
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -241,7 +241,7 @@ class CitationAccuracy:
+     def failure(claim: dict, passages: dict[str, str]) -> str | None:
+         """The claim's failure reason, or None when its citation holds."""
+         cited = [str(s) for s in claim.get("source_ids") or [] if CHUNK_ID.fullmatch(str(s))]
+-        if any(chunk not in passages for chunk in cited):
++        if all(chunk not in passages for chunk in cited):
+             return "not_retrieved"
+         value = claim.get("value")
+         if value is None:

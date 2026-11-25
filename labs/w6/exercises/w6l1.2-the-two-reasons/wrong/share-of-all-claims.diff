@@ -1,0 +1,15 @@
+why: divides by every claim of the reply instead of the graded ones; the 1.0 and 0.0 cases hide it, only a share after the 12 recorded claims shows it
+expect: AssertionError: score 0.06666666666666667 ('not_retrieved, number_mismatch: 2 of 3 claims citing passages fail') on p1
+before: GREEN (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -233,7 +233,7 @@ class CitationAccuracy:
+         reasons = [r for r in (self.failure(c, passages) for c in graded) if r]
+         if not reasons:
+             return Score(value=1.0, explanation=f"{len(graded)} claims citing passages")
+-        return Score(value=(len(graded) - len(reasons)) / len(graded),
++        return Score(value=(len(graded) - len(reasons)) / len(claims),
+                      explanation=f"{', '.join(sorted(set(reasons)))}: {len(reasons)} of {len(graded)} claims citing "
+                                  "passages fail")
+ 

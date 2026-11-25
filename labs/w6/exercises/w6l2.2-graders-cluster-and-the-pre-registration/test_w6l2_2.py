@@ -1,0 +1,137 @@
+"""w6l2.2 graders, cluster and the pre-registration: experiments/retrieval.toml names the four code graders both arms
+are read by (parsed, claims_valid, all_claims_valid, citation_accuracy, each once), clusters by ticker, and carries
+its pre-registration as comment lines above the first key: items labelled `Unit:`, `Primary:` and `Decision:`, each
+once. The primary names claims_valid first, with a non-inferiority rule and its bound -0.05; the decision says the
+default stays `none` unless the primary holds and the citation metric clears its bar (citation_accuracy, 0.90, 25%).
+Replayed at $0 (tools/fakea.py `replay`), the hybrid arm scores parsed, claims_valid and all_claims_valid 1.0 on the
+recorded reply and citation_accuracy leaves no score: the grader raises CannotGrade `no_claims...` on it.
+"""
+
+import re
+import sys
+from pathlib import Path
+
+import pytest
+from gigai_core.graders.protocol import CannotGrade
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+import fakea  # noqa: E402
+
+from tradingresearch import evals, experiment  # noqa: E402
+
+GRADERS = ["all_claims_valid", "citation_accuracy", "claims_valid", "parsed"]
+LABELS = ("Unit:", "Primary:", "Decision:")
+WORD = re.compile(r"[A-Za-z_][A-Za-z_]*|-?\d+(?:\.\d+)?%?")
+
+
+@pytest.fixture(scope="module")
+def config():
+    try:
+        return experiment.load(fakea.CONFIG)
+    except SystemExit as exc:
+        raise AssertionError(f"experiment.load refused {fakea.CONFIG}: {exc}") from None
+
+
+def header_items() -> dict[str, str]:
+    """Label -> the item's text (its lines joined), from the comment lines above the config's first key."""
+    items: dict[str, list[str]] = {}
+    current = None
+    for line in fakea.CONFIG.read_text().splitlines():
+        if line and not line.startswith("#"):
+            break
+        stripped = line.lstrip("#").strip()
+        text = stripped.removeprefix("- ")
+        label = next((lab for lab in LABELS if text.startswith(lab)), None)
+        if label is not None:
+            assert label not in items, f"{fakea.CONFIG}: the item {label!r} starts twice above the first key"
+            current = label
+            items[label] = [text[len(label):].strip()]
+        elif current is not None and text and line.startswith("#  "):  # indented under the item: it goes on
+            items[current].append(text)
+        else:
+            current = None
+    return {label: " ".join(lines) for label, lines in items.items()}
+
+
+def words(text: str) -> list[str]:
+    return [w.lower() for w in WORD.findall(text)]
+
+
+def test_the_four_code_graders_once_each(config):
+    assert sorted(config.graders) == GRADERS, (
+        f"graders = {list(config.graders)}; expected {GRADERS} once each: the three week-5 graders both arms are read "
+        f"by, and the citation grader")
+    built = evals.graders(list(config.graders))
+    kinds = {g.id: g.kind for g in built}
+    assert all(k == "code" for k in kinds.values()), f"grader kinds {kinds}; expected every one 'code' ($0)"
+
+
+def test_clustered_by_ticker(config):
+    assert config.cluster == "ticker", (
+        f"cluster = {config.cluster!r}; expected 'ticker': the interval is over tickers, the two sessions of a ticker "
+        f"are not independent")
+
+
+def test_the_pre_registration_items_once_each_above_the_first_key():
+    items = header_items()
+    missing = [lab for lab in LABELS if lab not in items]
+    assert not missing, (
+        f"{fakea.CONFIG}: no comment line above the first key starts {missing} (after `# ` or `# - `); found "
+        f"{sorted(items)}; expected each of {list(LABELS)} once")
+    for label, text in items.items():
+        assert len(text) >= 40, f"{fakea.CONFIG}: the {label!r} item is {text!r}; expected a sentence"
+
+
+def test_the_primary_is_claims_valid_with_a_non_inferiority_bound():
+    text = header_items().get("Primary:", "")
+    named = [w for w in words(text) if w in GRADERS]
+    assert named and named[0] == "claims_valid", (
+        f"Primary: {text!r} names {named or 'no grader'}; expected claims_valid first: the primary metric is the one "
+        f"the decision turns on")
+    assert "non-inferior" in text.lower() or "non_inferior" in text.lower() or "noninferior" in text.lower(), (
+        f"Primary: {text!r}; expected the rule to say hybrid must be non-inferior (not better) on claims_valid")
+    assert "-0.05" in text, f"Primary: {text!r}; expected the bound -0.05 the interval's lower end must stay above"
+
+
+def test_the_decision_keeps_none_unless_the_citation_bar_is_cleared():
+    text = header_items().get("Decision:", "")
+    got = words(text)
+    for word in ("none", "unless", "claims_valid", "citation_accuracy", "25%"):
+        assert word in got, (
+            f"Decision: {text!r} does not say {word!r}; expected: the default stays `none` unless hybrid is "
+            f"non-inferior on claims_valid, passage-citing claims occur in at least 25% of hybrid items and their "
+            f"citation_accuracy is at least 0.90")
+    assert re.search(r"\b0\.90?\b|\b90%", text), f"Decision: {text!r}; expected the citation_accuracy bar 0.90"
+
+
+def test_the_unit_is_the_ticker_day_paired_and_clustered():
+    text = header_items().get("Unit:", "")
+    assert re.search(r"\bpair", text.lower()) and "ticker" in words(text), (
+        f"Unit: {text!r}; expected the ticker-day, paired by item (a pair per ticker-day) and clustered by ticker")
+
+
+@pytest.mark.parametrize("which", ["hybrid", "none"])
+def test_the_replay_scores_three_graders_and_the_citation_grader_none(config, tmp_path, which):
+    arms = [a for a in config.arms if (a.retrieval is not None) == (which == "hybrid")]
+    assert len(arms) == 1, f"arms {[(a.name, a.retrieval) for a in config.arms]}; expected one {which} arm"
+    sent: list[dict] = []
+    run = fakea.replay(config, arms[0], tmp_path / which, sent)
+    means = experiment.means(run)
+    assert {g: means.get(g) for g in ("parsed", "claims_valid", "all_claims_valid")} == {
+        "parsed": (1.0, 1), "claims_valid": (1.0, 1), "all_claims_valid": (1.0, 1)}, (
+        f"the {which} arm's means {means}; expected parsed, claims_valid and all_claims_valid 1.0 over 1 item: the "
+        f"recorded reply parses and its 12 claims all pass")
+    assert "citation_accuracy" not in means, (
+        f"the {which} arm's means {means} hold citation_accuracy; expected no score: the recorded reply cites no "
+        f"passage, and no score is not 0.0 or 1.0")
+
+
+def test_the_citation_grader_says_why_the_recorded_reply_has_no_score():
+    [grader] = evals.graders(["citation_accuracy"])
+    try:
+        score = grader.grade(fakea.sample_of(fakea.recorded()), fakea.expected())
+    except CannotGrade as exc:
+        assert str(exc).startswith("no_claims"), f"CannotGrade({str(exc)!r}); expected `no_claims...`"
+        return
+    raise AssertionError(f"citation_accuracy scored the recorded reply {score!r}; expected CannotGrade: none of its "
+                         f"12 claims cites a passage, so there is nothing to grade and no score")

@@ -1,0 +1,20 @@
+why: lets a non-numeric value through as if it were null; a value that is not a number does not match any number
+expect: AssertionError: p1 cites ['0009999999-26-000101/fakea-ex991.htm#1'] with value 'seven hundred': score 1.0 ('1 claims
+before: RED (independent break pass)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -246,10 +246,9 @@ class CitationAccuracy:
+         value = claim.get("value")
+         if value is None:
+             return None
+-        try:
+-            wanted = abs(float(value))
+-        except (TypeError, ValueError):
+-            return "number_mismatch"
++        if not isinstance(value, (int, float)):
++            return None
++        wanted = abs(float(value))
+         if any(an.close_to(wanted, n) for chunk in cited for n in passage_numbers(passages[chunk])):
+             return None
+         return "number_mismatch"

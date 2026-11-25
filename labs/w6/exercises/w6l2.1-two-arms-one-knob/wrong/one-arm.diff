@@ -1,0 +1,17 @@
+why: writes the hybrid arm only; an experiment compares two arms, the none arm is the control
+expect: AssertionError: experiments/retrieval.toml has 1 arms ['hybrid']; expected 2
+before: RED (author)
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -15,10 +15,6 @@ sessions = ["2026-11-12", "2026-11-13"]
+ graders = ["parsed"]
+ # TODO(w6l2.2): the cluster the interval is computed over, and the graders both arms are read by.
+ 
+-[[arms]]
+-name = "none"
+-prompt = "analyze-3"
+-
+ [[arms]]
+ name = "hybrid"
+ prompt = "analyze-3"

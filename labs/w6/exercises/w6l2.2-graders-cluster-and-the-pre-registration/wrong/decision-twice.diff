@@ -1,0 +1,14 @@
+why: adds a second, looser decision after the first; two decisions is none
+expect: AssertionError: experiments/retrieval.toml: the item 'Decision:' starts twice above the first key
+before: RED (independent break pass)
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -15,6 +15,7 @@
+ # - Decision: the retrieval default stays `none` UNLESS hybrid is non-inferior on claims_valid AND passage-citing
+ #   claims occur in at least 25% of hybrid items AND their citation_accuracy is at least 0.90. Otherwise no change,
+ #   read as a measured negative (one model, one prompt, 20 ticker-days).
++# - Decision: if hybrid is better on claims_valid, it becomes the default.
+ # Cap: gigai-core plans each arm's worst case (ceil(chars/4) input + 4,000 output tokens per call) before its first
+ # call: $0.85 for `none`, $0.90 for `hybrid` on these 20 items, so the cap is $1.00 per arm. Expected spend is about
+ # $0.34 for `none` (week 5's identical requests) and $0.40 for `hybrid` (RETRIEVAL-SPIKE §4.4 put it at $0.39).

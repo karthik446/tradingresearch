@@ -1,0 +1,27 @@
+PASS w6l2.2: Graders, cluster and the pre-registration
+observe: python labs/w6/tools/observe.py retrieval
+  | experiments/retrieval.toml: 2 arms, 10 tickers, cluster 'ticker'
+  |   none       anthropic/claude-sonnet-5.5  analyze-3  fixed  no retrieval
+  |   hybrid     anthropic/claude-sonnet-5.5  analyze-3  fixed  hybrid k 5 index
+  | sha256:71917448df40d8…
+  | graders: ['parsed', 'claims_valid', 'all_claims_valid', 'citation_accuracy']
+  | pre-registration lines above the first key:
+  |   Unit: the ticker-day, paired by item (hybrid minus none), clustered by ticker (10 clusters),
+  | 95% interval from
+  |   Primary: claims_valid. Hybrid is non-inferior if the lower bound of the 95% interval is above
+  | -0.05.
+  |   Decision: the retrieval default stays `none` UNLESS hybrid is non-inferior on claims_valid AND
+  | passage-citing
+  |   Cap: gigai-core plans each arm's worst case (ceil(chars/4) input + 4,000 output tokens per
+  | call) before its f…
+
+  | the $0 replay of each arm on the FAKEA item, the recorded reply answering; the request it sent
+  | against the recorded one, then mean (n) of each grader that scored:
+  |   none       1 request (anthropic/claude-sonnet-5.5): the recorded request without its passages
+  |              all_claims_valid 1.000 (1), claims_valid 1.000 (1), parsed 1.000 (1)
+  |   hybrid     1 request (anthropic/claude-sonnet-5.5): the recorded request, byte for byte
+  |              all_claims_valid 1.000 (1), claims_valid 1.000 (1), parsed 1.000 (1)
+
+  | citation_accuracy on the recorded reply: CannotGrade: no_claims: none of 12 claims cites a
+  | passage
+next: `tr lab next` commits it and moves on; `tr lab solution` shows the reference to compare

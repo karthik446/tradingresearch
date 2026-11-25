@@ -1,0 +1,15 @@
+why: reads dollar amounts only, so a share count, a percentage or a date is not a number the passage writes
+expect: AssertionError: passage_numbers('Restructuring charges | (45) | (12)') = []; expected [45.0, 12.0]: every number the
+before: RED (independent break pass)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -207,7 +207,7 @@ NUMBER_IN_PASSAGE = re.compile(r"\d[\d,]*(?:\.\d+)?")
+ def passage_numbers(text: str) -> list[float]:
+     """Every number written in a passage, thousands separators dropped and signs ignored: `(45)` and `$3,210` give
+     45.0 and 3210.0."""
+-    return [float(n.replace(",", "")) for n in NUMBER_IN_PASSAGE.findall(text)]
++    return [float(n.replace(",", "")) for n in re.findall(r"\$(\d[\d,]*(?:\.\d+)?)", text)]
+ 
+ 
+ class CitationAccuracy:

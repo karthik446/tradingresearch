@@ -1,0 +1,31 @@
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -210,6 +210,7 @@ def passage_numbers(text: str) -> list[float]:
+     return [float(n.replace(",", "")) for n in NUMBER_IN_PASSAGE.findall(text)]
+ 
+ 
++@grader
+ class CitationAccuracy:
+     """The share of claims citing a retrieved passage whose citation holds. Spec: evals/specs/citation_accuracy.md.
+ 
+@@ -223,13 +224,14 @@ class CitationAccuracy:
+     kind = "code"
+ 
+     def grade(self, sample, expected) -> Score:
+-        # TODO(w6l1.3): no graded claim, or a reply that did not parse, is no score: raise CannotGrade with a message
+-        # starting `no_claims`. An arm without retrieval has no "passages" in `expected`. Register the class with the
+-        # module's decorator, so an experiment config can name it.
+-        claims = sample.output_parsed["claims"]
+-        passages: dict[str, str] = expected["passages"]
++        claims = sample.output_parsed.get("claims") if isinstance(sample.output_parsed, dict) else None
++        if sample.parse_status != "ok" or not isinstance(claims, list):
++            raise CannotGrade(f"no_claims: the reply did not parse ({sample.parse_status})")
++        passages: dict[str, str] = expected.get("passages") or {}
+         graded = [c for c in claims if isinstance(c, dict)
+                   and any(CHUNK_ID.fullmatch(str(s)) for s in c.get("source_ids") or [])]
++        if not graded:
++            raise CannotGrade(f"no_claims: none of {len(claims)} claims cites a passage")
+         reasons = [r for r in (self.failure(c, passages) for c in graded) if r]
+         if not reasons:
+             return Score(value=1.0, explanation=f"{len(graded)} claims citing passages")

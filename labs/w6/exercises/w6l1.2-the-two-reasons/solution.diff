@@ -1,0 +1,47 @@
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -223,16 +223,36 @@ class CitationAccuracy:
+     kind = "code"
+ 
+     def grade(self, sample, expected) -> Score:
+-        # TODO(w6l1.2): the graded claims are those of the reply's `claims` that cite at least one chunk id (CHUNK_ID)
+-        # in `source_ids`; a claim citing only SOURCES rows is not graded. A graded claim fails `not_retrieved` when
+-        # a chunk id it cites is not among expected["passages"]; else `number_mismatch` when its value is not null
+-        # and no number written in a passage it cites is within analyze.REL_TOL of it, signs ignored (a value that is
+-        # not a number matches nothing); else its citation holds. The score is the share of graded claims whose
+-        # citation holds; below 1.0 the explanation starts with the sorted, distinct reasons joined by ", ".
+         # TODO(w6l1.3): no graded claim, or a reply that did not parse, is no score: raise CannotGrade with a message
+         # starting `no_claims`. An arm without retrieval has no "passages" in `expected`. Register the class with the
+         # module's decorator, so an experiment config can name it.
+-        raise NotImplementedError("write grade (TODO(w6l1.2))")
++        claims = sample.output_parsed["claims"]
++        passages: dict[str, str] = expected["passages"]
++        graded = [c for c in claims if isinstance(c, dict)
++                  and any(CHUNK_ID.fullmatch(str(s)) for s in c.get("source_ids") or [])]
++        reasons = [r for r in (self.failure(c, passages) for c in graded) if r]
++        if not reasons:
++            return Score(value=1.0, explanation=f"{len(graded)} claims citing passages")
++        return Score(value=(len(graded) - len(reasons)) / len(graded),
++                     explanation=f"{', '.join(sorted(set(reasons)))}: {len(reasons)} of {len(graded)} claims citing "
++                                 "passages fail")
++
++    @staticmethod
++    def failure(claim: dict, passages: dict[str, str]) -> str | None:
++        """The claim's failure reason, or None when its citation holds."""
++        cited = [str(s) for s in claim.get("source_ids") or [] if CHUNK_ID.fullmatch(str(s))]
++        if any(chunk not in passages for chunk in cited):
++            return "not_retrieved"
++        value = claim.get("value")
++        if value is None:
++            return None
++        try:
++            wanted = abs(float(value))
++        except (TypeError, ValueError):
++            return "number_mismatch"
++        if any(an.close_to(wanted, n) for chunk in cited for n in passage_numbers(passages[chunk])):
++            return None
++        return "number_mismatch"
+ 
+ 
+ @grader

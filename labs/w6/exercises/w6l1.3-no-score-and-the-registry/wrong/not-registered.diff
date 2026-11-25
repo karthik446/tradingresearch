@@ -1,0 +1,14 @@
+why: the class is written but never registered, so no experiment config can name it and evals.graders cannot build it
+expect: AssertionError: evals.GRADERS['citation_accuracy'] is None; expected CitationAccuracy
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -210,7 +210,6 @@ def passage_numbers(text: str) -> list[float]:
+     return [float(n.replace(",", "")) for n in NUMBER_IN_PASSAGE.findall(text)]
+ 
+ 
+-@grader
+ class CitationAccuracy:
+     """The share of claims citing a retrieved passage whose citation holds. Spec: evals/specs/citation_accuracy.md.
+ 

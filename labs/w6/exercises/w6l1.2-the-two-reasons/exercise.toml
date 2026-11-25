@@ -1,0 +1,20 @@
+id = "w6l1.2"
+title = "The two reasons"
+effect = "Observe's eleven claims go from NotImplementedError to a score each: 1.000 where the citation holds (701, 703 within 0.5%, $3,210, (45), a value in the second cited passage, a null value), 0.000 number_mismatch for 750, 2980 and 704.6 against the statement, 0.000 not_retrieved for the unseen 8-K; three claims together give 0.333 with both reasons first."
+goal = "Write CitationAccuracy.grade: grade the claims citing a chunk id, fail one not_retrieved when a cited chunk is not among the passages, else number_mismatch when its value matches no number a cited passage writes within analyze.REL_TOL; score the share whose citation holds, sorted reasons first."
+what_tested = "grade on hand-made claims against the three recorded passages: a citation holds for an exact value, one within 0.5%, a separator, a parenthesised loss, a decimal, a value in the second cited passage, a null; number_mismatch for a value no passage writes, just outside 0.5%, or not a number; not_retrieved for an unseen chunk; src_ rows alone are not graded; the share, sorted reasons first."
+writes = [
+  "The graded claims: the dict claims of the reply whose source_ids holds at least one id of the CHUNK_ID shape; a claim citing only SOURCES rows is left out.",
+  "One reason per graded claim, in this order: not_retrieved when a cited chunk id is not a key of expected[\"passages\"]; number_mismatch when a non-null value matches no number of its cited passages within REL_TOL.",
+  "The score: 1.0 with the count of graded claims when no reason came back, else the share that holds, its explanation starting with the sorted, distinct reasons joined by a comma.",
+]
+show_tests = ["test_the_score_is_the_share_with_the_sorted_reasons_first", "test_only_claims_citing_a_chunk_id_are_graded"]
+lab = "w6l1"
+concepts = ["which-claims-are-graded", "not-retrieved-before-number-mismatch"]
+touches = ["src/tradingresearch/evals.py"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w6/exercises/w6l1.2-the-two-reasons/test_w6l1_2.py"
+observe = "python labs/w6/tools/observe.py grader"
+paid = false
+fixtures = ["data/retrieved.json", "data/analyze3.reply.json"]
+origin = "rebuild of week-6-end evals.py CitationAccuracy.grade and failure; reference = the tag's own code"
+red_expect = "grade raised NotImplementedError"

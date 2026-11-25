@@ -1,0 +1,15 @@
+why: leaves the unit out; without it the interval has no stated denominator and the pairing is a reader's guess
+expect: AssertionError: experiments/retrieval.toml: no comment line above the first key starts ['Unit:'] (after `# ` or `# -
+before: RED (independent break pass)
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -6,8 +6,6 @@
+ # The hybrid arm embeds its query with bge-small, so run it as `uv run --extra retrieval tr exp run <this file>`.
+ #
+ # Pre-registered before any paid run (ADR-009 "Pre-registration" has the full text):
+-# - Unit: the ticker-day, paired by item (hybrid minus none), clustered by ticker (10 clusters), 95% interval from
+-#   `tr exp` (gigai-core `compare`).
+ # - Primary: claims_valid. Hybrid is non-inferior if the lower bound of the 95% interval is above -0.05.
+ # - Secondary, reported and not deciding: all_claims_valid; parsed; the share of hybrid items in which any claim cites
+ #   a passage (items with a citation_accuracy score over all 20 hybrid items); citation_accuracy in the hybrid arm over

@@ -1,0 +1,5 @@
+FAIL w6l1.1 (try 1): The numbers a passage writes
+  passage_numbers raised NotImplementedError on 'Net income | $701 | $633': write passage_numbers
+  (TODO(w6l1.1))
+  hint 1 unlocks after 2 failed runs; hint 2 unlocks after 5 failed runs; the solution unlocks after
+  10 failed runs or when the check is green

@@ -1,0 +1,15 @@
+why: keeps the thousands separator but stops at the decimal point, so `$1.23` is 1 and 23 and `41.2%` is 41 and 2
+expect: AssertionError: passage_numbers('Diluted earnings per share | $1.23 | $1.10') = [1.0, 23.0, 1.0, 10.0]; expected [1.23
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -201,7 +201,7 @@ class HeadlinesGrounded(SectionGrounded):
+ 
+ 
+ CHUNK_ID = re.compile(r".+#\d+")  # `<doc id>#<n>`, as `tr retrieval query` prints it; SOURCES row ids are `src_...`
+-NUMBER_IN_PASSAGE = re.compile(r"\d[\d,]*(?:\.\d+)?")
++NUMBER_IN_PASSAGE = re.compile(r"\d[\d,]*")
+ 
+ 
+ def passage_numbers(text: str) -> list[float]:

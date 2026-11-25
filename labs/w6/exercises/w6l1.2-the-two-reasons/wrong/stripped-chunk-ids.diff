@@ -1,0 +1,15 @@
+why: matches a cited chunk by its filing only, dropping the chunk number, so a chunk of a retrieved filing that was not retrieved passes
+expect: KeyError: '0009999999-26-000103/fakea-8k_20261106.htm#1'
+before: GREEN (independent break pass): no test cited a chunk of a retrieved filing that was not retrieved; the sibling_chunk case was added
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -241,7 +241,7 @@ class CitationAccuracy:
+     def failure(claim: dict, passages: dict[str, str]) -> str | None:
+         """The claim's failure reason, or None when its citation holds."""
+         cited = [str(s) for s in claim.get("source_ids") or [] if CHUNK_ID.fullmatch(str(s))]
+-        if any(chunk not in passages for chunk in cited):
++        if any(chunk.split("#")[0] not in {p.split("#")[0] for p in passages} for chunk in cited):
+             return "not_retrieved"
+         value = claim.get("value")
+         if value is None:

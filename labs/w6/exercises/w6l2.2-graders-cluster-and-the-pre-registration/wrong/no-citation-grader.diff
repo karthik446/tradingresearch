@@ -1,0 +1,15 @@
+why: leaves the citation grader out, so the decision's citation bar has nothing to read
+expect: graders = ['parsed', 'claims_valid', 'all_claims_valid']
+before: RED (author)
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -24,7 +24,7 @@ max_usd_per_arm = 1.00
+ tickers = ["AAPL", "MSFT", "NVDA", "AMZN", "JPM", "XOM", "UNH", "HD", "KO", "CAT"]
+ sessions = ["2026-11-12", "2026-11-13"]
+ cluster = "ticker"
+-graders = ["parsed", "claims_valid", "all_claims_valid", "citation_accuracy"]
++graders = ["parsed", "claims_valid", "all_claims_valid"]
+ 
+ [[arms]]
+ name = "none"

@@ -1,0 +1,22 @@
+why: adds a BM25 arm as a third option; the pre-registered comparison is two arms, and a third arm spends a third cap
+expect: AssertionError: experiments/retrieval.toml has 3 arms ['none', 'bm25', 'hybrid']; expected 2
+before: RED (independent break pass)
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -19,6 +19,15 @@ graders = ["parsed"]
+ name = "none"
+ prompt = "analyze-3"
+ 
++[[arms]]
++name = "bm25"
++prompt = "analyze-3"
++
++[arms.retrieval]
++mode = "bm25"
++k = 5
++index = "sha256:71917448df40d8bedb619d7937e674591cb3124fcf38a3a12b66758136e761eb"
++
+ [[arms]]
+ name = "hybrid"
+ prompt = "analyze-3"

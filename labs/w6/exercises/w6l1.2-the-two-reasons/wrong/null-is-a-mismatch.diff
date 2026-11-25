@@ -1,0 +1,15 @@
+why: a claim with no value has nothing to match, so it fails; the spec says a null value passes on the citation alone
+expect: AssertionError: p1 cites ['0009999999-26-000103/fakea-8k_20261106.htm#0'] with value None: score 0.0 ('number_mismatch
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -244,8 +244,6 @@ class CitationAccuracy:
+         if any(chunk not in passages for chunk in cited):
+             return "not_retrieved"
+         value = claim.get("value")
+-        if value is None:
+-            return None
+         try:
+             wanted = abs(float(value))
+         except (TypeError, ValueError):

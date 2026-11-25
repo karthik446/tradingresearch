@@ -1,0 +1,15 @@
+why: calls .get on output_parsed whatever it is; a reply that did not parse, or parsed to a list, is no score, not a crash
+expect: AttributeError: 'NoneType' object has no attribute 'get'
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -224,7 +224,7 @@ class CitationAccuracy:
+     kind = "code"
+ 
+     def grade(self, sample, expected) -> Score:
+-        claims = sample.output_parsed.get("claims") if isinstance(sample.output_parsed, dict) else None
++        claims = sample.output_parsed.get("claims")
+         if sample.parse_status != "ok" or not isinstance(claims, list):
+             raise CannotGrade(f"no_claims: the reply did not parse ({sample.parse_status})")
+         passages: dict[str, str] = expected.get("passages") or {}

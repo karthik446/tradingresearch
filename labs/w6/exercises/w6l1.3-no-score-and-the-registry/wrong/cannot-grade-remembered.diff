@@ -1,0 +1,24 @@
+why: once a reply has no graded claim, every later reply of the grader instance is no score too
+expect: gigai_core.graders.protocol.CannotGrade: no_claims: none of 2 claims cites a passage
+before: RED (independent break pass)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -222,6 +222,7 @@ class CitationAccuracy:
+     id = "citation_accuracy"
+     version = "1"
+     kind = "code"
++    _starved = False
+ 
+     def grade(self, sample, expected) -> Score:
+         claims = sample.output_parsed.get("claims") if isinstance(sample.output_parsed, dict) else None
+@@ -230,7 +231,8 @@ class CitationAccuracy:
+         passages: dict[str, str] = expected.get("passages") or {}
+         graded = [c for c in claims if isinstance(c, dict)
+                   and any(CHUNK_ID.fullmatch(str(s)) for s in c.get("source_ids") or [])]
+-        if not graded:
++        if not graded or CitationAccuracy._starved:
++            CitationAccuracy._starved = True
+             raise CannotGrade(f"no_claims: none of {len(claims)} claims cites a passage")
+         reasons = [r for r in (self.failure(c, passages) for c in graded) if r]
+         if not reasons:

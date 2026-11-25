@@ -1,0 +1,24 @@
+why: keeps the failure reasons on the class between calls, so a reply graded after a failing one inherits its faults
+expect: AssertionError: score value -1.0 is not a share
+before: RED (independent break pass)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -221,6 +221,7 @@ class CitationAccuracy:
+     id = "citation_accuracy"
+     version = "1"
+     kind = "code"
++    _reasons: list[str] = []
+ 
+     def grade(self, sample, expected) -> Score:
+         # TODO(w6l1.3): no graded claim, or a reply that did not parse, is no score: raise CannotGrade with a message
+@@ -230,7 +231,8 @@ class CitationAccuracy:
+         passages: dict[str, str] = expected["passages"]
+         graded = [c for c in claims if isinstance(c, dict)
+                   and any(CHUNK_ID.fullmatch(str(s)) for s in c.get("source_ids") or [])]
+-        reasons = [r for r in (self.failure(c, passages) for c in graded) if r]
++        self._reasons.extend(r for r in (self.failure(c, passages) for c in graded) if r)
++        reasons = self._reasons
+         if not reasons:
+             return Score(value=1.0, explanation=f"{len(graded)} claims citing passages")
+         return Score(value=(len(graded) - len(reasons)) / len(graded),

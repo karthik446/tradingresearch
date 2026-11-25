@@ -1,0 +1,19 @@
+id = "w6l2.1"
+title = "Two arms, one knob"
+effect = "Observe's retrieval mode goes from experiment.load refusing experiments/retrieval.toml (no arms) to two arms listed, none with no retrieval and hybrid with mode hybrid, k 5 and the pinned index, then the $0 replay: hybrid sends the recorded request byte for byte, none sends it without its passages, and parsed scores 1.000 (1) in both arms."
+goal = "Write the two [[arms]] of experiments/retrieval.toml: both ask prompt analyze-3 of the config's model and differ in one thing, the retrieval sub-table of the hybrid arm: mode hybrid, k 5, the index digest the stub's comment gives."
+what_tested = "experiment.load accepts the file with exactly two arms on the same prompt, model, provider and mode with nothing dropped, their retrieval knobs (none, 0) and (hybrid, 5) with the full digest; replayed at $0 through the adapter, the hybrid arm's one request is the recorded analyze-3 request byte for byte, and the none arm's is the same request with the passages block cut out of its system turn."
+writes = [
+  "An arm named none with prompt analyze-3 and no retrieval table.",
+  "An arm named hybrid with prompt analyze-3 and a retrieval sub-table: mode hybrid, k 5, index the sha256 digest from the stub's comment, written whole.",
+]
+show_tests = ["test_two_arms_that_differ_in_the_knob_only", "test_the_hybrid_arm_sends_the_recorded_request"]
+lab = "w6l2"
+concepts = ["one-knob-between-two-arms"]
+touches = ["experiments/retrieval.toml"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w6/exercises/w6l2.1-two-arms-one-knob/test_w6l2_1.py"
+observe = "python labs/w6/tools/observe.py retrieval"
+paid = false
+fixtures = ["data/analyze3.request.json", "data/analyze3.reply.json", "data/fakea.context.json", "data/models.json", "data/retrieved.json"]
+origin = "rebuild of week-6-end experiments/retrieval.toml (the arms); reference = the tag's own file"
+red_expect = "experiment.load refused experiments/retrieval.toml"

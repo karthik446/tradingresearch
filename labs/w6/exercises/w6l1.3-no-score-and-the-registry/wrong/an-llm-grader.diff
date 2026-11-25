@@ -1,0 +1,15 @@
+why: declares the grader an LLM grader; it runs no model, and its kind decides how an experiment reports it
+expect: AssertionError: evals.graders(['citation_accuracy']) built id 'citation_accuracy' of kind 'llm'; expected ('citation_accuracy', 'code')
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -221,7 +221,7 @@ class CitationAccuracy:
+ 
+     id = "citation_accuracy"
+     version = "1"
+-    kind = "code"
++    kind = "llm"
+ 
+     def grade(self, sample, expected) -> Score:
+         claims = sample.output_parsed.get("claims") if isinstance(sample.output_parsed, dict) else None

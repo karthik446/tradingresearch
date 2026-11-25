@@ -1,0 +1,14 @@
+why: starts a second Primary item; one primary metric, or the decision has two
+expect: the item 'Primary:' starts twice
+before: RED (author)
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -9,6 +9,7 @@
+ # - Unit: the ticker-day, paired by item (hybrid minus none), clustered by ticker (10 clusters), 95% interval from
+ #   `tr exp` (gigai-core `compare`).
+ # - Primary: claims_valid. Hybrid is non-inferior if the lower bound of the 95% interval is above -0.05.
++# - Primary: all_claims_valid, reported too.
+ # - Secondary, reported and not deciding: all_claims_valid; parsed; the share of hybrid items in which any claim cites
+ #   a passage (items with a citation_accuracy score over all 20 hybrid items); citation_accuracy in the hybrid arm over
+ #   the items with graded claims (n stated, no interval if n < 10); input tokens, cost and latency per item.

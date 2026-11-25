@@ -1,0 +1,15 @@
+why: raises CannotGrade with a message that does not start with the reason the spec and the lab announce
+expect: AssertionError: CannotGrade('nothing to grade: none of 0 claims cites a passage') on no claims; expected a message
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -231,7 +231,7 @@ class CitationAccuracy:
+         graded = [c for c in claims if isinstance(c, dict)
+                   and any(CHUNK_ID.fullmatch(str(s)) for s in c.get("source_ids") or [])]
+         if not graded:
+-            raise CannotGrade(f"no_claims: none of {len(claims)} claims cites a passage")
++            raise CannotGrade(f"nothing to grade: none of {len(claims)} claims cites a passage")
+         reasons = [r for r in (self.failure(c, passages) for c in graded) if r]
+         if not reasons:
+             return Score(value=1.0, explanation=f"{len(graded)} claims citing passages")

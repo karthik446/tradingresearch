@@ -1,0 +1,15 @@
+why: pools claims instead of pairing ticker-days; the paired difference per item is what the interval is over
+expect: AssertionError: Unit: 'the claim, every claim of every reply pooled across the arms, clustered by ticker (10 clusters)
+before: RED (author)
+diff --git a/experiments/retrieval.toml b/experiments/retrieval.toml
+--- a/experiments/retrieval.toml
++++ b/experiments/retrieval.toml
+@@ -6,7 +6,7 @@
+ # The hybrid arm embeds its query with bge-small, so run it as `uv run --extra retrieval tr exp run <this file>`.
+ #
+ # Pre-registered before any paid run (ADR-009 "Pre-registration" has the full text):
+-# - Unit: the ticker-day, paired by item (hybrid minus none), clustered by ticker (10 clusters), 95% interval from
++# - Unit: the claim, every claim of every reply pooled across the arms, clustered by ticker (10 clusters), 95% interval from
+ #   `tr exp` (gigai-core `compare`).
+ # - Primary: claims_valid. Hybrid is non-inferior if the lower bound of the 95% interval is above -0.05.
+ # - Secondary, reported and not deciding: all_claims_valid; parsed; the share of hybrid items in which any claim cites

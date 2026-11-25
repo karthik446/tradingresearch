@@ -1,0 +1,4 @@
+committed `lab w6l1.1: green`: src/tradingresearch/evals.py
+exercise w6l1.2: The two reasons
+edit: src/tradingresearch/evals.py (look for TODO(w6l1.2))
+then: tr lab verify

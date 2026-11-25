@@ -1,0 +1,15 @@
+why: reads a leading minus as part of the number; the grader ignores signs, a filing prints a loss as (45)
+expect: AssertionError: passage_numbers('a loss of -45 and a gain of +12') = [-45.0, 12.0]; expected [45.0, 12.0]: every number
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -201,7 +201,7 @@ class HeadlinesGrounded(SectionGrounded):
+ 
+ 
+ CHUNK_ID = re.compile(r".+#\d+")  # `<doc id>#<n>`, as `tr retrieval query` prints it; SOURCES row ids are `src_...`
+-NUMBER_IN_PASSAGE = re.compile(r"\d[\d,]*(?:\.\d+)?")
++NUMBER_IN_PASSAGE = re.compile(r"-?\d[\d,]*(?:\.\d+)?")
+ 
+ 
+ def passage_numbers(text: str) -> list[float]:

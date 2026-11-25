@@ -1,0 +1,35 @@
+why: looks at the value before the citation, so a claim citing an unseen chunk with a wrong value reads `number_mismatch`
+expect: AssertionError: p1 cites ['0009999999-26-000101/fakea-ex991.htm#1', '0009999999-26-000101/fakea-8k_20261029.htm#0']
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -241,18 +241,18 @@ class CitationAccuracy:
+     def failure(claim: dict, passages: dict[str, str]) -> str | None:
+         """The claim's failure reason, or None when its citation holds."""
+         cited = [str(s) for s in claim.get("source_ids") or [] if CHUNK_ID.fullmatch(str(s))]
++        value = claim.get("value")
++        if value is not None:
++            try:
++                wanted = abs(float(value))
++            except (TypeError, ValueError):
++                return "number_mismatch"
++            if not any(an.close_to(wanted, n) for chunk in cited if chunk in passages
++                       for n in passage_numbers(passages[chunk])):
++                return "number_mismatch"
+         if any(chunk not in passages for chunk in cited):
+             return "not_retrieved"
+-        value = claim.get("value")
+-        if value is None:
+-            return None
+-        try:
+-            wanted = abs(float(value))
+-        except (TypeError, ValueError):
+-            return "number_mismatch"
+-        if any(an.close_to(wanted, n) for chunk in cited for n in passage_numbers(passages[chunk])):
+-            return None
+-        return "number_mismatch"
++        return None
+ 
+ 
+ @grader
