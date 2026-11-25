@@ -185,3 +185,25 @@ def test_two_tables_in_a_row_do_not_mix():
     assert (first, second, third) == ("Total net revenue | $4,255", "Net sales | $4,255", "Net earnings | $58"), (
         f"row_quote on three tables in a row gave {(first, second, third)!r}; expected ('Total net revenue | "
         f"$4,255', 'Net sales | $4,255', 'Net earnings | $58'): each call reads the table it is given")
+
+
+@pytest.mark.parametrize("text, number, words, want, why", [
+    ("Net income | $ 701 | $633\n", "701", NET_INCOME, "Net income | $ 701",
+     "the cell prints `$ 701`: the dollar sign, the parentheses and the spaces around the number are set aside, and "
+     "the quote keeps the cell as printed"),
+    ("Cash and cash equivalents | $2,980\n", "2,980", ("cash",), "Cash and cash equivalents | $2,980",
+     "a row with a label and one value cell is a row: two cells are enough"),
+    ("Total revenue | $14,255 | $12,100\nNet sales | $4,255 | $4,001\n", "4,255", REVENUE, "Net sales | $4,255",
+     "$14,255 holds 4,255 but is not it: the whole cell is compared with the number, so the second row is the one"),
+], ids=["spaces_in_the_cell", "one_value_cell", "whole_cell_not_substring"])
+def test_the_value_cell_is_read_whole_and_stripped(text, number, words, want, why):
+    got = row_quote(text, number, words)
+    assert got == want, f"row_quote({text!r}, {number!r}, {words!r}) = {got!r}; expected {want!r}: {why}"
+
+
+def test_the_bar_counts_as_a_word_of_the_quote():
+    label = " ".join(["net"] + ["income"] * 23)
+    got = row_quote(f"{label} | $701 | $633\nNet income | $701 | $633\n", "701", NET_INCOME)
+    assert got == "Net income | $701", (
+        f"row_quote on a row whose label has 24 words = {got!r}; expected 'Net income | $701', the row after it: the "
+        f"quote `<label> | $701` has 26 words, the bar among them, and 26 is over 25")

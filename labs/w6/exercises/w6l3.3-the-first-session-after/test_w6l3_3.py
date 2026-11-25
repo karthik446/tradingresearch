@@ -10,6 +10,7 @@ from datetime import UTC, date, datetime
 from pathlib import Path
 
 import pytest
+from exchange_calendars import errors as calendar_errors
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import numeric  # noqa: E402
@@ -22,10 +23,15 @@ def first_session_after(moment: datetime) -> date:
         got = numeric.capped(5, gen.first_session_after, moment)
     except NotImplementedError as exc:
         raise AssertionError(f"first_session_after raised NotImplementedError: {exc}") from None
-    except TimeoutError:
+    except numeric.OutOfTime:
         raise AssertionError(
             f"first_session_after({moment.isoformat()}) did not return within 5 seconds: a loop that never moves to "
             f"the next day, or one that walks the calendar without a stop") from None
+    except (calendar_errors.NotSessionError, calendar_errors.DateOutOfBounds) as exc:
+        raise AssertionError(
+            f"first_session_after({moment.isoformat()}) raised {type(exc).__name__}: {exc} -- the calendar refused "
+            f"a day: evaluate.cutoff is for sessions only (ask sessions.is_session first), and the close compared "
+            f"with the moment must be that day's own, on every day of the walk") from None
     assert type(got) is date, (
         f"first_session_after({moment.isoformat()}) returned {got!r} ({type(got).__name__}); expected a datetime.date")
     return got

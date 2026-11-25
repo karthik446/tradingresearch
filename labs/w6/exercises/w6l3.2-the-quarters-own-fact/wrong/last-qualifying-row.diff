@@ -1,0 +1,15 @@
+why: walks the rows backwards, so the last qualifying row at the latest end is returned, not the first
+expect: AssertionError: quarter_fact(two quarter rows at the latest end, 4,255,000,000 then 4,260,000,000) = {'start': '2026-07-01', 'accn': '0009999999-26-000102', 'form': '10-Q', 'end': '2026-09-30', 'val': 4260000000
+before: GREEN (independent read)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -57,7 +57,7 @@ def quarter_fact(facts: dict, concepts: tuple[str, ...], unit: str, accession: s
+         if not rows:
+             continue
+         end = max(r["end"] for r in rows)
+-        for r in rows:
++        for r in reversed(rows):
+             if r["end"] != end:
+                 continue
+             if "start" not in r:

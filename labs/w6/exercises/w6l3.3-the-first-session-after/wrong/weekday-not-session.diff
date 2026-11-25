@@ -1,5 +1,5 @@
 why: treats every weekday as a session, so a holiday such as July 3 is given a filing day
-expect: exchange_calendars.errors.NotSessionError: Parameter `session` takes a session although received input that parsed to
+expect: AssertionError: first_session_after(2026-07-02T20:00:01+00:00) raised NotSessionError: Parameter `session` takes a session although received input that parsed to '2026-07-03 00:00:00'
 before: RED (independent break pass)
 diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
 --- a/evals/make_numeric_queries.py

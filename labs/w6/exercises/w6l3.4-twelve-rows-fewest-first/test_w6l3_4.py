@@ -44,7 +44,7 @@ def pick(found: list[dict]):
         got = numeric.capped(5, gen.pick, found)
     except NotImplementedError as exc:
         raise AssertionError(f"pick raised NotImplementedError: {exc}") from None
-    except TimeoutError:
+    except numeric.OutOfTime:
         raise AssertionError(
             f"pick on {len(found)} candidates did not return within 5 seconds (COUNT {gen.COUNT}, MAX_PER_TICKER "
             f"{gen.MAX_PER_TICKER}): a round that adds nothing must stop the loop") from None
@@ -159,6 +159,17 @@ def test_the_candidates_are_left_as_they_were():
     assert found == before, "pick changed the candidate list or its rows; it chooses from them and leaves them as they were"
 
 
+def test_the_candidates_keep_their_order_whatever_their_dates(limits):
+    limits(count=1)
+    found = [cand("KO", "revenue", "2026-07-29"), cand("KO", "revenue", "2026-10-28"), cand("HD", "revenue", "2026-08-25")]
+    before = copy.deepcopy(found)
+    pick(found)
+    assert found == before, (
+        f"pick left the candidates as {keys(found)} with dates {[r['as_of'] for r in found]}; expected the list as "
+        f"it was given (KO 2026-07-29, KO 2026-10-28, HD 2026-08-25): sorting the caller's list by date in place "
+        f"reorders it; sort a copy, or take the newest with max")
+
+
 def test_the_same_rows_whatever_the_order_of_the_candidates():
     found = many(EIGHT)
     first, again, reverse = keys(pick(found)), keys(pick(found)), keys(pick(list(reversed(found))))
@@ -177,3 +188,13 @@ def test_the_rows_candidates_builds_from_the_hand_built_inputs(limits, tmp_path)
     assert got == [("FAKEA", "revenue"), ("GIZMO", "net_income"), ("FAKEA", "eps_diluted"), ("GIZMO", "cash")], (
         f"pick on the rows candidates built, COUNT = 4, gave {got}; expected [('FAKEA', 'revenue'), ('GIZMO', "
         f"'net_income'), ('FAKEA', 'eps_diluted'), ('GIZMO', 'cash')]: Gizmo files only net income and cash")
+
+
+def test_count_is_reached_inside_a_round(limits):
+    limits(count=4)
+    got = keys(pick(many(("AAPL", "HD", "KO"), CONCEPTS[:3])))
+    assert got == [("AAPL", "revenue"), ("HD", "net_income"), ("KO", "eps_diluted"), ("HD", "revenue")], (
+        f"pick on 3 tickers x 3 concepts with COUNT = 4 gave {got}; expected [('AAPL', 'revenue'), ('HD', "
+        f"'net_income'), ('KO', 'eps_diluted'), ('HD', 'revenue')]: the first round gives three rows and the second "
+        f"round's revenue is the fourth, where the loop stops; COUNT is checked before each row, not only between "
+        f"rounds")

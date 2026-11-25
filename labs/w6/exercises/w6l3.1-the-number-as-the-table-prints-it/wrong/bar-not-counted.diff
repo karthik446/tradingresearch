@@ -1,0 +1,15 @@
+why: counts the label's words and the value's words but not the bar, so a 26-word quote is used
+expect: AssertionError: row_quote on a row whose label has 24 words = 'net income income
+before: GREEN (independent read)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -74,7 +74,7 @@ def row_quote(text: str, number: str, words: tuple[str, ...]) -> str | None:
+         cells = line.split(" | ")
+         if len(cells) < 2 or not any(w in cells[0].lower() for w in words):
+             continue
+-        if cells[1].strip("$() ") == number and len(f"{cells[0]} | {cells[1]}".split()) <= 25:
++        if cells[1].strip("$() ") == number and len(cells[0].split()) + len(cells[1].split()) <= 25:
+             return f"{cells[0]} | {cells[1]}"
+     return None
+ 

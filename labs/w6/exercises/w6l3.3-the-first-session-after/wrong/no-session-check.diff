@@ -1,5 +1,5 @@
 why: walks the days by their cutoff alone and never asks whether the day is a session
-expect: exchange_calendars.errors.NotSessionError: Parameter `session` takes a session although received input that parsed to
+expect: AssertionError: first_session_after(2026-07-31T20:00:01+00:00) raised NotSessionError: Parameter `session` takes a session although received input that parsed to '2026-08-01 00:00:00'
 before: RED (author)
 diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
 --- a/evals/make_numeric_queries.py

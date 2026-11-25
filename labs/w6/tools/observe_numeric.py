@@ -46,6 +46,9 @@ def attempt(label: str, call, *args, show: bool = True) -> object:
     except SystemExit as exc:
         print(f"  {label}: stopped with SystemExit: {exc}")
         return None
+    except numeric.OutOfTime as exc:
+        print(f"  {label}: {exc}")
+        return None
     except Exception as exc:  # noqa: BLE001 - observe reports, the check decides
         print(f"  {label}: raised {type(exc).__name__}: {exc}")
         return None

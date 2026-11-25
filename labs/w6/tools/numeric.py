@@ -197,13 +197,18 @@ def edgar(root: Path) -> Path:
     return root
 
 
+class OutOfTime(BaseException):
+    """`capped` ran out of time. A BaseException, not an Exception, so a `try: ... except Exception: pass` inside
+    the loop under test cannot swallow it and keep looping until pytest is killed."""
+
+
 def capped(seconds: float, call, *args):
-    """`call(*args)`, interrupted with TimeoutError after `seconds` (an interval timer on the main thread), so a loop
+    """`call(*args)`, interrupted with OutOfTime after `seconds` (an interval timer on the main thread), so a loop
     that never ends fails the test instead of hanging it."""
     import signal
 
     def out_of_time(signum, frame):
-        raise TimeoutError(f"{getattr(call, '__name__', call)} did not return within {seconds:g} seconds")
+        raise OutOfTime(f"{getattr(call, '__name__', call)} did not return within {seconds:g} seconds")
 
     previous = signal.signal(signal.SIGALRM, out_of_time)
     signal.setitimer(signal.ITIMER_REAL, seconds)

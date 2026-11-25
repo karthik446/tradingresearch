@@ -1,0 +1,15 @@
+why: tests COUNT only between rounds, so a round that starts short of COUNT runs to its end and overshoots it
+expect: AssertionError: pick on 3 tickers x 3 concepts with COUNT = 4 gave [('AAPL', 'revenue'), ('HD', 'net_income'), ('KO', 'eps_diluted'), ('HD', 'revenue'), ('AAPL', 'net_income')]; expected
+before: GREEN (independent read)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -145,7 +145,7 @@ def pick(found: list[dict]) -> list[dict]:
+             taken = {(c["ticker"], c["concept"]) for c in chosen}
+             options = [c for c in found if c["concept"] == name and (c["ticker"], name) not in taken
+                        and per_ticker.get(c["ticker"], 0) < MAX_PER_TICKER]
+-            if not options or len(chosen) == COUNT:
++            if not options:
+                 continue
+             best = min(options, key=lambda c: (per_ticker.get(c["ticker"], 0), c["ticker"],
+                                                -date.fromisoformat(c["as_of"]).toordinal()))

@@ -1,0 +1,15 @@
+why: asks for three cells, so a row with a label and a single value cell is skipped
+expect: AssertionError: row_quote('Cash and cash equivalents | $2,980\n', '2,980', ('cash',)) = None; expected 'Cash and cash equivalents | $2,980'
+before: GREEN (independent read)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -72,7 +72,7 @@ def row_quote(text: str, number: str, words: tuple[str, ...]) -> str | None:
+     cell is `number` (with or without `$` and parentheses)."""
+     for line in text.splitlines():
+         cells = line.split(" | ")
+-        if len(cells) < 2 or not any(w in cells[0].lower() for w in words):
++        if len(cells) < 3 or not any(w in cells[0].lower() for w in words):
+             continue
+         if cells[1].strip("$() ") == number and len(f"{cells[0]} | {cells[1]}".split()) <= 25:
+             return f"{cells[0]} | {cells[1]}"

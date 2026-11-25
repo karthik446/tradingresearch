@@ -5,6 +5,7 @@ duration of 80 to 100 days; the row comes back with a `concept` key. None when n
 hand-built FakeA facts and the Gizmo facts of tools/numeric.py, plus rows built here for the boundaries.
 """
 
+import copy
 import sys
 from pathlib import Path
 
@@ -190,3 +191,33 @@ def test_the_second_company():
         f"quarter_fact(Gizmo facts, cash, 'USD', ...) = {got!r}; expected the 412,000,000 instant")
     got = quarter_fact(numeric.GIZMO_FACTS, REVENUE, "USD", numeric.GIZMO_ACCN)
     assert got is None, f"quarter_fact(Gizmo facts, {REVENUE!r}, ...) = {got!r}; expected None: Gizmo files no revenue"
+
+
+def test_a_latest_end_with_only_a_year_to_date_row_is_none_not_last_years_quarter():
+    facts = facts_with("GrossProfit", [row("2026-09-30", 5_140_000_000, "2026-01-01"),
+                                       row("2025-09-30", 1_690_000_000, "2025-07-01")])
+    got = quarter_fact(facts, ("GrossProfit",), "USD", ACCN)
+    assert got is None, (
+        f"quarter_fact(a nine-month row to 2026-09-30 and last year's quarter to 2025-09-30) = {got!r}; expected "
+        f"None: the quarter is looked for at the latest end the filing reports, 2026-09-30, and only the year to "
+        f"date ends there; a quarter-length row at an earlier end is another quarter's fact, not this filing's")
+
+
+def test_the_facts_are_left_as_they_were():
+    facts = facts_with("NetIncomeLoss", [row("2026-09-30", 2_060_000_000, "2026-01-01"),
+                                         row("2026-09-30", 701_000_000, "2026-07-01")])
+    before = copy.deepcopy(facts)
+    quarter_fact(facts, ("NetIncomeLoss",), "USD", ACCN)
+    assert facts == before, (
+        f"quarter_fact changed the facts it was given: {facts['facts']['us-gaap']['NetIncomeLoss']['units']['USD']}; "
+        f"expected the rows as they were: the concept goes on a copy of the row (r | {{'concept': concept}}), not on "
+        f"the file's own dict")
+
+
+def test_the_first_qualifying_row_at_the_latest_end_is_returned():
+    facts = facts_with("Revenues", [row("2026-09-30", 4_255_000_000, "2026-07-01"),
+                                    row("2026-09-30", 4_260_000_000, "2026-07-01")])
+    got = quarter_fact(facts, ("Revenues",), "USD", ACCN)
+    assert got is not None and got.get("val") == 4_255_000_000, (
+        f"quarter_fact(two quarter rows at the latest end, 4,255,000,000 then 4,260,000,000) = {got!r}; expected the "
+        f"4,255,000,000 row: the first such row in the file's order is the fact, as the exercise says")

@@ -1,0 +1,14 @@
+why: sorts the caller's list newest first, in place, before picking from it
+expect: AssertionError: pick left the candidates as [('KO', 'revenue'), ('HD', 'revenue'), ('KO', 'revenue')] with dates ['2026-10-28', '2026-08-25', '2026-07-29']; expected the list as it was given
+before: GREEN (independent read)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -139,6 +139,7 @@ def pick(found: list[dict]) -> list[dict]:
+     10-Q first), at most MAX_PER_TICKER per ticker and never the same ticker and concept twice."""
+     chosen: list[dict] = []
+     per_ticker: dict[str, int] = {}
++    found.sort(key=lambda c: c["as_of"], reverse=True)
+     while len(chosen) < COUNT:
+         before = len(chosen)
+         for name, *_ in CONCEPTS:

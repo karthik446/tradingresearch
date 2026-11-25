@@ -1,0 +1,21 @@
+why: writes the concept into the fact's own dict instead of a copy, so the caller's facts change
+expect: AssertionError: quarter_fact changed the facts it was given
+before: GREEN (independent read)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -61,10 +61,12 @@ def quarter_fact(facts: dict, concepts: tuple[str, ...], unit: str, accession: s
+             if r["end"] != end:
+                 continue
+             if "start" not in r:
+-                return r | {"concept": concept}
++                r["concept"] = concept
++                return r
+             days = (date.fromisoformat(r["end"]) - date.fromisoformat(r["start"])).days
+             if 80 <= days <= 100:
+-                return r | {"concept": concept}
++                r["concept"] = concept
++                return r
+     return None
+ 
+ 

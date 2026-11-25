@@ -1,0 +1,28 @@
+why: keeps the quarter-length rows first and takes the latest of those, so when the latest end holds only a year-to-date row last year's comparative quarter is returned
+expect: AssertionError: quarter_fact(a nine-month row to 2026-09-30 and last year's quarter to 2025-09-30) = {'start': '2025-07-01'
+before: GREEN (independent read)
+diff --git a/evals/make_numeric_queries.py b/evals/make_numeric_queries.py
+--- a/evals/make_numeric_queries.py
++++ b/evals/make_numeric_queries.py
+@@ -56,14 +56,13 @@ def quarter_fact(facts: dict, concepts: tuple[str, ...], unit: str, accession: s
+         rows = [r for r in rows if r["accn"] == accession and r["form"] == "10-Q"]
+         if not rows:
+             continue
+-        end = max(r["end"] for r in rows)
+-        for r in rows:
+-            if r["end"] != end:
+-                continue
+-            if "start" not in r:
+-                return r | {"concept": concept}
+-            days = (date.fromisoformat(r["end"]) - date.fromisoformat(r["start"])).days
+-            if 80 <= days <= 100:
++        quarters = [r for r in rows if "start" not in r
++                    or 80 <= (date.fromisoformat(r["end"]) - date.fromisoformat(r["start"])).days <= 100]
++        if not quarters:
++            continue
++        end = max(r["end"] for r in quarters)
++        for r in quarters:
++            if r["end"] == end:
+                 return r | {"concept": concept}
+     return None
+ 
