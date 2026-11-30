@@ -1,0 +1,21 @@
+id = "w8l2.1"
+title = "The pre-registration"
+effect = "`python labs/w8/tools/observe.py adr` reads docs/adr/ADR-011-model-routing.md the way the shipped tests read it: the labels present, the options counted, the pre-registration's numbers beside the config's (metric, margin, items, cap), and the ψ it is sized for against 6.19ψ/m² and 7.85ψ/m² on your items."
+goal = "Write the **Pre-registration** paragraph of ADR-011 before the run: the metric, the rule by name, the margin, the item count and the cap of experiments/routing.toml, the discordant rate the items cover, and what a pass is and is not; leave the decision awaiting the run."
+what_tested = "The record keeps its title, labels, options and readings link. The paragraph sits before **Decision.** and names all_claims_valid (a grader of the config), NoWorseThan, a margin in (0, 1), the config's items per arm and its cap, which clears the pre-flight; a `ψ ≤ <number>` the items cover at that margin by 6.19ψ/m²; a pass called a recommendation, not a proof; a waiting decision; no TODO(w8l2.1)"
+writes = [
+  "A `**Pre-registration.**` paragraph in its slot, before `**Decision.**`: `all_claims_valid` as the metric, `NoWorseThan` as the rule, `margin=<number>` between 0 and 1.",
+  "In the same paragraph: the items per arm (tickers x sessions of your config) and the cap (`max_usd_per_arm`, as `$3.03` or `3.03`), both as plain numbers.",
+  "The sizing: `ψ ≤ <number>` (or `psi <= <number>`, `discordant rate up to <number>`), a rate your items cover at your margin: 6.19 x ψ / margin² at most the items.",
+  "One sentence on what a pass is: a recommendation, not a proof; and `**Decision.**` left awaiting the run. The `TODO(w8l2.1)` comments gone, the `TODO(w8l2.2)` comment kept.",
+]
+show_tests = ["test_the_items_and_the_cap_are_the_configs_and_the_cap_clears_the_pre_flight", "test_the_paragraph_says_what_psi_it_is_sized_for"]
+lab = "w8l2"
+concepts = ["the-pre-registration-before-you-pay", "the-sizing-and-what-a-pass-means"]
+touches = ["docs/adr/ADR-011-model-routing.md"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w8/exercises/w8l2.1-the-pre-registration/test_w8l2_1.py"
+observe = "python labs/w8/tools/observe.py adr"
+paid = false
+fixtures = ["data/context.json", "data/headlines.json"]
+origin = "rebuild of the pre-registration paragraph of week-8-end docs/adr/ADR-011 on the lab's config (forty invented ticker-days, the cap of w8l1.2); reference = the paragraph as chapter week 8 section 8 writes it, with the lab's numbers"
+red_expect = "labels missing: ['**Pre-registration']"

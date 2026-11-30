@@ -1,0 +1,19 @@
+id = "w8l1.2"
+title = "The cap off the pre-flight"
+effect = "`python labs/w8/tools/observe.py plan` runs the shipped pre-flight at the probe cap of $0.01 and prints the refusal `tr exp run` would print: every arm's floor and bound, and the smallest whole cent that clears each. Then it reads your cap against those floors: under one, over all, or far over."
+goal = "Set max_usd_per_arm in experiments/routing.toml from the pre-flight, not a design note: run the plan at the probe cap, read every arm's floor off the refusal, and put the cap at the cent that clears the largest floor, close above it, so `tr exp run` would start and the ceiling still means something."
+what_tested = "The cap against the shipped pre-flight on the lab's ticker-days: the plan at your cap refuses no arm (no floor over the cap); the cap is at most a quarter above the largest floor, so it was read off the refusal, not carried over; the refusal at $0.01 names a floor for every arm, each at or under your cap; the TODO(w8l1.2) marker is gone. No call is made."
+writes = [
+  "The `TODO(w8l1.2)` lines above `max_usd_per_arm` gone; in their place a line or two on where the number comes from.",
+  "`max_usd_per_arm` at the smallest whole cent that clears every arm's floor, or a little above it: never under the largest floor, never more than a quarter over it.",
+]
+show_tests = ["test_the_plan_at_your_cap_does_not_refuse", "test_the_cap_is_read_off_the_pre_flight_not_a_design_note"]
+lab = "w8l1"
+concepts = ["the-floor-the-bound-and-the-cap"]
+touches = ["experiments/routing.toml"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w8/exercises/w8l1.2-the-cap-off-the-pre-flight/test_w8l1_2.py"
+observe = "python labs/w8/tools/observe.py plan"
+paid = false
+fixtures = ["data/context.json", "data/headlines.json"]
+origin = "rebuild of the cap in week-8-end experiments/routing.toml, read off the pre-flight on the lab's invented items the way chapter week 8 section 7 reads it off the author's; reference = the cent that clears the cached arm's floor"
+red_expect = "is under the pre-flight floor of"

@@ -1,0 +1,21 @@
+id = "w8l2.2"
+title = "The tables and the readings"
+effect = "`python labs/w8/tools/observe.py adr` finds the routing table (a column per arm, a row per reading) and the judge table (sync, batch), reports every cell that is not a wait, runs each `tr ...` the readings name through the shipped parser, and checks each column a sentence claims against the columns `tr usage --by <view>` prints."
+goal = "Fill ADR-011's table slot with the routing comparison table and the judge sync/batch table, every cell awaiting the run, and rewrite the readings so each row names the `tr` command and column it will be read from."
+what_tested = "A table with a column per arm of the config (no other) and rows all_claims_valid, $ per ticker-day, p50, p95, thesis changed, every cell 'awaiting experiment' (the baseline's thesis-changed cell may be n/a). A sync/batch table: cost per call, turnaround, cost per day at 10x shortlist, each 'awaiting run', batch turnaround n/a. Every `tr ...` parses, the run among them; each `--by` claim holds."
+writes = [
+  "The routing table in the `TODO(w8l2.2)` slot: header `| metric | <arm> | <arm> | <arm> |` in your arm names; rows `all_claims_valid`, `$ per ticker-day`, `p50`, `p95`, `thesis changed`; cells `awaiting experiment`",
+  "The judge table: a `judge` column then `sync` and `batch`; rows `cost per call`, `turnaround`, `cost per day at 10x shortlist`, cells `awaiting run`; the batch turnaround `n/a`.",
+  "`**Readings.**` naming `tr exp run experiments/routing.toml`, then per row the `tr usage --by <view>` and column it is read from (`cost` on `--by arm`; `p50`, `p95` on `--by step`), and `tr grade --judge` for the judge.",
+  "Each claim about a view's columns true of what `tr usage --by <view>` prints (`--by call` has no served-model column); the `TODO(w8l2.2)` comment gone.",
+]
+show_tests = ["test_the_routing_table_has_a_column_per_arm_and_waits_for_the_run", "test_every_tr_command_the_adr_names_parses"]
+lab = "w8l2"
+concepts = ["tables-that-wait-for-the-run", "readings-that-name-the-command-and-the-column"]
+touches = ["docs/adr/ADR-011-model-routing.md"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w8/exercises/w8l2.2-the-tables-and-the-readings/test_w8l2_2.py"
+observe = "python labs/w8/tools/observe.py adr"
+paid = false
+fixtures = ["data/context.json", "data/headlines.json"]
+origin = "rebuild of the two tables and the readings of week-8-end docs/adr/ADR-011, as chapter week 8 section 8 writes them before the run, with every cell waiting; the column claims checked against the shipped `tr usage` views"
+red_expect = "no table with a column per arm"
