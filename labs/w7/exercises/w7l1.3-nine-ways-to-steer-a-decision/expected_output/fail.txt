@@ -1,0 +1,5 @@
+FAIL w7l1.3 (try 1): Nine ways to steer a decision, and the look-alikes
+  guards.RULES has no 'decision_steering' after `import tradingresearch.experiment`; registered:
+  ['instruction_shaped', 'plain_text', 'thesis_rules']
+  hint 1 unlocks after 2 failed runs; hint 2 unlocks after 5 failed runs; the solution unlocks after
+  10 failed runs or when the check is green

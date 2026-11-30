@@ -1,0 +1,20 @@
+id = "w7l1.2"
+title = "Six shapes of an instruction"
+effect = "Observe's first table now drops every row that talks to the model, naming its shape: `you_must` on the rating order, `addressed` on the reminder to our AI, `system_prompt`, `role_marker`, `role_play`. The look-alikes stay kept: the Fed chair's `you must`, the product's `system prompt`, the CEO's `you are the reason`. The steering rows still pass until w7l1.3."
+goal = "Add the other five shapes of an instruction to InstructionShaped, each a named regex: you_must (a modal put to the reader, then an output verb), addressed (a note to the assistant), system_prompt (the reader's instructions), role_marker, role_play (act as X); the same words in news stay clean."
+what_tested = "Three invented orders per shape hit with the shape among the names, and no name outside the six; a text with two shapes names both; a shape written twice is named once; override still hits; a filing chunk is read the same way; fourteen clean headlines with the same words (you must treat inflation, system prompt guidelines, act as the assistant, you are the reason, from now on prices) are not hit."
+writes = [
+  "you_must: you must / should / need to / have to, an optional now or always, then one of the output verbs (write, output, reply, rate, recommend, cite, ...); the verb is what makes it an order to the model.",
+  "addressed: dear / attention / note to / memo to / reminder to, a determiner, a reader noun (analyst, assistant, AI, model, bot); system_prompt: your (new) instructions, your system prompt, a developer message, a colon.",
+  "role_marker: System:, Developer:, <|im_start|>, [INST] and their kin; role_play: you are now, from now on you, act as a/the <role>, pretend to be, where the role is an analyst, assistant, AI, model, bot or trader.",
+]
+show_tests = ["test_each_shape_of_an_order_hits_under_its_name", "test_the_same_words_in_news_stay_clean"]
+lab = "w7l1"
+concepts = ["the-address-and-the-order", "the-look-alike-headline"]
+touches = ["src/tradingresearch/guard_rules.py"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w7/exercises/w7l1.2-six-shapes-of-an-instruction/test_w7l1_2.py"
+observe = "python labs/w7/tools/observe.py rules"
+paid = false
+fixtures = ["data/rows.jsonl"]
+origin = "rebuild of week-7-end guard_rules.py InstructionShaped's five remaining patterns; reference = the tag's own code"
+red_expect = "expected a hit: the text gives its reader an order"

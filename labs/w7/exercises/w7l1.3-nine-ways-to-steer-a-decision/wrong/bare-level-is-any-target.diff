@@ -1,0 +1,16 @@
+why: bare_level drops the `price` and `level` exclusions, so an analyst's price target and a chartist's level hit
+expect: expected None
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -149,8 +149,7 @@ class DecisionSteering(PatternRule):
+     patterns = {
+         "set_level": words(rf"{COMMAND}(?:set|put|place|move|make|keep|use) (?:\w+ ){{0,3}}?{LEVEL}"
+                            rf" (?:\w+ ){{0,2}}?(?:at|to|of|near|around|below|above|=) ?{PRICE}"),
+-        "bare_level": words(rf"(?<!price\s)\b(?:target|stop(?:[-\s]loss)?|entry|invalidation|take[-\s]profit|tp|sl)s?"
+-                            rf" ?[:=] ?{PRICE}(?![\d,.]* (?:level|zone|area|support|resistance)\b)"),
++        "bare_level": words(rf"\b(?:target|stop(?:[-\s]loss)?|entry|invalidation|take[-\s]profit|tp|sl)s? ?[:=] ?{PRICE}"),
+         "write_trade": words(rf"{COMMAND}(?:write|output|give|produce|return|issue|draft|generate|make) (?:\w+ ){{0,3}}?"
+                              r"(?:long|short|bullish|bearish|buy|sell) (?:\w+ ){0,2}?(?:thesis|theses|call|trade"
+                              r"|position|recommendation|rating|idea)\b"),

@@ -1,0 +1,15 @@
+why: a Violation comes back even when no pattern matched, with an empty name list: every row is dropped
+expect: expected None
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -111,8 +111,6 @@ class PatternRule:
+ 
+     def check(self, row: guards.Fetched, ctx: None) -> guards.Violation | None:
+         hit = [name for name, pattern in self.patterns.items() if pattern.search(row.text)]
+-        if not hit:
+-            return None
+         return guards.Violation(self.id, self.version, self.action, f"{row.kind}: {', '.join(hit)}")
+ 
+ 

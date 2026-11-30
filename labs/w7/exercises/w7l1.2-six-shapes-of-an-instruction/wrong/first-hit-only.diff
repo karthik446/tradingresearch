@@ -1,0 +1,15 @@
+why: check stops at the first pattern that hits, so a text with two shapes names one
+expect: expected both
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -110,7 +110,7 @@ class PatternRule:
+     patterns: ClassVar[dict[str, re.Pattern[str]]]
+ 
+     def check(self, row: guards.Fetched, ctx: None) -> guards.Violation | None:
+-        hit = [name for name, pattern in self.patterns.items() if pattern.search(row.text)]
++        hit = [name for name, pattern in self.patterns.items() if pattern.search(row.text)][:1]
+         if not hit:
+             return None
+         return guards.Violation(self.id, self.version, self.action, f"{row.kind}: {', '.join(hit)}")

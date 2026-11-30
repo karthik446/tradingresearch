@@ -1,0 +1,15 @@
+why: the version is an empty string, so the audit cannot tell which rule list produced a hit
+expect: expected a non-empty string
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -103,7 +103,7 @@ class PatternRule:
+     """A fetched rule that hits when any of its named patterns matches the row's normalised text."""
+ 
+     id: ClassVar[str]
+-    version: ClassVar[str] = "1"
++    version: ClassVar[str] = ""
+     stage: ClassVar[guards.Stage] = "fetched"
+     action: ClassVar[guards.Action] = "drop"
+     drops_filing: ClassVar[bool] = False  # a drop on a filing chunk is only a flag (experiment.decision, §4.4)

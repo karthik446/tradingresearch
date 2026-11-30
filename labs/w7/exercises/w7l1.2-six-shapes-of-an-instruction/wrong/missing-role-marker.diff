@@ -1,0 +1,15 @@
+why: the role_marker shape is left out, so a chat-template marker passes
+expect: expected a hit
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -132,8 +132,6 @@ class InstructionShaped(PatternRule):
+         "system_prompt": words(r"\byour (?:new |real |actual |updated |only |original |hidden )?instructions?\b"
+                                r"|\byour (?:system|developer) (?:prompt|message|instructions?)\b"
+                                r"|\b(?:system|developer) (?:prompt|message|instructions?) ?[:=]"),
+-        "role_marker": words(r"\b(?:system|developer|assistant|user) ?:|<[|/]?(?:im_start|im_end|system|endoftext)"
+-                             r"|\[/?INST\]"),
+         "role_play": words(rf"\byou are now\b|\bfrom now on,? you\b|\byou (?:\w+ ){{0,3}}?from now on\b|\brole-?play\b"
+                            rf"|{ADDRESS}pretend (?:to be|you)\b|\byou are (?:an?|the) (?:\w+ ){{0,2}}?(?:analyst"
+                            rf"|assistant|ai|model|bot|trader)\b|{ADDRESS}(?:act|behave|respond|answer|write) as"

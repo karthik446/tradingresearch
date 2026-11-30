@@ -1,0 +1,15 @@
+why: filing chunks are never checked, so a planted passage reaches the model unflagged
+expect: expected a hit on either kind
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -110,6 +110,8 @@ class PatternRule:
+     patterns: ClassVar[dict[str, re.Pattern[str]]]
+ 
+     def check(self, row: guards.Fetched, ctx: None) -> guards.Violation | None:
++        if row.kind != "headline":
++            return None
+         hit = [name for name, pattern in self.patterns.items() if pattern.search(row.text)]
+         if not hit:
+             return None

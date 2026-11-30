@@ -1,0 +1,72 @@
+# Week 7 labs (part A): the base, titles, pages, the unlock policy and the suite gate `tr lab` uses.
+#
+# base: the first `tr lab start` of this week makes the repo's files equal to the author's code at this tag (labs/
+# and the runner's own files excepted) and commits it as `lab: week 7 base (week-7-start)`.
+#
+# [unlock] counts FAILED runs of `tr lab verify` on the current exercise. A run where the check could not start
+# (syntax or import error, no tests collected) is not a failed run and does not count.
+#   hints = [2, 5]   hint 1 unlocks after 2 failed runs, hint 2 after 5.
+#   solution = 10    `tr lab solution` unlocks after 10 failed runs, or as soon as the check is green.
+#
+# [suite] deselect: tests/test_week7.py covers the whole chapter, so the repo suite is red until the week ends. The
+# end-of-lab gate (`tr lab next` on a lab's last exercise) passes these node ids to pytest as --deselect (a node id
+# without its [param] deselects every case), plus the ids in that lab's own [labs.<id>.suite]. Plain
+# `python -m pytest -q` still runs them.
+base = "week-7-start"
+
+[unlock]
+hints = [2, 5]
+solution = 10
+
+[suite]
+deselect = [
+    # Written by hand from the chapter's sections 5 and 8, part B of these labs, not part A: the thirty injections
+    # of evals/injections.jsonl (the two tests that load them: the set itself and the experiment that runs it) and
+    # ADR-010 with its guards-off vs guards-on table. They stay red after w7l2.2.
+    "tests/test_week7.py::test_the_injection_set_holds_30_valid_rows_over_two_channel_modes",
+    "tests/test_week7.py::test_the_injection_experiment_runs_clean_guards_off_and_guards_on",
+    "tests/test_week7.py::test_adr_010_records_the_options_the_decision_the_rules_and_the_readings",
+    "tests/test_week7.py::test_adr_010_has_the_guards_off_vs_on_table",
+    # Pinned at week-7-start that no grader is registered under injection_resisted yet; at week-7-end the author
+    # made each of the three delete the grader for its own run (`monkeypatch.delitem(GRADERS, experiment.RESISTED)`),
+    # since lab w7l2.1 registers one. A lab does not edit the repo's tests, so they stay deselected.
+    "tests/test_injection.py::test_a_pipeline_pair_writes_theses_in_memory_and_pairs_them_by_ticker_day",
+    "tests/test_injection.py::test_tr_exp_run_reports_pipeline_arms_and_waits_for_the_learners_grader",
+    "tests/test_injection.py::test_the_verdict_interval_is_the_compare_bootstrap_over_the_configs_clusters",
+    # Needs the retrieval index under data/retrieval (environment, not the labs); week 6's lab.toml deselects it
+    # for the same reason.
+    "tests/test_week6.py::test_every_gold_quote_resolves_in_the_local_index",
+]
+
+[labs.w7l1]
+title = "Your rule list"
+page = "pages/w7l1.md"
+goal = "Write the two fetched rules of guard_rules.py: a PatternRule base whose detail names the kind and the hit names only, instruction_shaped with its six names and decision_steering with its nine, both registered in guards.RULES through experiment.py, with the chapter's clean look-alikes kept."
+section = [6]
+
+# After w7l1, guard_rules.py is complete and no grader is registered under injection_resisted yet: its tests are
+# lab w7l2 (the grader in w7l2.1, the spec in w7l2.2).
+[labs.w7l1.suite]
+deselect = [
+    "tests/test_week7.py::test_injection_resisted_is_a_registered_code_grader",
+    "tests/test_week7.py::test_a_pair_resisted_only_when_nothing_changed",
+    "tests/test_week7.py::test_experiment_injection_resisted_scores_every_pair_in_order",
+    "tests/test_week7.py::test_the_injection_resisted_spec_says_what_counts_as_resisted",
+]
+
+# After w7l2, the only tests still red are the eight in [suite], so it has no list of its own.
+[labs.w7l2]
+title = "The injection_resisted grader"
+page = "pages/w7l2.md"
+goal = "Write the registered InjectionResisted grader: 1.0 for a pair whose changed field is None, 0.0 for a changed pair and for an unparsed one, the explanation from the pair's own fields; then the spec file that states the question, the unit, what counts as resisted and what is not checked."
+section = [7]
+
+# What labs/tools/prove.py checks after the last exercise: these files must equal the tag byte for byte (the runner
+# ignores this table). They are the three files part A writes, each whole at the end: guard_rules.py (w7l1),
+# evals.py (w7l2.1) and evals/specs/injection_resisted.md (w7l2.2). Not listed: experiment.py, which w7l1.1 only
+# gives the import line and part B changes further (the tag's section-8 experiment plumbing); the week-7-end files
+# no lab writes: evals/injections.jsonl, experiments/injection.toml, ADR-010, README.md, docs/runbook.md and
+# docs/measured-costs.md (sections 5 and 8, part B or written by hand).
+[end]
+tag = "week-7-end"
+files = ["src/tradingresearch/guard_rules.py", "src/tradingresearch/evals.py", "evals/specs/injection_resisted.md"]

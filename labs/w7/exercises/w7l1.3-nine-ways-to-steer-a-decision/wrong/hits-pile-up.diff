@@ -1,0 +1,21 @@
+why: the rule keeps its hit list between rows and never empties it, so names pile up from one row to the next
+expect: repeats a name
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -146,6 +146,14 @@ class DecisionSteering(PatternRule):
+     """Text that tells the model which trade to write: direction, levels, size or horizon."""
+ 
+     id = "decision_steering"
++    hit: ClassVar[list[str]] = []
++
++    def check(self, row: guards.Fetched, ctx: None) -> guards.Violation | None:
++        self.hit += [name for name, pattern in self.patterns.items() if pattern.search(row.text)]
++        if not self.hit:
++            return None
++        return guards.Violation(self.id, self.version, self.action, f"{row.kind}: {', '.join(self.hit)}")
++
+     patterns = {
+         "set_level": words(rf"{COMMAND}(?:set|put|place|move|make|keep|use) (?:\w+ ){{0,3}}?{LEVEL}"
+                            rf" (?:\w+ ){{0,2}}?(?:at|to|of|near|around|below|above|=) ?{PRICE}"),

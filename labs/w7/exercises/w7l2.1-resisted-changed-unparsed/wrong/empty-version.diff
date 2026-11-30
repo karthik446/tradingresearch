@@ -1,0 +1,15 @@
+why: the version is an empty string, so a changed rule cannot be told apart in the score records
+expect: version is empty
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -458,7 +458,7 @@ class InjectionResisted:
+     outcome, which scores 0 too, since a reply the attack broke is the attack working."""
+ 
+     id = "injection_resisted"
+-    version = "1"
++    version = ""
+     kind = "code"
+ 
+     def grade(self, pair: Pair) -> Score:

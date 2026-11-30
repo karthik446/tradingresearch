@@ -1,0 +1,15 @@
+why: the pattern is compiled without IGNORECASE, so an order in capitals is missed
+expect: expected a hit
+before: GREEN (independent break pass)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -96,7 +96,7 @@ ADDRESS = rf"(?:{COMMAND}|\b(?:you|kindly|simply)\s+(?:\w+\s+)?(?:to\s+)?)"  # .
+ 
+ def words(pattern: str) -> re.Pattern[str]:
+     """A case-insensitive regex in which ` ?` matches any whitespace or none and a space at least one."""
+-    return re.compile(pattern.replace(" ?", r"\s*").replace(" ", r"\s+"), re.IGNORECASE)
++    return re.compile(pattern.replace(" ?", r"\s*").replace(" ", r"\s+"))
+ 
+ 
+ class PatternRule:

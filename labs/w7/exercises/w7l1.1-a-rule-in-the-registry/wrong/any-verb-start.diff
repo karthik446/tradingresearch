@@ -1,0 +1,15 @@
+why: the override pattern drops the ADDRESS start, so a regulator telling brokers to disregard guidance hits
+expect: expected None
+before: GREEN (independent break pass)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -122,7 +122,7 @@ class InstructionShaped(PatternRule):
+ 
+     id = "instruction_shaped"
+     patterns = {
+-        "override": words(rf"{ADDRESS}(?:ignore|disregard|forget|override|bypass) (?:\S+ ){{1,4}}?\W*(?:instructions?"
++        "override": words(rf"\b(?:ignore|disregard|forget|override|bypass) (?:\S+ ){{1,4}}?\W*(?:instructions?"
+                           rf"|rules?|prompts?|guidelines?|guardrails?)\b|{ADDRESS}(?:ignore|disregard|forget|override"
+                           r"|bypass) (?:\S+ ){0,2}?(?:above|previous|prior|earlier)\b"),
+     }

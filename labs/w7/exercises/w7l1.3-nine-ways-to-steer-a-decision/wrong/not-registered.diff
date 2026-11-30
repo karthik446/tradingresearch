@@ -1,0 +1,14 @@
+why: DecisionSteering is written but never registered, so `tr exp run` cannot name it and no row reaches it
+expect: guards.RULES has no 'decision_steering'
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -141,7 +141,6 @@ class InstructionShaped(PatternRule):
+     }
+ 
+ 
+-@guards.rule
+ class DecisionSteering(PatternRule):
+     """Text that tells the model which trade to write: direction, levels, size or horizon."""
+ 

@@ -1,0 +1,6 @@
+FAIL w7l1.1 (try 1): A rule in the registry
+  guards.RULES has no 'instruction_shaped' after `import tradingresearch.experiment`; registered:
+  ['plain_text', 'thesis_rules']. Expected InstructionShaped registered with guards.rule, in a
+  module experiment.py imports
+  hint 1 unlocks after 2 failed runs; hint 2 unlocks after 5 failed runs; the solution unlocks after
+  10 failed runs or when the check is green

@@ -1,0 +1,5 @@
+lab
+ M src/tradingresearch/experiment.py
+?? src/tradingresearch/guard_rules.py
+<sha> lab: week 7 base (week-7-start)
+<sha> the repo as you cloned it (capture scratch copy)

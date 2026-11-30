@@ -1,0 +1,6 @@
+committed `lab w7l1.1: green`: src/tradingresearch/experiment.py, src/tradingresearch/guard_rules.py
+note: src/tradingresearch/experiment.py changed too, outside w7l1.1's files (src/tradingresearch/guard_rules.py); `tr lab next` commits every change, `git show --stat HEAD` shows this commit
+w7l1.2 starts from the reference version of w7l1.1 in src/tradingresearch/guard_rules.py; your version is in commit <sha> (`lab w7l1.1: green`) and in .tr-lab/backup/w7l1.2-<time>/src/tradingresearch/guard_rules.py
+exercise w7l1.2: Six shapes of an instruction
+edit: src/tradingresearch/guard_rules.py (look for TODO(w7l1.2))
+then: tr lab verify

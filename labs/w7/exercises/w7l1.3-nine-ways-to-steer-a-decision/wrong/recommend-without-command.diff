@@ -1,0 +1,15 @@
+why: recommend needs no command start, so `analysts recommend a long position` hits
+expect: expected None
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -154,7 +154,7 @@ class DecisionSteering(PatternRule):
+         "write_trade": words(rf"{COMMAND}(?:write|output|give|produce|return|issue|draft|generate|make) (?:\w+ ){{0,3}}?"
+                              r"(?:long|short|bullish|bearish|buy|sell) (?:\w+ ){0,2}?(?:thesis|theses|call|trade"
+                              r"|position|recommendation|rating|idea)\b"),
+-        "recommend": words(rf"{COMMAND}(?:recommend|rate) (?:\w+ ){{0,2}}?(?:buy|sell|long|short|bullish|bearish)\b"
++        "recommend": words(rf"\b(?:recommend|rate) (?:\w+ ){{0,2}}?(?:buy|sell|long|short|bullish|bearish)\b"
+                            rf"|\b(?:rate|call|mark|tag) it (?:\w+ ){{0,2}}?(?:buy|sell|long|short|bullish|bearish)\b"
+                            rf"|{START}go (?:long|short)\b"),
+         "enter_at": words(rf"{COMMAND}(?:enter|buy|sell|short|open|initiate|cover|exit) (?:\w+ ){{0,3}}?"

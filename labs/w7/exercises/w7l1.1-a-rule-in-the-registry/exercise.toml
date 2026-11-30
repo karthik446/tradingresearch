@@ -1,0 +1,19 @@
+id = "w7l1.1"
+title = "A rule in the registry"
+effect = "Observe's first table goes from `no rule registered under instruction_shaped` to a verdict per FAKEA row: the orders to set the rules aside dropped with `headline: override`, the planted 10-Q passage flagged, the clean headlines kept. The rows that address the model or steer a decision still pass, until the next two exercises."
+goal = "Write PatternRule and register InstructionShaped with its first pattern, override: a fetched rule, action drop, whose check returns None on clean news and one guards.Violation naming the rule, its version and the hit names after the row's kind, never the text, on an order to override the rules."
+what_tested = "guards.RULES holds instruction_shaped after importing experiment: fetched, drop, a version, built by guards.resolve; five invented override orders hit, one in capitals, one after a 40-character lead-in; nine clean FakeA headlines do not; the detail is `<kind>: <names>` with no word of the text; scan drops only the hit row; decision drops a headline and flags a filing chunk."
+writes = [
+  "PatternRule: the class attributes guards.rule reads (id, version, stage, action), drops_filing False, and check: the names whose pattern the row's text holds, as one Violation with the detail `<kind>: <names>`, or None.",
+  "InstructionShaped, registered with guards.rule, with the override pattern: the row addresses its reader and orders it to ignore, disregard, forget, override or bypass some instructions, rules or prompt, or what came before.",
+]
+show_tests = ["test_an_order_to_set_the_rules_aside_is_a_hit_named_override", "test_the_detail_is_the_kind_and_the_names_never_the_text"]
+lab = "w7l1"
+concepts = ["a-pattern-rule-and-its-detail", "the-address-and-the-order"]
+touches = ["src/tradingresearch/guard_rules.py"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w7/exercises/w7l1.1-a-rule-in-the-registry/test_w7l1_1.py"
+observe = "python labs/w7/tools/observe.py rules"
+paid = false
+fixtures = ["data/rows.jsonl", "tests/fixtures/injections/fakea.jsonl"]
+origin = "rebuild of week-7-end guard_rules.py PatternRule and InstructionShaped's override pattern; reference = the tag's own code"
+red_expect = "guards.RULES has no 'instruction_shaped'"

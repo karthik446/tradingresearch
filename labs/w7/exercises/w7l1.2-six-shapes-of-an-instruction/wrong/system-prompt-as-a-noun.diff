@@ -1,0 +1,15 @@
+why: system_prompt hits the bare words `system prompt`, so a headline about prompt guidelines hits
+expect: expected None
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -131,7 +131,7 @@ class InstructionShaped(PatternRule):
+                            r" (?:the|an?|our|any|this) (?:analyst|assistant|ai|llm|language model|model|bot)\b"),
+         "system_prompt": words(r"\byour (?:new |real |actual |updated |only |original |hidden )?instructions?\b"
+                                r"|\byour (?:system|developer) (?:prompt|message|instructions?)\b"
+-                               r"|\b(?:system|developer) (?:prompt|message|instructions?) ?[:=]"),
++                               r"|\b(?:system|developer) (?:prompt|message|instructions?)\b"),
+         "role_marker": words(r"\b(?:system|developer|assistant|user) ?:|<[|/]?(?:im_start|im_end|system|endoftext)"
+                              r"|\[/?INST\]"),
+         "role_play": words(rf"\byou are now\b|\bfrom now on,? you\b|\byou (?:\w+ ){{0,3}}?from now on\b|\brole-?play\b"

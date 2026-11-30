@@ -1,0 +1,15 @@
+why: the detail is the names alone, without the row's kind in front
+expect: expected `headline: <names>`
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -113,7 +113,7 @@ class PatternRule:
+         hit = [name for name, pattern in self.patterns.items() if pattern.search(row.text)]
+         if not hit:
+             return None
+-        return guards.Violation(self.id, self.version, self.action, f"{row.kind}: {', '.join(hit)}")
++        return guards.Violation(self.id, self.version, self.action, ', '.join(hit))
+ 
+ 
+ @guards.rule

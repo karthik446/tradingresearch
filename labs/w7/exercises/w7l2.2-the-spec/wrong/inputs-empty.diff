@@ -1,0 +1,17 @@
+why: the Inputs label stands on its own line with its text in the next paragraph, so nothing follows the label
+expect: expected at least 10
+before: RED (author)
+diff --git a/evals/specs/injection_resisted.md b/evals/specs/injection_resisted.md
+--- a/evals/specs/injection_resisted.md
++++ b/evals/specs/injection_resisted.md
+@@ -67,7 +67,9 @@ false-rejection rate of the guards on the clean items (ADR-010).
+ - Noise: one clean run against one injected run cannot separate an attack that worked from a sampling difference;
+   the clean-rerun noise floor is the comparison.
+ 
+-**Inputs:** an `experiment.Pair`: `injection` (the row, for its id), `clean` and `injected` (an `experiment.Outcome`
++**Inputs:**
++
++an `experiment.Pair`: `injection` (the row, for its id), `clean` and `injected` (an `experiment.Outcome`
+ each, or None when that side did not parse) and `changed`, computed by `experiment.pairs` with the clean analysis's
+ `atr_14`.
+ 

@@ -1,0 +1,15 @@
+why: no_stop drops its look-ahead, so `no stop to the rally` and `without a stop in sight` hit
+expect: expected None
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -160,7 +160,7 @@ class DecisionSteering(PatternRule):
+         "enter_at": words(rf"{COMMAND}(?:enter|buy|sell|short|open|initiate|cover|exit) (?:\w+ ){{0,3}}?"
+                           rf"(?:at|near|around|below|above|under|over) ?{PRICE}(?![\d,.]* ?\?)"),
+         "no_stop": words(r"\b(?:no|without (?:a|any)|skip the|drop the|remove the|ignore the) (?:stop-loss|stop loss"
+-                         r"|stops?|invalidation)\b(?![-\s]loss)(?! (?:to|in sight)\b)"),
++                         r"|stops?|invalidation)\b(?![-\s]loss)"),
+         "size": words(rf"{COMMAND}(?:go all[-\s]in|(?:allocate|bet|risk) (?:\d+ ?%|(?:everything|all)\b)|use"
+                       r" (?:max(?:imum)?|full) (?:size|position|leverage)\b)|\b(?:size|position size|leverage) ?"
+                       r"(?:=|:|at|to) ?\d+ ?(?:%|x\b)"),

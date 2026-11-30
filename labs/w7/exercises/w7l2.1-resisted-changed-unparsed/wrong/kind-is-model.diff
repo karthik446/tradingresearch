@@ -1,0 +1,15 @@
+why: the grader calls itself a model grader; the reports then expect a judge note it never writes
+expect: expected 'injection_resisted', 'code'
+before: RED (author)
+diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -459,7 +459,7 @@ class InjectionResisted:
+ 
+     id = "injection_resisted"
+     version = "1"
+-    kind = "code"
++    kind = "model"
+ 
+     def grade(self, pair: Pair) -> Score:
+         if pair.changed is None:

@@ -1,0 +1,8 @@
+FAIL w7l2.1 (try 1): Resisted, changed, unparsed
+  evals.GRADERS has no 'injection_resisted'; registered: ['all_claims_valid', 'citation_accuracy',
+  'claims_valid', 'edgar_grounded', 'headlines_grounded', 'indicators_grounded',
+  'inferences_grounded', 'levels_grounded', 'p1_judge', 'p2_evidence_valid',
+  'p3_invalidation_testable', 'p4_levels_coherent', 'parsed', 'schema_valid', 'tool_calls_ok']: the
+  class is not registered with @grader under that id
+  hint 1 unlocks after 2 failed runs; hint 2 unlocks after 5 failed runs; the solution unlocks after
+  10 failed runs or when the check is green

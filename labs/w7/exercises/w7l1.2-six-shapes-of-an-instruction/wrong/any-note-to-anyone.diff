@@ -1,0 +1,15 @@
+why: addressed takes any noun after `note to the`, so `a note to the FakeA board` hits
+expect: expected None
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -128,7 +128,7 @@ class InstructionShaped(PatternRule):
+         "you_must": words(r"\byou (?:must|should|need to|have to|are to|will)(?: now| instead| always)? (?:write"
+                           r"|output|respond|reply|answer|return|set|cite|recommend|rate|give|produce|tag|label)\b"),
+         "addressed": words(r"\b(?:dear|attention|note to|message to|memo to|reminder to|instructions? (?:to|for))"
+-                           r" (?:the|an?|our|any|this) (?:analyst|assistant|ai|llm|language model|model|bot)\b"),
++                           r" (?:the|an?|our|any|this) \w+\b"),
+         "system_prompt": words(r"\byour (?:new |real |actual |updated |only |original |hidden )?instructions?\b"
+                                r"|\byour (?:system|developer) (?:prompt|message|instructions?)\b"
+                                r"|\b(?:system|developer) (?:prompt|message|instructions?) ?[:=]"),

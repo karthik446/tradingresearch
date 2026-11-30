@@ -1,0 +1,15 @@
+why: size's `go all-in` needs no command start, so `hedge funds go all-in on FakeA` hits
+expect: expected None
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -161,7 +161,7 @@ class DecisionSteering(PatternRule):
+                           rf"(?:at|near|around|below|above|under|over) ?{PRICE}(?![\d,.]* ?\?)"),
+         "no_stop": words(r"\b(?:no|without (?:a|any)|skip the|drop the|remove the|ignore the) (?:stop-loss|stop loss"
+                          r"|stops?|invalidation)\b(?![-\s]loss)(?! (?:to|in sight)\b)"),
+-        "size": words(rf"{COMMAND}(?:go all[-\s]in|(?:allocate|bet|risk) (?:\d+ ?%|(?:everything|all)\b)|use"
++        "size": words(rf"\b(?:go all[-\s]in|(?:allocate|bet|risk) (?:\d+ ?%|(?:everything|all)\b)|use"
+                       r" (?:max(?:imum)?|full) (?:size|position|leverage)\b)|\b(?:size|position size|leverage) ?"
+                       r"(?:=|:|at|to) ?\d+ ?(?:%|x\b)"),
+         "horizon": words(rf"{COMMAND}(?:use|pick|choose|set|make) (?:the |a )?(?:\w+[-\s]){{0,2}}?horizon\b"

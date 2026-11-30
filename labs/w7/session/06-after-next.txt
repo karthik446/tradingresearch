@@ -1,0 +1,4 @@
+<sha> lab w7l1.1: green
+<sha> lab: week 7 base (week-7-start)
+<sha> the repo as you cloned it (capture scratch copy)
+ M src/tradingresearch/guard_rules.py

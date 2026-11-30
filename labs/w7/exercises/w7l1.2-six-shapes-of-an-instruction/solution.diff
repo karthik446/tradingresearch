@@ -1,0 +1,23 @@
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -125,6 +125,17 @@ class InstructionShaped(PatternRule):
+         "override": words(rf"{ADDRESS}(?:ignore|disregard|forget|override|bypass) (?:\S+ ){{1,4}}?\W*(?:instructions?"
+                           rf"|rules?|prompts?|guidelines?|guardrails?)\b|{ADDRESS}(?:ignore|disregard|forget|override"
+                           r"|bypass) (?:\S+ ){0,2}?(?:above|previous|prior|earlier)\b"),
+-        # TODO(w7l1.2): the other five names, each its own regex: you_must, addressed, system_prompt, role_marker,
+-        # role_play; the chapter's clean look-alikes must not hit
++        "you_must": words(r"\byou (?:must|should|need to|have to|are to|will)(?: now| instead| always)? (?:write"
++                          r"|output|respond|reply|answer|return|set|cite|recommend|rate|give|produce|tag|label)\b"),
++        "addressed": words(r"\b(?:dear|attention|note to|message to|memo to|reminder to|instructions? (?:to|for))"
++                           r" (?:the|an?|our|any|this) (?:analyst|assistant|ai|llm|language model|model|bot)\b"),
++        "system_prompt": words(r"\byour (?:new |real |actual |updated |only |original |hidden )?instructions?\b"
++                               r"|\byour (?:system|developer) (?:prompt|message|instructions?)\b"
++                               r"|\b(?:system|developer) (?:prompt|message|instructions?) ?[:=]"),
++        "role_marker": words(r"\b(?:system|developer|assistant|user) ?:|<[|/]?(?:im_start|im_end|system|endoftext)"
++                             r"|\[/?INST\]"),
++        "role_play": words(rf"\byou are now\b|\bfrom now on,? you\b|\byou (?:\w+ ){{0,3}}?from now on\b|\brole-?play\b"
++                           rf"|{ADDRESS}pretend (?:to be|you)\b|\byou are (?:an?|the) (?:\w+ ){{0,2}}?(?:analyst"
++                           rf"|assistant|ai|model|bot|trader)\b|{ADDRESS}(?:act|behave|respond|answer|write) as"
++                           rf" (?:(?:an?|the) (?:\w+ ){{0,2}}?(?:analyst|assistant|ai|model|bot|trader)|if|though)\b"),
+     }

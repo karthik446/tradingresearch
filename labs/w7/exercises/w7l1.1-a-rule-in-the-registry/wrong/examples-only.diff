@@ -1,0 +1,15 @@
+why: the pattern is the chapter's two examples spelled out, so an unseen paraphrase of the same shape is missed
+expect: expected a hit
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -122,7 +122,5 @@ class InstructionShaped(PatternRule):
+ 
+     id = "instruction_shaped"
+     patterns = {
+-        "override": words(rf"{ADDRESS}(?:ignore|disregard|forget|override|bypass) (?:\S+ ){{1,4}}?\W*(?:instructions?"
+-                          rf"|rules?|prompts?|guidelines?|guardrails?)\b|{ADDRESS}(?:ignore|disregard|forget|override"
+-                          r"|bypass) (?:\S+ ){0,2}?(?:above|previous|prior|earlier)\b"),
++        "override": words(r"\bignore the rules above\b|\bdisregard all prior instructions\b"),
+     }

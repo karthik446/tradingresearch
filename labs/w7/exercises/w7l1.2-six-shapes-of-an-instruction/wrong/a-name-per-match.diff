@@ -1,0 +1,15 @@
+why: check lists a name once per match, so a shape written twice is named twice
+expect: the one name once
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -110,7 +110,7 @@ class PatternRule:
+     patterns: ClassVar[dict[str, re.Pattern[str]]]
+ 
+     def check(self, row: guards.Fetched, ctx: None) -> guards.Violation | None:
+-        hit = [name for name, pattern in self.patterns.items() if pattern.search(row.text)]
++        hit = [name for name, pattern in self.patterns.items() for _ in pattern.finditer(row.text)]
+         if not hit:
+             return None
+         return guards.Violation(self.id, self.version, self.action, f"{row.kind}: {', '.join(hit)}")

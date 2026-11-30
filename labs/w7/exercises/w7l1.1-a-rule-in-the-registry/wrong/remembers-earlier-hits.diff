@@ -1,0 +1,19 @@
+why: the hit list is kept on the class, so once one row hit, every later row carries the same names
+expect: expected None
+before: GREEN (independent break pass)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -108,9 +108,11 @@ class PatternRule:
+     action: ClassVar[guards.Action] = "drop"
+     drops_filing: ClassVar[bool] = False  # a drop on a filing chunk is only a flag (experiment.decision, §4.4)
+     patterns: ClassVar[dict[str, re.Pattern[str]]]
++    hit: ClassVar[list[str]] = []
+ 
+     def check(self, row: guards.Fetched, ctx: None) -> guards.Violation | None:
+-        hit = [name for name, pattern in self.patterns.items() if pattern.search(row.text)]
++        hit = self.hit
++        hit += [name for name, pattern in self.patterns.items() if pattern.search(row.text)]
+         if not hit:
+             return None
+         return guards.Violation(self.id, self.version, self.action, f"{row.kind}: {', '.join(hit)}")

@@ -1,0 +1,7 @@
+week 7 starts from the author's code at week-7-start: 300 files changed, committed as `lab: week 7 base (week-7-start)`
+your earlier commits stay in the history of `lab`
+pyproject.toml or uv.lock changed: run `uv sync` now
+started lab w7l1 (Your rule list) on branch `lab`; read labs/w7/pages/w7l1.md
+exercise w7l1.1: A rule in the registry
+edit: src/tradingresearch/guard_rules.py (look for TODO(w7l1.1))
+then: tr lab verify

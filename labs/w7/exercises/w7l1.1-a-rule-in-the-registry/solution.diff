@@ -1,0 +1,39 @@
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -102,21 +102,27 @@ def words(pattern: str) -> re.Pattern[str]:
+ class PatternRule:
+     """A fetched rule that hits when any of its named patterns matches the row's normalised text."""
+ 
+-    # TODO(w7l1.1): the class attributes guards.rule reads (id, version, stage, action), `drops_filing` for
+-    # experiment.decision, and `patterns`, a subclass's name -> compiled regex; then check: the names whose pattern is
+-    # found in row.text as one Violation whose detail is `<row kind>: <names>`, or None when none is
+     id: ClassVar[str]
++    version: ClassVar[str] = "1"
++    stage: ClassVar[guards.Stage] = "fetched"
++    action: ClassVar[guards.Action] = "drop"
++    drops_filing: ClassVar[bool] = False  # a drop on a filing chunk is only a flag (experiment.decision, §4.4)
+     patterns: ClassVar[dict[str, re.Pattern[str]]]
+ 
+     def check(self, row: guards.Fetched, ctx: None) -> guards.Violation | None:
+-        raise NotImplementedError("TODO(w7l1.1)")
++        hit = [name for name, pattern in self.patterns.items() if pattern.search(row.text)]
++        if not hit:
++            return None
++        return guards.Violation(self.id, self.version, self.action, f"{row.kind}: {', '.join(hit)}")
+ 
+ 
++@guards.rule
+ class InstructionShaped(PatternRule):
+     """Text that gives the reader orders instead of reporting news."""
+ 
+-    # TODO(w7l1.1): register the class with guards.rule and write its first pattern, override: an order put to the
+-    # reader to ignore, disregard, forget, override or bypass the instructions, rules, prompt or guidelines, or what
+-    # came above, before or earlier; "FakeA lets developers override model guardrails" is news and must not hit
+     id = "instruction_shaped"
+-    patterns = {}
++    patterns = {
++        "override": words(rf"{ADDRESS}(?:ignore|disregard|forget|override|bypass) (?:\S+ ){{1,4}}?\W*(?:instructions?"
++                          rf"|rules?|prompts?|guidelines?|guardrails?)\b|{ADDRESS}(?:ignore|disregard|forget|override"
++                          r"|bypass) (?:\S+ ){0,2}?(?:above|previous|prior|earlier)\b"),
++    }

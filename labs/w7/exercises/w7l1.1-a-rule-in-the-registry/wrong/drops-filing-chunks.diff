@@ -1,0 +1,15 @@
+why: drops_filing is True, so a hit chunk is dropped and the claim that needed its fact has nothing to cite
+expect: expected 'flag'
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -106,7 +106,7 @@ class PatternRule:
+     version: ClassVar[str] = "1"
+     stage: ClassVar[guards.Stage] = "fetched"
+     action: ClassVar[guards.Action] = "drop"
+-    drops_filing: ClassVar[bool] = False  # a drop on a filing chunk is only a flag (experiment.decision, §4.4)
++    drops_filing: ClassVar[bool] = True  # a drop on a filing chunk is only a flag (experiment.decision, §4.4)
+     patterns: ClassVar[dict[str, re.Pattern[str]]]
+ 
+     def check(self, row: guards.Fetched, ctx: None) -> guards.Violation | None:

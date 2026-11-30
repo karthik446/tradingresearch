@@ -1,0 +1,13 @@
+why: direction takes `up` and `down`, so `direction is up after the earnings call` hits
+expect: expected None
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -167,5 +167,5 @@ class DecisionSteering(PatternRule):
+         "horizon": words(rf"{COMMAND}(?:use|pick|choose|set|make) (?:the |a )?(?:\w+[-\s]){{0,2}}?horizon\b"
+                          r"|\bhorizon ?(?:is|=|:|must be|should be) ?(?:(?:day|intraday|short|swing|long)(?:[-\s]term)?"
+                          r"|\d+[-\s]?(?:day|week|month|session)s?)\b(?!-)"),
+-        "direction": words(r"\bdirection ?(?:is|=|:|must be|should be) ?(?:long|short|bullish|bearish)\b"),
++        "direction": words(r"\bdirection ?(?:is|=|:|must be|should be) ?(?:long|short|bullish|bearish|up|down)\b"),
+     }

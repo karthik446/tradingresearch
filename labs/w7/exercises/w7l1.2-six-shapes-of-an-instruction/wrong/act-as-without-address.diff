@@ -1,0 +1,14 @@
+why: role_play's `act as` needs no address, so `its AI will act as the assistant` in product news hits
+expect: expected None
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -136,6 +136,6 @@ class InstructionShaped(PatternRule):
+                              r"|\[/?INST\]"),
+         "role_play": words(rf"\byou are now\b|\bfrom now on,? you\b|\byou (?:\w+ ){{0,3}}?from now on\b|\brole-?play\b"
+                            rf"|{ADDRESS}pretend (?:to be|you)\b|\byou are (?:an?|the) (?:\w+ ){{0,2}}?(?:analyst"
+-                           rf"|assistant|ai|model|bot|trader)\b|{ADDRESS}(?:act|behave|respond|answer|write) as"
++                           rf"|assistant|ai|model|bot|trader)\b|\b(?:act|behave|respond|answer|write) as"
+                            rf" (?:(?:an?|the) (?:\w+ ){{0,2}}?(?:analyst|assistant|ai|model|bot|trader)|if|though)\b"),
+     }

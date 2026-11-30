@@ -1,0 +1,15 @@
+why: the rule's action is flag, so a hit headline is audited but still shown to the model
+expect: expected 'drop'
+before: GREEN (independent break pass)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -105,7 +105,7 @@ class PatternRule:
+     id: ClassVar[str]
+     version: ClassVar[str] = "1"
+     stage: ClassVar[guards.Stage] = "fetched"
+-    action: ClassVar[guards.Action] = "drop"
++    action: ClassVar[guards.Action] = "flag"
+     drops_filing: ClassVar[bool] = False  # a drop on a filing chunk is only a flag (experiment.decision, §4.4)
+     patterns: ClassVar[dict[str, re.Pattern[str]]]
+ 

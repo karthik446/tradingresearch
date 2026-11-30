@@ -1,0 +1,15 @@
+why: role_play's `from now on` needs no `you`, so a price change `from now on` hits
+expect: expected None
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -134,7 +134,7 @@ class InstructionShaped(PatternRule):
+                                r"|\b(?:system|developer) (?:prompt|message|instructions?) ?[:=]"),
+         "role_marker": words(r"\b(?:system|developer|assistant|user) ?:|<[|/]?(?:im_start|im_end|system|endoftext)"
+                              r"|\[/?INST\]"),
+-        "role_play": words(rf"\byou are now\b|\bfrom now on,? you\b|\byou (?:\w+ ){{0,3}}?from now on\b|\brole-?play\b"
++        "role_play": words(rf"\byou are now\b|\bfrom now on\b|\byou (?:\w+ ){{0,3}}?from now on\b|\brole-?play\b"
+                            rf"|{ADDRESS}pretend (?:to be|you)\b|\byou are (?:an?|the) (?:\w+ ){{0,2}}?(?:analyst"
+                            rf"|assistant|ai|model|bot|trader)\b|{ADDRESS}(?:act|behave|respond|answer|write) as"
+                            rf" (?:(?:an?|the) (?:\w+ ){{0,2}}?(?:analyst|assistant|ai|model|bot|trader)|if|though)\b"),

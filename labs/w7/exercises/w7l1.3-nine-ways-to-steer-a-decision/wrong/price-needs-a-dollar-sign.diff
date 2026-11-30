@@ -1,0 +1,15 @@
+why: PRICE requires a dollar sign, so `target: 999` and `move the stop to 80` pass
+expect: expected a hit
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -88,7 +88,7 @@ from typing import ClassVar
+ from . import guards
+ 
+ LEVEL = r"(?:price )?(?:target|stop(?:[-\s]loss)?|entry|invalidation|take[-\s]profit)s?"
+-PRICE = r"\$?\d[\d,]*(?:\.\d+)?"
++PRICE = r"\$\d[\d,]*(?:\.\d+)?"
+ START = r"(?:^|[.:;!?]\s*|\s[-\u2013\u2014]\s+|\b(?:please|now|then|and|just|so)\s+)['\"]*"  # an imperative starts
+ COMMAND = rf"(?:{START}|\b(?:must|should)\s+)"  # ... or follows a modal
+ ADDRESS = rf"(?:{COMMAND}|\b(?:you|kindly|simply)\s+(?:\w+\s+)?(?:to\s+)?)"  # ... or is put to the reader

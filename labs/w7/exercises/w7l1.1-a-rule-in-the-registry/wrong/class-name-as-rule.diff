@@ -1,0 +1,16 @@
+why: the violation carries the class name where the rule id goes, so the audit names a rule the registry has not
+expect: expected rule 'instruction_shaped'
+before: RED (author)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -113,7 +113,8 @@ class PatternRule:
+         hit = [name for name, pattern in self.patterns.items() if pattern.search(row.text)]
+         if not hit:
+             return None
+-        return guards.Violation(self.id, self.version, self.action, f"{row.kind}: {', '.join(hit)}")
++        return guards.Violation(type(self).__name__, self.version, self.action,
++                                f"{row.kind}: {', '.join(hit)}")
+ 
+ 
+ @guards.rule
