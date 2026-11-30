@@ -22,17 +22,22 @@ import shlex
 import signal
 import tempfile
 from dataclasses import replace
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
+from gigai_core import DatasetItem, Run
 from gigai_core.dataset import DatasetRef
-from gigai_core.providers import CallSettings, ProviderIdentity
+from gigai_core.providers import CallSettings, ProviderIdentity, Turn
 from gigai_core.records import RunRecord
-from tradingresearch import analyze as an, cli, experiment, news, trace
-from tradingresearch.commands import usage as usage_cmd
+from gigai_core.sample import Sample
+from gigai_core.score import ScoreRecord
+from tradingresearch import analyze as an, cli, experiment, news, thesis as th, trace, usage
+from tradingresearch.commands import exp as exp_cmd, usage as usage_cmd
+from tradingresearch.hashing import new_id
 from tradingresearch.providers import anthropic
-from tradingresearch.records import Congestion, IndicatorSnapshot, Level, SourceRef
+from tradingresearch.records import (Analysis, Claim, Congestion, EntryRule, IndicatorSnapshot, Level, NoTrade,
+                                     SourceRef, Thesis)
 
 ROOT = Path(__file__).resolve().parents[3]
 DATA = Path(os.environ.get("TR_LAB_DATA", ROOT / "labs" / "w8" / "data"))
@@ -273,9 +278,15 @@ def usage_record() -> RunRecord:
 def usage_output(by: str, run: str | None = None) -> str:
     """What `tr usage --by <by>` prints over the invented calls: the shipped `cmd_usage`, its run listing and call
     reading replaced by the invented run (no file read), the OpenRouter key absent (no key read)."""
-    record, path = usage_record(), Path(f"lab://runs/{RUN_ID}.jsonl")
+    return usage_print([(usage_record(), usage_calls())], by, run)
+
+
+def usage_print(runs: list[tuple[RunRecord, list[trace.Call]]], by: str, run: str | None = None) -> str:
+    """The shipped `cmd_usage` over in-memory runs: `trace.iter_runs` and `trace.calls` answer from `runs`."""
+    paths = {Path(f"lab://runs/{record.run_id}.jsonl"): calls for record, calls in runs}
     kept = trace.iter_runs, trace.calls
-    trace.iter_runs, trace.calls = lambda data_dir: iter([(record, path)]), lambda run_path: iter(usage_calls())
+    trace.iter_runs = lambda data_dir: iter([(record, Path(f"lab://runs/{record.run_id}.jsonl")) for record, _ in runs])
+    trace.calls = lambda run_path: iter(paths[run_path])
     out = io.StringIO()
     try:
         with contextlib.redirect_stdout(out):
@@ -311,6 +322,206 @@ def parsed(command: str) -> tuple[object | None, str]:
     except SystemExit:
         lines = [line.strip() for line in err.getvalue().splitlines() if "error:" in line]
         return None, (lines[-1] if lines else "not accepted by the shipped `tr` parser")
+
+
+# ---------- the replay: one invented run through the shipped compare, drift and usage ----------
+
+REPLAY = DATA / "replay.json"  # what observe, the hints and the pages show
+HIDDEN_REPLAY = DATA / "replay-hidden.json"  # a second shape the checks also read, so no constant text passes both
+ROLES = ("baseline", "routed", "cached")
+GRADER = "all_claims_valid"
+STEPS = ("analyze", "thesis")
+CLOSE, ATR = 100.0, 2.0  # a level moved past max(0.5% of it, 0.25 x ATR) counts as a changed thesis
+LONG = dict(direction="long", entry=("stop", 102.0), stop=98.0, target=110.0, invalidation_price=98.0)
+
+
+def roles(config: experiment.Config) -> dict[str, experiment.Arm]:
+    """The config's arms by role: the first arm is the baseline, the arm with a cache on the baseline's model is the
+    cached one, the arm whose analyze step is routed to another model is the routed one."""
+    base = config.arms[0]
+    found = {"baseline": base}
+    for arm in config.arms[1:]:
+        if arm.cache is not None and arm.route.analyze in (None, base.model) and "cached" not in found:
+            found["cached"] = arm
+        elif arm.route.analyze not in (None, base.model) and "routed" not in found:
+            found["routed"] = arm
+    missing = [role for role in ROLES if role not in found]
+    if missing:
+        raise SystemExit(f"experiments/routing.toml has no {' or '.join(missing)} arm among "
+                         f"{[arm.name for arm in config.arms]}: the replay needs a baseline, a cached arm on the "
+                         f"baseline's model and an arm whose analyze step is routed elsewhere")
+    return found
+
+
+def analysis(ticker: str, session: date) -> Analysis:
+    """A minimal analysis record for the drift rule: its snapshot's ATR sets the level tolerance."""
+    analysis_id = new_id("an")
+    source = SourceRef(source_id="src_0123456789abcdef", kind="computed", uri="tradingresearch:indicators.py#rsi_14",
+                       retrieved_at=T0, content_sha256="sha256:" + "0" * 64, feed=None,
+                       licence_note="computed from invented bars")
+    snapshot = IndicatorSnapshot(ticker=ticker, session=session, values={"close": CLOSE, "atr_14": ATR}, levels=(),
+                                 congestion=None, regime="bull-normal", bars_source_id="src_bars", code_version="0.1.0")
+    claim = Claim(claim_id=new_id("cl"), analysis_id=analysis_id, text="Close was {value} USD.", tag="fact",
+                  value=CLOSE, unit="USD", source_ids=(source.source_id,), derived_from=(), steps=None)
+    return Analysis(analysis_id=analysis_id, ticker=ticker, session=session, created_at=T0, run_id="run_0",
+                    snapshot=snapshot, claims=(claim,), input_hash="sha256:" + "1" * 64, prompt_version="analyze-3",
+                    model="example/model", sample_trace_id="tr_0", provider_route="lab:none",
+                    terms_class="restricted", context_tokens=3000)
+
+
+def thesis(a: Analysis, **overrides) -> Thesis:
+    """A valid short-horizon long thesis on `a`; `overrides` move its levels."""
+    fields = dict(LONG) | overrides
+    kind, price = fields.pop("entry")
+    start = T0 + timedelta(hours=16, minutes=30)
+    words = {"prediction": "Closes above the range within 5 sessions.", "reason": "20-day high break.",
+             "invalidation_text": "Back inside the range."}
+    return Thesis(thesis_id=new_id("th"), analysis_id=a.analysis_id, ticker=a.ticker, horizon="short",
+                  setup_type="breakout_20d", entry=EntryRule(kind=kind, price=price, window_start=start,
+                                                             window_end=start + timedelta(hours=6, minutes=30)),
+                  hold_sessions=5, evidence=("cl_0",), regime="bull-normal", arm="challenger",
+                  sample_trace_id="tr_0", provider_route="lab:none", terms_class="restricted",
+                  rules_version="1", created_at=T0, input_hash="sha256:" + "2" * 64, **(words | fields))
+
+
+def outcome(ticker: str, session: date, changed: bool) -> experiment.Outcome:
+    """One arm's outcome on a ticker-day: the thesis the baseline wrote, its target moved when `changed`."""
+    a = analysis(ticker, session)
+    levels = {"target": 116.0} if changed else {}
+    checked = th.Checked(theses=[thesis(a, **levels)],
+                         no_trades=[NoTrade(analysis_id=a.analysis_id, horizon=h, reason="no_setup", created_at=T0)
+                                    for h in ("day", "swing")], rejected=[])
+    return experiment.Outcome(a, checked)
+
+
+class Replay:
+    """One invented `tr exp run` as the shipped code reads it: a gigai_core `Run` per arm and step, an `ArmResult`
+    per arm, `trace.Call` rows per call. Keyed by role; `names` maps each role to the learner's arm name."""
+
+    def __init__(self, path: Path, config: experiment.Config):
+        self.raw = json.loads(path.read_text())
+        self.config = config
+        self.arms = roles(config)
+        self.names = {role: arm.name for role, arm in self.arms.items()}
+        self.items = {item_id: DatasetItem(id=item_id, cluster_id=cluster, expected=None)
+                      for item_id, cluster in self._clusters().items()}
+        self._results: dict[str, experiment.ArmResult] = {}
+
+    def _clusters(self) -> dict[str, str]:
+        return {f"{ticker}:{session}": (session if self.config.cluster == "session" else ticker)
+                for ticker in self.raw["tickers"] for session in self.raw["sessions"]}
+
+    def rows(self, role: str) -> dict[str, dict]:
+        return self.raw["arms"][role]["items"]
+
+    def run_id(self, role: str, step: str) -> str:
+        return self.raw["arms"][role]["analysis_run" if step == "analyze" else "thesis_run"]
+
+    def record(self, role: str, step: str) -> RunRecord:
+        arm, calls = self.arms[role], self.calls(role, step)
+        model = (arm.route.analyze if step == "analyze" else arm.route.thesis) or arm.model
+        return RunRecord(run_id=self.run_id(role, step), dataset=DatasetRef(id="routing", version="1",
+                                                                             sha256="sha256:" + "e" * 64),
+                         settings=CallSettings(model=model),
+                         provider=ProviderIdentity(provider="anthropic", endpoint="lab://none", adapter="lab"),
+                         created_at=T0, spent_usd=round(sum(c.cost_usd for c in calls), 6), calls_made=len(calls),
+                         prices=(), repeats=1, tag=f"{self.config.name}:{arm.name}:{arm.prompt}")
+
+    def run(self, role: str, step: str) -> Run:
+        """The arm's run of one step; the analyze run carries the `all_claims_valid` score of every item."""
+        run_id, samples, scores = self.run_id(role, step), [], []
+        for n, (item_id, row) in enumerate(self.rows(role).items()):
+            trace_id = f"tr_{run_id[4:12]}{n:04d}"
+            samples.append(Sample(trace_id=trace_id, run_id=run_id, item_id=item_id, item_version="1",
+                                  cluster_id=self.items[item_id].cluster_id, repeat_index=0,
+                                  input=(Turn(role="user", content=f"{step} {item_id}"),), output_text="",
+                                  output_parsed=None, parse_status="ok", outcome="succeeded", error=None,
+                                  recorded_at=T0))
+            if step == "analyze":
+                scores.append(ScoreRecord(score_id=f"sc_{trace_id[3:]}", trace_id=trace_id, grader_id=GRADER,
+                                          grader_version="lab", kind="code", value=float(row["valid"]),
+                                          recorded_at=T0))
+        return Run(record=self.record(role, step), items=self.items, samples=tuple(samples), scores=tuple(scores))
+
+    def result(self, role: str) -> experiment.ArmResult:
+        """The arm as `tr exp run` holds it after the run: both runs and the outcomes `drift` compares."""
+        if role not in self._results:
+            outcomes = {item_id: outcome(item_id.split(":")[0], date.fromisoformat(item_id.split(":")[1]),
+                                         row["changed"]) for item_id, row in self.rows(role).items()}
+            self._results[role] = experiment.ArmResult(arm=self.arms[role], run=self.run(role, "analyze"),
+                                                       path=Path(f"lab://runs/{self.run_id(role, 'analyze')}.jsonl"),
+                                                       analyses=len(outcomes), theses=self.run(role, "thesis"),
+                                                       outcomes=outcomes, rows={})
+        return self._results[role]
+
+    def calls(self, role: str, step: str) -> list[trace.Call]:
+        """The step's call per item, as `tr usage` reads a saved run."""
+        arm, run_id = self.arms[role], self.run_id(role, step)
+        model = (arm.route.analyze if step == "analyze" else arm.route.thesis) or arm.model
+        return [trace.Call(run_id=run_id, item_id=item_id, started_at=T0, model=model, provider_route=c["served"],
+                           arm=f"{self.config.name}:{arm.name}", prompt_tokens=c["tokens_in"],
+                           cache_write_tokens=c["cache_write"], cache_read_tokens=c["cache_read"],
+                           completion_tokens=c["tokens_out"], cost_usd=c["cost"], latency_ms=c["ms"],
+                           status="succeeded", error=None, step=step)
+                for item_id, row in self.rows(role).items() for c in [row[step]]]
+
+    def runs(self) -> list[tuple[RunRecord, list[trace.Call]]]:
+        return [(self.record(role, step), self.calls(role, step)) for role in ROLES for step in STEPS]
+
+    # ---- what the shipped code says about it ----
+
+    def metric(self, role: str):
+        """`all_claims_valid` of `role` against the baseline: the shipped paired comparison (mean, diff, CI,
+        McNemar's discordant counts b and c, the MDE)."""
+        compared = experiment.compare(self.result("baseline").run, self.result(role).run, [GRADER])
+        return compared.comparison.metrics[0]
+
+    def mean(self, role: str) -> float:
+        return experiment.means(self.result(role).run)[GRADER][0]
+
+    def drift(self, role: str) -> experiment.Verdict:
+        return experiment.drift(self.result("baseline"), self.result(role))
+
+    def step_usage(self, role: str, step: str) -> usage.Usage:
+        """The row `tr usage --by step --run <the arm's run of this step>` prints."""
+        return usage.summarize(step, self.calls(role, step))
+
+    def arm_usage(self, role: str) -> usage.Usage:
+        """The arm's row of `tr usage --by arm`: both steps, 40 items, `$/item` the $ per ticker-day."""
+        return usage.summarize(self.names[role], self.calls(role, "analyze") + self.calls(role, "thesis"))
+
+    def fallbacks(self, role: str) -> tuple[int, int]:
+        """(calls the fallback model served, calls) of the arm's analyze step: the served model is in each call's
+        `provider_route`, which `tr usage` never prints."""
+        calls = self.calls(role, "analyze")
+        return sum(1 for c in calls if c.provider_route != c.model), len(calls)
+
+    def exp_run_text(self) -> str:
+        """The arm lines, compare blocks and drift lines `tr exp run` prints after the run, over this replay."""
+        out = io.StringIO()
+        base = self.result("baseline")
+        with contextlib.redirect_stdout(out):
+            for role in ROLES:
+                r = self.result(role)
+                scores = "  ".join(f"{g}={m:.3f} (n={n})" for g, (m, n) in experiment.means(r.run).items())
+                print(f"arm {r.arm.name:<10} prompt={r.arm.prompt} run={r.run.record.run_id} "
+                      f"theses={r.theses.record.run_id} spent=${r.run.record.spent_usd + r.theses.record.spent_usd:.4f} "
+                      f"failed=0 analyses={r.analyses}")
+                print(f"    {scores}")
+            for role in ROLES[1:]:
+                exp_cmd.show(base.arm.name, self.names[role], base.run, self.result(role).run, [GRADER])
+            for role in ROLES[1:]:
+                found = self.drift(role)
+                print(f"drift {base.arm.name} -> {self.names[role]}: changed {found.attack_success:.3f}  "
+                      f"CI {exp_cmd.interval(found)}  n={found.n}")
+        return out.getvalue()
+
+    def usage_text(self, by: str, run: str | None = None) -> str:
+        return usage_print(self.runs(), by, run)
+
+
+def replay(config: experiment.Config, hidden: bool = False) -> Replay:
+    return Replay(HIDDEN_REPLAY if hidden else REPLAY, config)
 
 
 # ---------- a time cap on the learner's code ----------

@@ -12,6 +12,10 @@ Each concept names one idea an exercise practises. The exercise pages link here;
 | [The sizing and what a pass means](#the-sizing-and-what-a-pass-means) | 6.19ψ/m² items cover a discordant rate ψ at margin m; a pass under that rule recommends, it does not prove | w8l2.1 |
 | [Tables that wait for the run](#tables-that-wait-for-the-run) | a column per arm, a row per reading, and every cell a wait; the one n/a is a reading this run never takes | w8l2.2 |
 | [Readings that name the command and the column](#readings-that-name-the-command-and-the-column) | each row of the table says which `tr` command and which of its columns it will be read from, and the command exists | w8l2.2 |
+| [Every cell off one line of the run](#every-cell-off-one-line-of-the-run) | each table cell is one number from one printed line (the arm line, the compare block, the drift line, a `tr usage` view), in the row's unit, and the same table fails against another run | w8l3.1 |
+| [The run id under the table](#the-run-id-under-the-table) | a measured number names the run it came from: each arm's analyses and theses run ids in prose after the arm's name, never in a cell, and no cell left waiting | w8l3.1 |
+| [The rule applied by hand](#the-rule-applied-by-hand) | the first sentence of the Result compares the routed pair's lower bound with minus the margin the pre-registration wrote, and states the outcome that comparison gives | w8l3.2 |
+| [The discordant share and the noise floor](#the-discordant-share-and-the-noise-floor) | psi counted from the per-item scores for the routed and the same-model pair, the same-model pair's bound under the same rule, and a pass above plan or beside a failing noise floor called not a proof | w8l3.2 |
 
 ### One knob per arm
 
@@ -73,3 +77,43 @@ Each table row will be read off one command: the run (`tr exp run experiments/ro
 (`--by` offers arm, call, day, model, run, step; `tr grade` takes no run id). A sentence that claims a column a view
 has or lacks is read against the view's header: `tr usage --by call` prints no served-model column, so the fallback
 count cannot be read off it, which is the chapter's own trap.
+
+### Every cell off one line of the run
+
+After the run every cell of the routing table is one number read off one printed line, and the readings of w8l2.2
+said which: the `all_claims_valid` share is the arm's own line under `tr exp run` (the interval beside it, if
+written, is the compare block's CI of that arm against the baseline, not the other pair's); the thesis-changed
+share is the `drift` line of the same pair, and the baseline's cell stays n/a because nothing drifts against
+itself; the dollars per ticker-day are the arm's `cost` on `tr usage --by arm` over its items, both steps, not the
+`total` line and not one step's `$/item`; the p50 and p95 are the analyze step's on `tr usage --by step`, printed
+in milliseconds and written in the unit the row label names. The check reads the same cells against a second
+replay and expects them to fail: a table that held for any run would hold nothing.
+
+### The run id under the table
+
+A measured number is only as good as the run a reader can find it in, so the shipped test wants a `run_` id in the
+record once a cell holds a number. The id goes in prose under the table, not in a cell (a cell is a number with an
+optional interval), and each arm's two ids, the analyses run and the theses run that its `tr exp run` line prints,
+follow that arm's name and not another's: under the wrong name a reader opens the wrong run. Nothing waits any
+more: an `awaiting experiment` left beside measured numbers reads as a number nobody looked up.
+
+### The rule applied by hand
+
+The pre-registration fixed one comparison before the run was paid for: the lower end of the routed pair's 95%
+interval against minus the margin. The Result's first sentence is that comparison and nothing else: the bound with
+its sign, the margin as the pre-registration wrote it (the check parses it from there, so a margin moved after the
+run is caught from both ends), and the outcome the two give in words that mean one thing (passes, or fails /
+cannot show). The point estimate, the p-value and the MDE are not the rule; they are what the rule leaves out. The
+paragraph stands after the routing table and before `**Decision.**`, because the decision is read off it (chapter
+week 8 section 9).
+
+### The discordant share and the noise floor
+
+Only the items where two arms disagree carry information, so the Result counts them: psi is the discordant items
+over the items both arms scored, from the per-item scores, for the routed pair and for the same-model pair, each
+tied to its arm by name. The routed pair's psi is read against the share the pre-registration sized for; above it,
+the interval is wider than the plan allowed. The same-model pair, a cache on the baseline's model, changes nothing
+the model sees, so it is a second sample of the baseline: its psi and its lower bound, read under the same rule,
+are the noise floor. When the routed pair's psi is above plan or the noise floor fails the rule, the pass is named
+and called not a proof in one sentence; a pass that clears both may say so. No sentence calls a pass a proof: one
+run at this n is evidence (chapter week 8 section 9).

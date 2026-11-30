@@ -1,0 +1,21 @@
+id = "w8l3.1"
+title = "The table filled from the run"
+effect = "`python labs/w8/tools/observe.py replay` runs the lab's invented run through the shipped compare, drift and usage code on your config's arms and prints what `tr exp run` and `tr usage --by step`/`--by arm` print after it: the arm lines with their run ids, the compare blocks, the drift lines, the per-item scores, the usage tables and which model served each analyze call."
+goal = "Fill every cell of ADR-011's routing table with the replay's number for that arm and that row, read off the view the readings named, and name each arm's two run ids under the table."
+what_tested = "Each arm's all_claims_valid cell is its share on the arm line (an interval beside it is that pair's CI); thesis changed is the drift's changed share, the baseline's n/a. $ per ticker-day is the arm's cost on --by arm over its items; p50 and p95 the analyze step's on --by step, in the row's unit. No cell waits; each arm's two run ids follow its name in prose, none in a cell."
+writes = [
+  "The `all_claims_valid` row: each arm's share as its `tr exp run` arm line prints it, three decimals; the compare block's CI may stand beside it as `[low, high]` with no plus signs.",
+  "The `$ per ticker-day` row: each arm's `cost` on `tr usage --by arm` over its 40 ticker-days, three decimals or more; `p50` and `p95`: the analyze step's on `tr usage --by step --run <analysis run>`, in the row's unit.",
+  "The `thesis changed` row: the drift line's changed share per arm, three decimals; the baseline's cell n/a.",
+  "A sentence under the table naming, per arm, its analyses run id and its theses run id (both on the arm's `tr exp run` line); no `awaiting experiment` left in the table, no run id in a cell; the judge table untouched.",
+]
+show_tests = ["test_the_shares_and_the_drift_are_the_run_s", "test_no_cell_waits_and_each_arm_names_its_two_runs"]
+lab = "w8l3"
+concepts = ["every-cell-off-one-line-of-the-run", "the-run-id-under-the-table"]
+touches = ["docs/adr/ADR-011-model-routing.md"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w8/exercises/w8l3.1-the-table-filled-from-the-run/test_w8l3_1.py"
+observe = "python labs/w8/tools/observe.py replay"
+paid = false
+fixtures = ["data/replay.json", "data/replay-hidden.json", "data/context.json", "data/headlines.json"]
+origin = "rebuild of the filled routing table of week-8-end docs/adr/ADR-011 (chapter week 8 section 9) over an invented run, the shares, intervals, drift, costs and latencies read through the shipped `tr exp run` and `tr usage` code; the run ids under the table as the shipped test wants them"
+red_expect = "is not that arm's share"

@@ -5,6 +5,8 @@ and parser make of your ADR ($0, no network, no call).
                                           #       the pre-flight at the probe cap, your cap against every floor
     python labs/w8/tools/observe.py adr   # w8l2: docs/adr/ADR-011-*.md read the way tests/test_week8.py reads it,
                                           #       every `tr ...` it names run through the shipped parser
+    python labs/w8/tools/observe.py replay  # w8l3: the lab's invented run (labs/w8/data/replay.json) through the
+                                            #       shipped compare, drift and usage code, on your config's arms
 
 `plan` loads experiments/routing.toml with experiment.load (a refusal is printed as `tr exp run` would print it) and
 lists each arm's step models, fallback and cache beside the first arm's, with the keys in which it differs from the
@@ -18,6 +20,15 @@ paragraph's numbers beside the config's (the metric, the margin, the item count,
 sized for against 6.19ψ/m² and 7.85ψ/m²), each table's columns and rows against the shapes the shipped tests want,
 then every backticked `tr ...` through the shipped parser, with the columns a `tr usage --by` view prints beside the
 columns the sentence claims.
+
+`replay` loads your config, maps its arms to the replay's roles (the first arm is the baseline; the arm with a cache
+on the baseline's model is the cached one; the arm whose analyze step goes to another model is the routed one) and
+prints what `tr exp run` prints after a run over the replay: the arm lines, the compare blocks (the shipped paired
+comparison: means, difference, the seeded cluster-bootstrap interval, McNemar, MDE) and the drift lines; then the
+per-item `all_claims_valid` scores of every arm, for counting by hand; then `tr usage --by step --run <id>` for each
+run (the shipped usage code over the replay's calls) and `tr usage --by arm`; last, which model served each arm's
+analyze calls, read from the calls' resolved model. No model was called: every number is invented to have the shape
+of a run.
 
 TR_LAB_DATA overrides labs/w8/data. Exits 0 in every mode: it shows what your files say, the exercise's check decides.
 The offline guard (tools/offline.py) is installed before anything else is imported; a guarded call something tried
@@ -168,9 +179,51 @@ def adr_mode() -> None:
         print(f"  --by {view}: {'has' if present else 'lacks'} `{column}`: {verdict}")
 
 
+def replay_mode() -> None:
+    try:
+        config = fakea.capped(20, experiment.load, fakea.CONFIG)
+    except SystemExit as refusal:
+        print(f"experiment.load refused: {refusal}")
+        return
+    try:
+        replay = fakea.replay(config)
+    except SystemExit as refusal:
+        print(refusal)
+        return
+    print("roles: " + ", ".join(f"{role} = {name}" for role, name in replay.names.items()))
+    print()
+    print("`tr exp run experiments/routing.toml`, after the run, over the replay:")
+    print(replay.exp_run_text())
+    names = [replay.names[role] for role in fakea.ROLES]
+    print(f"per-item {fakea.GRADER} ({', '.join(names)}), and whether the arm's thesis changed against the baseline's:")
+    rows = [replay.rows(role) for role in fakea.ROLES]
+    for item_id in rows[0]:
+        scores = "  ".join(f"{r[item_id]['valid']}" for r in rows)
+        changed = "  ".join("changed" if r[item_id]["changed"] else "same   " for r in rows[1:])
+        print(f"  {item_id:<18} {scores}    {changed}")
+    print()
+    for role in fakea.ROLES:
+        for step in fakea.STEPS:
+            run_id = replay.run_id(role, step)
+            print(f"`tr usage --by step --run {run_id}` ({replay.names[role]}, {step} run):")
+            print(usage_table(replay.usage_text("step", run_id)))
+    print("`tr usage --by arm`:")
+    print(usage_table(replay.usage_text("arm")))
+    for role in fakea.ROLES:
+        served: dict[str, int] = {}
+        for call in replay.calls(role, "analyze"):
+            served[call.provider_route] = served.get(call.provider_route, 0) + 1
+        print(f"{replay.names[role]} analyze calls served by: " + ", ".join(f"{m} x{n}" for m, n in served.items()))
+
+
+def usage_table(text: str) -> str:
+    """The table of a `tr usage` print, without its provider and key footer lines."""
+    return "".join(line + "\n" for line in text.splitlines() if not line.startswith(("TR_PROVIDER", "OPENROUTER_API_KEY")))
+
+
 def main() -> int:
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
-    modes = {"plan": plan_mode, "adr": adr_mode}
+    modes = {"plan": plan_mode, "adr": adr_mode, "replay": replay_mode}
     if mode not in modes:
         print(f"usage: python labs/w8/tools/observe.py {'|'.join(modes)}")
         return 2

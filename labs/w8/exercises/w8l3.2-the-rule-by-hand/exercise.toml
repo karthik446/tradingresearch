@@ -1,0 +1,21 @@
+id = "w8l3.2"
+title = "The rule by hand, the discordant share and the noise floor"
+effect = "`python labs/w8/tools/observe.py replay` prints the compare blocks the rule is read off (the routed pair's and the same-model pair's interval against the baseline) and the per-item `all_claims_valid` scores of every arm, from which the discordant share of each pair is counted by hand."
+goal = "Write ADR-011's `**Result.**` paragraph: the registered rule applied by hand to the routed pair's lower bound, the discordant share of the routed and of the same-model pair, the same-model pair's bound, and what the pass is not."
+what_tested = "A **Result** paragraph before **Decision.**; its first sentence quotes the routed pair's lower bound (the replay's, to 0.0005), the margin your pre-registration registered, and the outcome they give. A sentence ties each pair to its discordant share (items that disagree over items); one names the same-model pair's lower bound. A weak pass is named beside not a proof / cannot; none calls it one."
+writes = [
+  "`**Result.**` between the routing table and `**Decision.**`; first sentence: the outcome (passes, or fails / cannot show), the routed pair's lower bound with its sign, three decimals, and your pre-registration's margin.",
+  "The discordant share of the routed pair and of the same-model pair, each beside its arm's name, as a share, a percent or `k of 40`; the routed pair's against the share the pre-registration sized for.",
+  "The same-model pair's lower bound (its compare block's CI against the baseline), read under the same rule as the noise floor.",
+  "One sentence naming the pass with `not a proof` or `cannot` when the share is above plan or the same-model pair fails the rule; no sentence that calls the pass a proof.",
+]
+show_tests = ["test_the_first_sentence_applies_the_rule_by_hand", "test_psi_for_both_pairs_and_the_noise_floor_s_bound"]
+lab = "w8l3"
+concepts = ["the-rule-applied-by-hand", "the-discordant-share-and-the-noise-floor"]
+touches = ["docs/adr/ADR-011-model-routing.md"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w8/exercises/w8l3.2-the-rule-by-hand/test_w8l3_2.py"
+observe = "python labs/w8/tools/observe.py replay"
+paid = false
+fixtures = ["data/replay.json", "data/replay-hidden.json", "data/context.json", "data/headlines.json"]
+origin = "rebuild of the Result of week-8-end docs/adr/ADR-011 (chapter week 8 section 9: the rule applied by hand, psi above plan, the same-model pair as the noise floor, why the pass is not a proof) over an invented run; the bound and the shares read through the shipped comparison"
+red_expect = "no **Result...** paragraph"
