@@ -52,7 +52,7 @@ section = [8]
 [labs.w8l3]
 title = "ADR-011 after the run"
 page = "pages/w8l3.md"
-goal = "Fill ADR-011 from the lab's invented run through the shipped compare, drift and usage code: every table cell the run's number with its run id under the table, then the registered rule applied by hand with the discordant share of each pair and the same-model pair as the noise floor."
+goal = "Fill ADR-011 from the lab's invented run through the shipped compare, drift and usage code: every table cell the run's number with its run id under the table, the registered rule applied by hand with the discordant share of each pair and the same-model pair as the noise floor, then the saving, the step that holds the money, the cache and the fallback read off the usage tables, and the decision the evidence supports with tr daily left as it was."
 section = [9, 10]
 
 # What labs/tools/prove.py checks after the last exercise: these files must equal the tag byte for byte (the runner

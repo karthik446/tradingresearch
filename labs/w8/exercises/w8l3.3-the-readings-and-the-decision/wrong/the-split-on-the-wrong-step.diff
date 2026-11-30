@@ -1,0 +1,18 @@
+why: most of the routed spend put on the analyze step, the one that was routed: the thesis step is the larger row of the two
+expect: spend on the step that does not hold it
+before: RED (W8B2Writer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 432c98c..6c398f2 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -55,8 +55,8 @@ The noise floor is larger than the routed effect, and a pass at this n says litt
+ 
+ **The rest of the run, off the usage tables.** Cost: `routed` ran at $0.0215 per ticker-day against `sonnet`'s
+ $0.0320 (`tr usage --by arm`, the `cost` column over 40 items), 33% less; the saving is on the analyze step alone,
+-and `tr usage --by step --run` on `routed`'s two runs puts most of the arm's spend on the thesis step, $0.596055 of
+-$0.859107 (69%), which Haiku never touched. Latency: `routed`'s p95 on the analyze step is the slowest of the three
++and `tr usage --by step --run` on `routed`'s two runs puts most of the arm's spend on the analyze step, $0.263052 of
++$0.859107 (31%), which Haiku never touched. Latency: `routed`'s p95 on the analyze step is the slowest of the three
+ arms, the fallback's second call added to the first; its p50 is the fastest. Cache: `cached`'s analyze run wrote
+ its 2880-token prefix to the cache once and read 112320 cached tokens over the other 39 calls. Its thesis run shows
+ no cache tokens, as the thesis prompt has no breakpoint. Fallback: 3 of 40 `routed` analyze calls were served by the

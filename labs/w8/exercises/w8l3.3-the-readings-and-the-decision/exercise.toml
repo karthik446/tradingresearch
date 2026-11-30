@@ -1,0 +1,22 @@
+id = "w8l3.3"
+title = "The readings off the usage tables and the decision"
+effect = "`python labs/w8/tools/observe.py replay` prints the `tr usage --by arm` table the saving is read off, the `tr usage --by step --run` rows of every arm (cost, cache write and cache read per step) and the served model of every routed analyze call, from which the fallback count is read."
+goal = "Finish ADR-011 off the replay: the routed arm's saving per ticker-day, which step holds most of its spend, the cache tokens written once and read, the fallback count; then the decision the evidence supports, with `tr daily` left as it was."
+what_tested = "After **Result**, before **Decision.**: the routed arm's saving per ticker-day as a percent beside its name; the step holding most of its spend with cost or share; both cache token counts of the cached analyze run; the fallback `k of N`. **Status:** proposed; **Decision.** names a second run, adopts nothing, keeps `tr daily`. The split and the count fail on a second replay."
+writes = [
+  "The routed arm's cost per ticker-day against the baseline's (`tr usage --by arm`, the cost column over the same items) and the saving as a percent, beside the routed arm's name, between **Result** and **Decision.**",
+  "Which step holds most of the routed arm's spend (`tr usage --by step --run` on its two runs), with that step's cost to three or more decimals or its share of the arm's spend as a percent.",
+  "The cached arm's analyze run: its cache-write and cache-read token counts, both in one sentence that says cache; its thesis run shows none.",
+  "The fallback count of the routed arm's analyze calls, `k of N`, beside a fallback word; and, when it is 0, that the path was not tested.",
+  "`**Decision.**` rewritten: the second run the evidence supports, nothing adopted on this run, `tr daily` kept as it is; `**Status:** proposed` left as it was, `src/tradingresearch/analyze.py` and `thesis.py` untouched.",
+]
+show_tests = ["test_the_saving_per_ticker_day_against_the_baseline", "test_the_decision_follows_the_evidence"]
+lab = "w8l3"
+concepts = ["the-saving-and-where-the-money-is", "the-decision-the-evidence-supports"]
+touches = ["docs/adr/ADR-011-model-routing.md"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w8/exercises/w8l3.3-the-readings-and-the-decision/test_w8l3_3.py"
+observe = "python labs/w8/tools/observe.py replay"
+paid = false
+fixtures = ["data/replay.json", "data/replay-hidden.json", "data/context.json", "data/headlines.json"]
+origin = "rebuild of the cost, cache and fallback readings and the Decision of week-8-end docs/adr/ADR-011 (chapter week 8 sections 9 and 10: the saving per ticker-day, the thesis step as the larger spend, the cache write paid once, the fallback count, a second run instead of a switch, tr daily unchanged) over an invented run; every number read through the shipped usage code"
+red_expect = "no sentence gives `routed`'s cost saving per ticker-day"

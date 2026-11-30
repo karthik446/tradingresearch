@@ -1,0 +1,16 @@
+why: the tokens-in column of the cached analyze row written as the cache read: tokens in counts every input token, cached or not
+expect: both the cache-write and the cache-read token counts
+before: RED (W8B2Writer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 432c98c..2591a8f 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -58,7 +58,7 @@ $0.0320 (`tr usage --by arm`, the `cost` column over 40 items), 33% less; the sa
+ and `tr usage --by step --run` on `routed`'s two runs puts most of the arm's spend on the thesis step, $0.596055 of
+ $0.859107 (69%), which Haiku never touched. Latency: `routed`'s p95 on the analyze step is the slowest of the three
+ arms, the fallback's second call added to the first; its p50 is the fastest. Cache: `cached`'s analyze run wrote
+-its 2880-token prefix to the cache once and read 112320 cached tokens over the other 39 calls. Its thesis run shows
++its 2880-token prefix to the cache once and read 130291 tokens in over the other 39 calls. Its thesis run shows
+ no cache tokens, as the thesis prompt has no breakpoint. Fallback: 3 of 40 `routed` analyze calls were served by the
+ fallback model `sonnet`, read off each call's served model in the run's record; the path ran, so it is tested.
+ 

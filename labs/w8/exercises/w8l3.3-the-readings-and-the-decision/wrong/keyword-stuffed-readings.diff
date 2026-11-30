@@ -1,0 +1,25 @@
+why: every word the readings need (cost, most, cache, fallback) with numbers that are not the run's: a paragraph written from the chapter, not from the tables
+expect: cost saving per ticker-day
+before: RED (W8B2Writer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 432c98c..3c61daf 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -53,14 +53,9 @@ same-model `cached` pair, which differs from `sonnet` only by a cache, disagrees
+ lower bound is -0.325, below -0.15: read under the same rule, a second sample of the baseline fails against itself.
+ The noise floor is larger than the routed effect, and a pass at this n says little about the cheaper model.
+ 
+-**The rest of the run, off the usage tables.** Cost: `routed` ran at $0.0215 per ticker-day against `sonnet`'s
+-$0.0320 (`tr usage --by arm`, the `cost` column over 40 items), 33% less; the saving is on the analyze step alone,
+-and `tr usage --by step --run` on `routed`'s two runs puts most of the arm's spend on the thesis step, $0.596055 of
+-$0.859107 (69%), which Haiku never touched. Latency: `routed`'s p95 on the analyze step is the slowest of the three
+-arms, the fallback's second call added to the first; its p50 is the fastest. Cache: `cached`'s analyze run wrote
+-its 2880-token prefix to the cache once and read 112320 cached tokens over the other 39 calls. Its thesis run shows
+-no cache tokens, as the thesis prompt has no breakpoint. Fallback: 3 of 40 `routed` analyze calls were served by the
+-fallback model `sonnet`, read off each call's served model in the run's record; the path ran, so it is tested.
++**The rest of the run.** `routed` cost 25% less per ticker-day than `sonnet`; most of the spend is on the
++thesis step (55%); the cache wrote 2880 and read 2880 tokens on `cached`'s analyze run; the fallback served
++1 of 40 analyze calls.
+ 
+ **Decision.** Run the experiment again before anything moves: the routed pair passes the rule, but at ψ 0.175 the
+ 40 items do not cover the discordant share this run measured, and the same-model pair fails under the same rule,

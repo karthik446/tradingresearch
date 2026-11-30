@@ -1,0 +1,16 @@
+why: the decision says tr daily keeps its models, and analyze.py's DEFAULT_MODEL is moved to Haiku anyway: the record and the code disagree
+expect: DEFAULT_MODEL is not the model the baseline arm
+before: RED (W8B2Writer)
+diff --git a/src/tradingresearch/analyze.py b/src/tradingresearch/analyze.py
+index 526f2b3..3e864ae 100644
+--- a/src/tradingresearch/analyze.py
++++ b/src/tradingresearch/analyze.py
+@@ -32,7 +32,7 @@ if TYPE_CHECKING:
+ 
+ DEFAULT_PROMPT = "analyze-1"
+ PROMPTS_DIR = Path(__file__).resolve().parents[2] / "prompts"  # prompts/<version>.txt: you write these, not code
+-DEFAULT_MODEL = "anthropic/claude-sonnet-5.5"
++DEFAULT_MODEL = "anthropic/claude-haiku-5.5"
+ STUDENT_TOKENIZER = ("Qwen/Qwen3.5-4B", "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a")  # TRAINING-SPIKE §3 pin
+ REL_TOL = 0.005  # a cited number may differ from its source by 0.5% (rounding in prose)
+ HEADLINE_PROMPTS = ("analyze-3",)  # the prompt versions whose SOURCES table shows headlines; the others never read news

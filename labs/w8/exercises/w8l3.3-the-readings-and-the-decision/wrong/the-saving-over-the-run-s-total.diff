@@ -1,0 +1,16 @@
+why: the dollars saved divided by the whole run's cost (three arms), which is a share of the experiment, not a saving per ticker-day
+expect: cost saving per ticker-day
+before: RED (W8B2Writer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 432c98c..3b03b46 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -54,7 +54,7 @@ lower bound is -0.325, below -0.15: read under the same rule, a second sample of
+ The noise floor is larger than the routed effect, and a pass at this n says little about the cheaper model.
+ 
+ **The rest of the run, off the usage tables.** Cost: `routed` ran at $0.0215 per ticker-day against `sonnet`'s
+-$0.0320 (`tr usage --by arm`, the `cost` column over 40 items), 33% less; the saving is on the analyze step alone,
++$0.0320 (`tr usage --by arm`, the `cost` column over 40 items), 14% less, $0.4222 of the run's $3.1204; the saving is on the analyze step alone,
+ and `tr usage --by step --run` on `routed`'s two runs puts most of the arm's spend on the thesis step, $0.596055 of
+ $0.859107 (69%), which Haiku never touched. Latency: `routed`'s p95 on the analyze step is the slowest of the three
+ arms, the fallback's second call added to the first; its p50 is the fastest. Cache: `cached`'s analyze run wrote

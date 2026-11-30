@@ -1,0 +1,5 @@
+FAIL w8l3.1 (try 1): The table filled from the run
+  sonnet's all_claims_valid cell 'awaiting experiment' is not that arm's share as the arm line of
+  `tr exp run` prints it
+  hint 1 unlocks after 2 failed runs; hint 2 unlocks after 5 failed runs; hint 3 unlocks after 5
+  failed runs; the solution unlocks after 10 failed runs or when the check is green

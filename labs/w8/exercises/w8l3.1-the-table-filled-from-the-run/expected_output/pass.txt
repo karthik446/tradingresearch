@@ -1,0 +1,31 @@
+PASS w8l3.1: The table filled from the run
+observe: python labs/w8/tools/observe.py replay
+  | roles: baseline = sonnet, routed = routed, cached = cached
+
+  | `tr exp run experiments/routing.toml`, after the run, over the replay:
+  | arm sonnet     prompt=analyze-3 run=run_eecfdaec9f473e95 theses=run_f64b188ffb43f1b7
+  | spent=$1.2813 failed=0 analyses=40
+  |     all_claims_valid=0.725 (n=40)
+  | arm routed     prompt=analyze-3 run=run_860aa731c8d62d56 theses=run_eca20b351c6ad536
+  | spent=$0.8591 failed=0 analyses=40
+  |     all_claims_valid=0.750 (n=40)
+  | arm cached     prompt=analyze-3 run=run_6a07a6e553422781 theses=run_604705c1ea1ede7f
+  | spent=$0.9800 failed=0 analyses=40
+  |     all_claims_valid=0.575 (n=40)
+  | compare sonnet -> routed: 40 items, 10 clusters
+  |     all_claims_valid   0.725 -> 0.750  diff +0.025  CI [-0.075, +0.125] (95%)  mcnemar p=1
+  | mde=-  n=40
+  | compare sonnet -> cached: 40 items, 10 clusters
+  |     all_claims_valid   0.725 -> 0.575  diff -0.150  CI [-0.325, +0.000] (95%)  mcnemar p=0.0703
+  | mde=0.192  n=40
+  | drift sonnet -> routed: changed 0.525  CI [0.374, 0.675] (95%, cluster bootstrap)  n=40
+  | drift sonnet -> cached: changed 0.475  CI [0.350, 0.600] (95%, cluster bootstrap)  n=40
+
+  | per-item all_claims_valid (sonnet, routed, cached), and whether the arm's thesis changed against
+  | the baseline's:
+  |   FAKEA:2026-11-10   1  1  1    changed  changed
+  |   FAKEA:2026-11-11   1  1  0    same     same
+  |   FAKEA:2026-11-12   1  1  1    same     same
+  |   FAKEA:2026-11-13   1  1  1    changed  same
+  |   FAKEB:2026-11-10   1  1  1    changed  same
+[... 95 more lines not shown]

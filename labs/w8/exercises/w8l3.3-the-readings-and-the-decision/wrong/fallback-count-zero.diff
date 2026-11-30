@@ -1,0 +1,18 @@
+why: a fallback count of 0 with the path called untested, where the run's record shows calls the fallback served
+expect: fallback count of `routed`'s analyze calls as `k of N`
+before: RED (W8B2Writer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 432c98c..447c630 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -59,8 +59,8 @@ and `tr usage --by step --run` on `routed`'s two runs puts most of the arm's spe
+ $0.859107 (69%), which Haiku never touched. Latency: `routed`'s p95 on the analyze step is the slowest of the three
+ arms, the fallback's second call added to the first; its p50 is the fastest. Cache: `cached`'s analyze run wrote
+ its 2880-token prefix to the cache once and read 112320 cached tokens over the other 39 calls. Its thesis run shows
+-no cache tokens, as the thesis prompt has no breakpoint. Fallback: 3 of 40 `routed` analyze calls were served by the
+-fallback model `sonnet`, read off each call's served model in the run's record; the path ran, so it is tested.
++no cache tokens, as the thesis prompt has no breakpoint. Fallback: 0 of 40 `routed` analyze calls were served by the
++fallback model `sonnet`; the path was not tested.
+ 
+ **Decision.** Run the experiment again before anything moves: the routed pair passes the rule, but at ψ 0.175 the
+ 40 items do not cover the discordant share this run measured, and the same-model pair fails under the same rule,

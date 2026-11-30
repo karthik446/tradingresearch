@@ -16,6 +16,8 @@ Each concept names one idea an exercise practises. The exercise pages link here;
 | [The run id under the table](#the-run-id-under-the-table) | a measured number names the run it came from: each arm's analyses and theses run ids in prose after the arm's name, never in a cell, and no cell left waiting | w8l3.1 |
 | [The rule applied by hand](#the-rule-applied-by-hand) | the first sentence of the Result compares the routed pair's lower bound with minus the margin the pre-registration wrote, and states the outcome that comparison gives | w8l3.2 |
 | [The discordant share and the noise floor](#the-discordant-share-and-the-noise-floor) | psi counted from the per-item scores for the routed and the same-model pair, the same-model pair's bound under the same rule, and a pass above plan or beside a failing noise floor called not a proof | w8l3.2 |
+| [The saving and where the money is](#the-saving-and-where-the-money-is) | the routed arm's cost against the baseline's on the same items as a percent, the step that holds most of the routed spend, the cache's write paid once and read, and the fallback as `k of N` served calls: every number a lookup in one `tr usage` row or one call's served model | w8l3.3 |
+| [The decision the evidence supports](#the-decision-the-evidence-supports) | a pass beside a failing noise floor and a share above plan supports a second run sized for that share, not a switch; the status stays proposed, nothing is adopted, and `tr daily` keeps the models the baseline arm ran | w8l3.3 |
 
 ### One knob per arm
 
@@ -117,3 +119,26 @@ the model sees, so it is a second sample of the baseline: its psi and its lower 
 are the noise floor. When the routed pair's psi is above plan or the noise floor fails the rule, the pass is named
 and called not a proof in one sentence; a pass that clears both may say so. No sentence calls a pass a proof: one
 run at this n is evidence (chapter week 8 section 9).
+
+### The saving and where the money is
+
+The rule said whether the cheaper model may serve the step; the usage tables say what the route would buy. The
+saving is the routed arm's `cost` against the baseline's in `tr usage --by arm`, over the same forty items, so the
+per-arm and the per-ticker-day ratio are one percent, written beside the routed arm's name; the cached arm is not
+the baseline, the analyze step alone is not the arm, and the run's total is not a ticker-day. The split is the two
+`tr usage --by step --run` rows of the routed arm: the step with the larger cost holds most of the spend, and the
+next saving, if there is one, is on that step, not on the one already routed. The cached arm's analyze row carries
+a cache write paid once and a cache read over the calls after it; its thesis row shows none, and the `tokens in`
+column counts every input token, cached or not. The fallback is a count of served models, `k of N` analyze calls;
+a count of zero means the path was never exercised, and the record says so (chapter week 8 sections 4 and 9).
+
+### The decision the evidence supports
+
+The Result already said what the run showed: a pass under the registered rule, a discordant share above the plan
+and a same-model pair that fails the same rule. A decision reads those three together. A pass beside a failing
+noise floor is not evidence that the cheaper model is as good, so nothing is adopted on it: the status stays
+`proposed`, the Decision paragraph names a second run sized for the share this run measured (6.19ψ/m² at that
+share, the same arms and the same rule, written down before it is paid for), every sentence that mentions
+adopting or routing carries its condition, and one sentence says what `tr daily` does, which is nothing: its two
+default models are the ones the baseline arm ran. The source files are not part of the decision, and a record that
+says they stay while the code moves is caught by the check that compares them (chapter week 8 sections 9 and 10).
