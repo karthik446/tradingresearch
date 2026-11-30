@@ -1,0 +1,15 @@
+why: a number in a cell before the run: a forecast dressed as a measurement, and no run id beside it
+expect: a forecast dressed as a measurement
+before: RED (author)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -24,7 +24,7 @@
+ | metric | sonnet | routed | cached |
+ |---|---|---|---|
+ | `all_claims_valid` | awaiting experiment | awaiting experiment | awaiting experiment |
+-| $ per ticker-day | awaiting experiment | awaiting experiment | awaiting experiment |
++| $ per ticker-day | 0.075 | 0.035 | awaiting experiment |
+ | p50 latency per item (s) | awaiting experiment | awaiting experiment | awaiting experiment |
+ | p95 latency per item (s) | awaiting experiment | awaiting experiment | awaiting experiment |
+ | thesis changed | n/a | awaiting experiment | awaiting experiment |

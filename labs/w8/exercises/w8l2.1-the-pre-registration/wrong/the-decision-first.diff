@@ -1,0 +1,30 @@
+why: the pre-registration written after the decision: the rule is read before the decision it decides, or it is not a pre-registration
+expect: sits after **Decision.**
+before: RED (author)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -13,6 +13,11 @@
+   as the fallback when Haiku's retries are spent.
+ - `cached`: the baseline with a 5-minute cache breakpoint on the system prompt (`cache = "5m"`).
+ 
++<!-- TODO(w8l2.2): the routing comparison table (one column per arm, one row per reading) and the judge sync/batch
++table here, every cell awaiting the run; then the readings each number will come from, each a `tr ...` command. -->
++
++**Decision.** Awaiting the run.
++
+ **Pre-registration.** The metric is `all_claims_valid`, scored by the config's graders on every item. The rule is
+ `NoWorseThan("all_claims_valid", margin=0.15, bound="ci_lower")` for `routed` against `sonnet` and for `cached`
+ against `sonnet`, over 40 items per arm (10 tickers x 4 sessions), under a cap of $3.03 per arm, the smallest whole
+@@ -21,11 +26,6 @@
+ the arm is as good: it is a recommendation that the config's model can leave the analyze step on these items, read
+ off one run, under this rule, and written down before the run was paid for.
+ 
+-<!-- TODO(w8l2.2): the routing comparison table (one column per arm, one row per reading) and the judge sync/batch
+-table here, every cell awaiting the run; then the readings each number will come from, each a `tr ...` command. -->
+-
+-**Decision.** Awaiting the run.
+-
+ **Consequences.** None yet: the arms, the cap and the rule are committed before the run; what the run changes is
+ written here after it, beside its run id.
+ 

@@ -1,0 +1,15 @@
+why: the sessions halved so the old cap clears, the cap left: now the cap is far above the new floors, read off nothing
+expect: more than a quarter above the largest pre-flight floor
+before: RED (author)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -15,7 +15,7 @@
+ # stays under, not a forecast of what it spends.
+ max_usd_per_arm = 3.03
+ tickers = ["FAKEA", "FAKEB", "FAKEC", "FAKED", "FAKEE", "FAKEF", "FAKEG", "FAKEH", "FAKEI", "FAKEJ"]
+-sessions = ["2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13"]
++sessions = ["2026-11-12", "2026-11-13"]
+ graders = ["parsed", "claims_valid", "all_claims_valid", "inferences_grounded"]
+ 
+ [[arms]]

@@ -1,0 +1,16 @@
+why: the routed pair's discordant items over the 80 calls of both arms instead of the 40 paired items: psi is a share of items, each item scored once per arm
+expect: discordant share
+before: RED (W8B1Writer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 21d4e8a..5665528 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -47,7 +47,7 @@ The batch column's turnaround stays n/a: a batch is collected when it is complet
+ 
+ **Result.** The registered rule passes, applied by hand: the lower bound of `routed` against `sonnet` is -0.075,
+ above the margin line of -0.15 (margin 0.15 on `all_claims_valid`). The pass is not a proof. ψ for the `routed`
+-pair, counted from the per-item scores, is 7 of 40 (0.175): 3 items valid only under `sonnet`, 4 only under
++pair, counted from the per-item scores, is 7 of 80 (0.0875): 3 items valid only under `sonnet`, 4 only under
+ `routed`, against the 0.14 the 40 items were sized for, so the interval is wider than the plan allowed for. The
+ same-model `cached` pair, which differs from `sonnet` only by a cache, disagrees on 8 of 40 items (ψ 0.200) and its
+ lower bound is -0.325, below -0.15: read under the same rule, a second sample of the baseline fails against itself.

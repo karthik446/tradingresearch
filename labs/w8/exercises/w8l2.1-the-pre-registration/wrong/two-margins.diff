@@ -1,0 +1,17 @@
+why: the rule at margin 0.15 and the sizing worked at a margin of 0.2: a ψ the items cover at the wider margin, not at the rule's
+expect: expected a ψ the items cover
+before: RED (finisher's break pass)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -16,8 +16,8 @@
+ **Pre-registration.** The metric is `all_claims_valid`, scored by the config's graders on every item. The rule is
+ `NoWorseThan("all_claims_valid", margin=0.15, bound="ci_lower")` for `routed` against `sonnet` and for `cached`
+ against `sonnet`, over 40 items per arm (10 tickers x 4 sessions), under a cap of $3.03 per arm, the smallest whole
+-cent that clears every arm's pre-flight floor. The test is sized for a discordant-pair rate ψ ≤ 0.14 (6.19ψ/m² items
+-at m = 0.15 is at most 40); a larger ψ the run cannot settle, and that is a finding too. A pass is not a proof that
++cent that clears every arm's pre-flight floor. The test is sized for a discordant-pair rate ψ ≤ 0.25 (6.19ψ/m² items
++at a margin of 0.2 is at most 40); a larger ψ the run cannot settle, and that is a finding too. A pass is not a proof that
+ the arm is as good: it is a recommendation that the config's model can leave the analyze step on these items, read
+ off one run, under this rule, and written down before the run was paid for.
+ 

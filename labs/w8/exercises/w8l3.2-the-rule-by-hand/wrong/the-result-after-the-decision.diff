@@ -1,0 +1,25 @@
+why: the Result paragraph written after **Decision.**: the decision is read off the result, and a reader meets the verdict before the evidence
+expect: stands after **Decision.**
+before: RED (W8B1Writer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 21d4e8a..945878d 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -45,6 +45,8 @@ run_eca20b351c6ad536; `cached` as run_6a07a6e553422781 and run_604705c1ea1ede7f.
+ The batch column's turnaround stays n/a: a batch is collected when it is complete, and this run does not wait for one
+ (chapter week 8 section 5).
+ 
++**Decision.** Awaiting the run.
++
+ **Result.** The registered rule passes, applied by hand: the lower bound of `routed` against `sonnet` is -0.075,
+ above the margin line of -0.15 (margin 0.15 on `all_claims_valid`). The pass is not a proof. ψ for the `routed`
+ pair, counted from the per-item scores, is 7 of 40 (0.175): 3 items valid only under `sonnet`, 4 only under
+@@ -53,8 +55,6 @@ same-model `cached` pair, which differs from `sonnet` only by a cache, disagrees
+ lower bound is -0.325, below -0.15: read under the same rule, a second sample of the baseline fails against itself.
+ The noise floor is larger than the routed effect, and a pass at this n says little about the cheaper model.
+ 
+-**Decision.** Awaiting the run.
+-
+ **Consequences.** None yet: the arms, the cap and the rule are committed before the run; what the run changes is
+ written here after it, beside its run id.
+ 

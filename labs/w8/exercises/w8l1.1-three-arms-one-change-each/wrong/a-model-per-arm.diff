@@ -1,0 +1,15 @@
+why: `model` on the routed arm instead of `route.analyze`: both steps move to Haiku, two changes at once
+expect: expected each arm after the baseline to differ in exactly one
+before: RED (author)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -26,7 +26,7 @@
+ name = "routed"
+ kind = "pipeline"
+ prompt = "analyze-3"
+-route = { analyze = "anthropic/claude-haiku-5.5", fallback = "anthropic/claude-sonnet-5.5" }
++model = "anthropic/claude-haiku-5.5"
+ 
+ [[arms]]
+ name = "cached"

@@ -1,0 +1,39 @@
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -21,12 +21,32 @@
+ the arm is as good: it is a recommendation that the config's model can leave the analyze step on these items, read
+ off one run, under this rule, and written down before the run was paid for.
+ 
+-<!-- TODO(w8l2.2): the routing comparison table (one column per arm, one row per reading) and the judge sync/batch
+-table here, every cell awaiting the run; then the readings each number will come from, each a `tr ...` command. -->
++| metric | sonnet | routed | cached |
++|---|---|---|---|
++| `all_claims_valid` | awaiting experiment | awaiting experiment | awaiting experiment |
++| $ per ticker-day | awaiting experiment | awaiting experiment | awaiting experiment |
++| p50 latency per item (s) | awaiting experiment | awaiting experiment | awaiting experiment |
++| p95 latency per item (s) | awaiting experiment | awaiting experiment | awaiting experiment |
++| thesis changed | n/a | awaiting experiment | awaiting experiment |
++
++| judge | sync | batch |
++|---|---|---|
++| cost per call ($) | awaiting run | awaiting run |
++| turnaround (s) | awaiting run | n/a |
++| cost per day at 10x shortlist ($) | awaiting run | awaiting run |
++
++The batch column's turnaround stays n/a: a batch is collected when it is complete, and this run does not wait for one
++(chapter week 8 section 5).
+ 
+ **Decision.** Awaiting the run.
+ 
+ **Consequences.** None yet: the arms, the cap and the rule are committed before the run; what the run changes is
+ written here after it, beside its run id.
+ 
+-**Readings.** The Anthropic price table the pre-flight prices against: https://platform.claude.com/docs/en/about-claude/pricing
++**Readings.** The run is `tr exp run experiments/routing.toml`; it refuses before its first call when any arm's
++floor is over the cap. `all_claims_valid` per arm is the run's own report. The $ per ticker-day row is
++`tr usage --by arm` (its `cost` column over the arm's 40 items). The p50 and p95 rows are `tr usage --by step`
++(its `p50` and `p95` columns, per item). `tr usage --by call` has no served-model column: which model served a
++fallback call is read from the run's record, not from the usage table. The judge rows are `tr grade --judge` for the
++sync column and `tr grade --judge --batch` for the batch column. The Anthropic price table the pre-flight prices
++against: https://platform.claude.com/docs/en/about-claude/pricing

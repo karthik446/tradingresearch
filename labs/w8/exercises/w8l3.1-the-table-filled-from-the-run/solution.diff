@@ -1,0 +1,28 @@
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 5f92624..d00cd39 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -23,11 +23,18 @@ off one run, under this rule, and written down before the run was paid for.
+ 
+ | metric | sonnet | routed | cached |
+ |---|---|---|---|
+-| `all_claims_valid` | awaiting experiment | awaiting experiment | awaiting experiment |
+-| $ per ticker-day | awaiting experiment | awaiting experiment | awaiting experiment |
+-| p50 latency per item (s) | awaiting experiment | awaiting experiment | awaiting experiment |
+-| p95 latency per item (s) | awaiting experiment | awaiting experiment | awaiting experiment |
+-| thesis changed | n/a | awaiting experiment | awaiting experiment |
++| `all_claims_valid` | 0.725 | 0.750 [-0.075, 0.125] | 0.575 [-0.325, 0.000] |
++| $ per ticker-day | 0.0320 | 0.0215 | 0.0245 |
++| p50 latency per item (s) | 9.6 | 7.5 | 8.1 |
++| p95 latency per item (s) | 10.8 | 14.4 | 10.0 |
++| thesis changed | n/a | 0.525 | 0.475 |
++
++The run is `tr exp run experiments/routing.toml` on 2026-11-13; the interval beside a share is the compare block's
++95% CI of that arm's difference against `sonnet`, cluster bootstrap over the ten tickers. `sonnet` ran as
++run_eecfdaec9f473e95 (analyses) and run_f64b188ffb43f1b7 (theses); `routed` as run_860aa731c8d62d56 and
++run_eca20b351c6ad536; `cached` as run_6a07a6e553422781 and run_604705c1ea1ede7f. The $ row is each arm's `cost` on
++`tr usage --by arm` over its 40 ticker-days, both steps; p50 and p95 are the analyze step's on
++`tr usage --by step --run <analysis run>`, in seconds.
+ 
+ | judge | sync | batch |
+ |---|---|---|

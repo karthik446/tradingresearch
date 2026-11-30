@@ -1,0 +1,15 @@
+why: the design note's $3.00: under the cached arm's floor, so `tr exp run` exits 2 before its first call
+expect: is under the pre-flight floor of
+before: RED (author)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -13,7 +13,7 @@
+ # The cap, read off the pre-flight at the probe cap of $0.01: the refusal names every arm's floor and the smallest
+ # whole cent that clears it, and the largest floor is the cached arm's, so the cap is that cent. A ceiling the run
+ # stays under, not a forecast of what it spends.
+-max_usd_per_arm = 3.03
++max_usd_per_arm = 3.00
+ tickers = ["FAKEA", "FAKEB", "FAKEC", "FAKED", "FAKEE", "FAKEF", "FAKEG", "FAKEH", "FAKEI", "FAKEJ"]
+ sessions = ["2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13"]
+ graders = ["parsed", "claims_valid", "all_claims_valid", "inferences_grounded"]

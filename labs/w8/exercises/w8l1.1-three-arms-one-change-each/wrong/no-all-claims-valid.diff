@@ -1,0 +1,15 @@
+why: all_claims_valid dropped from the graders: the pre-registration's metric is never scored
+expect: expected all_claims_valid among them
+before: RED (author)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -15,7 +15,7 @@
+ max_usd_per_arm = 0.01
+ tickers = ["FAKEA", "FAKEB", "FAKEC", "FAKED", "FAKEE", "FAKEF", "FAKEG", "FAKEH", "FAKEI", "FAKEJ"]
+ sessions = ["2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13"]
+-graders = ["parsed", "claims_valid", "all_claims_valid", "inferences_grounded"]
++graders = ["parsed", "claims_valid", "inferences_grounded"]
+ 
+ [[arms]]
+ name = "sonnet"

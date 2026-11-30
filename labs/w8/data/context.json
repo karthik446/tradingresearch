@@ -1,0 +1,90 @@
+{
+  "_note": "One invented indicator snapshot and its SOURCES rows, copied to every ticker-day of the learner's experiments/routing.toml by labs/w8/tools/fakea.py (ticker and session substituted). Nothing here is a real quote: the numbers are made up for companies that do not exist. What matters for the pre-flight is the size of the rendered prompt, not the values.",
+  "snapshot": {
+    "values": {
+      "close": 101.4,
+      "sma_20": 98.75,
+      "sma_50": 96.2,
+      "sma_200": 88.9,
+      "ema_9": 100.6,
+      "ema_21": 99.1,
+      "rsi_14": 61.3,
+      "atr_14": 2.2,
+      "atr_pct": 2.17,
+      "rel_volume": 1.45,
+      "high_20": 102.1,
+      "low_20": 94.3,
+      "gap_pct": 0.4,
+      "nr7": 0.0,
+      "vwap_session": 101.1,
+      "dist_sma_20_atr": 1.2,
+      "dist_sma_50_atr": 2.36,
+      "dist_sma_200_atr": 5.68,
+      "dist_high_20_atr": -0.32,
+      "dist_low_20_atr": 3.23
+    },
+    "levels": [
+      {
+        "price": 97.5,
+        "kind": "hvn",
+        "strength": 2.4,
+        "distance_atr": 1.77
+      },
+      {
+        "price": 99.8,
+        "kind": "hvn",
+        "strength": 3.1,
+        "distance_atr": 0.73
+      },
+      {
+        "price": 102.1,
+        "kind": "pivot_high",
+        "strength": 1.0,
+        "distance_atr": -0.32
+      },
+      {
+        "price": 95.6,
+        "kind": "pivot_low",
+        "strength": 1.0,
+        "distance_atr": 2.64
+      },
+      {
+        "price": 102.1,
+        "kind": "high_20",
+        "strength": 1.0,
+        "distance_atr": -0.32
+      },
+      {
+        "price": 94.3,
+        "kind": "low_20",
+        "strength": 1.0,
+        "distance_atr": 3.23
+      }
+    ],
+    "congestion": {
+      "low": 99.6,
+      "high": 102.1,
+      "sessions": 7,
+      "range_atr": 1.14
+    },
+    "regime": "bull-normal",
+    "code_version": "indicators-1"
+  },
+  "edgar": [
+    {
+      "name": "revenue_",
+      "value": 4120000000.0,
+      "unit": "USD"
+    },
+    {
+      "name": "net_income_",
+      "value": 512000000.0,
+      "unit": "USD"
+    },
+    {
+      "name": "eps_diluted_",
+      "value": 1.42,
+      "unit": "USD/share"
+    }
+  ]
+}

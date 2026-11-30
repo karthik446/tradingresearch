@@ -1,0 +1,31 @@
+PASS w8l2.2: The tables and the readings
+observe: python labs/w8/tools/observe.py adr
+  | docs/adr/ADR-011-model-routing.md: 52 lines; first line "# ADR-011: the analyze step's model,
+  | read off a routing experiment (lab)"
+  |   **Status:**               present
+  |   **Options considered.**   present
+  |   **Pre-registration        present
+  |   **Decision.**             present
+  |   **Consequences.**         present
+  |   **Readings.**             present
+  |   options listed: 3 (the record needs two or more)
+
+  | the pre-registration paragraph (1583 chars), its numbers beside the config's:
+  |   all_claims_valid named: True; NoWorseThan named: True; margin: 0.15
+  |   items per arm: config 40, named True; cap: config $3.03, named True
+  |   sizing at margin 0.15 on 40 items: covers ψ <= 0.1454 one-sided (6.19ψ/m²), ψ <= 0.1146 two-
+  | sided (7.85ψ/m²)
+  |   the paragraph says it is sized for ψ <= 0.14
+
+  | the routing table: columns ['metric', 'sonnet', 'routed', 'cached'], 5 rows
+  |   row all_claims_valid                awaiting experiment | awaiting experiment | awaiting
+  | experiment
+  |   row $ per ticker-day                awaiting experiment | awaiting experiment | awaiting
+  | experiment
+  |   row p50                             awaiting experiment | awaiting experiment | awaiting
+  | experiment
+  |   row p95                             awaiting experiment | awaiting experiment | awaiting
+  | experiment
+  |   row thesis changed                  n/a | awaiting experiment | awaiting experiment
+  | the judge table: columns ['judge', 'sync', 'batch'], 3 rows
+[... 23 more lines not shown]

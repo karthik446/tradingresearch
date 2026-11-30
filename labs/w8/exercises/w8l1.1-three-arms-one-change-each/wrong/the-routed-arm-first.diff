@@ -1,0 +1,29 @@
+why: the routed arm listed first: the baseline is what the others are read against, so it comes first
+expect: expected the baseline first
+before: RED (author)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -18,17 +18,17 @@
+ graders = ["parsed", "claims_valid", "all_claims_valid", "inferences_grounded"]
+ 
+ [[arms]]
+-name = "sonnet"
+-kind = "pipeline"
+-prompt = "analyze-3"
+-
+-[[arms]]
+ name = "routed"
+ kind = "pipeline"
+ prompt = "analyze-3"
+ route = { analyze = "anthropic/claude-haiku-5.5", fallback = "anthropic/claude-sonnet-5.5" }
+ 
+ [[arms]]
++name = "sonnet"
++kind = "pipeline"
++prompt = "analyze-3"
++
++[[arms]]
+ name = "cached"
+ kind = "pipeline"
+ prompt = "analyze-3"

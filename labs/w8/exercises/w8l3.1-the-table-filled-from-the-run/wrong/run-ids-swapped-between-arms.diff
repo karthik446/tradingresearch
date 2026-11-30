@@ -1,0 +1,18 @@
+why: the routed arm's run ids written after the cached arm's name and the cached arm's after the routed's: the id is the way a reader finds the run a number came from, and under the wrong name it finds the wrong run
+expect: follows cached, not routed
+before: RED (W8B1Writer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index d00cd39..f34780b 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -31,8 +31,8 @@ off one run, under this rule, and written down before the run was paid for.
+ 
+ The run is `tr exp run experiments/routing.toml` on 2026-11-13; the interval beside a share is the compare block's
+ 95% CI of that arm's difference against `sonnet`, cluster bootstrap over the ten tickers. `sonnet` ran as
+-run_eecfdaec9f473e95 (analyses) and run_f64b188ffb43f1b7 (theses); `routed` as run_860aa731c8d62d56 and
+-run_eca20b351c6ad536; `cached` as run_6a07a6e553422781 and run_604705c1ea1ede7f. The $ row is each arm's `cost` on
++run_eecfdaec9f473e95 (analyses) and run_f64b188ffb43f1b7 (theses); `routed` as run_6a07a6e553422781 and
++run_604705c1ea1ede7f; `cached` as run_860aa731c8d62d56 and run_eca20b351c6ad536. The $ row is each arm's `cost` on
+ `tr usage --by arm` over its 40 ticker-days, both steps; p50 and p95 are the analyze step's on
+ `tr usage --by step --run <analysis run>`, in seconds.
+ 

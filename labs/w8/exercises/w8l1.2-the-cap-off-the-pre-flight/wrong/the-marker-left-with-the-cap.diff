@@ -1,0 +1,14 @@
+why: the right cap with the TODO(w8l1.2) marker still above it: the slot reads as unfinished
+expect: the TODO(w8l1.2) marker is still in the file
+before: GREEN (finisher's break pass)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -10,6 +10,7 @@
+ #            priced as one cache write and then cache reads
+ name = "routing"
+ model = "anthropic/claude-sonnet-5.5"
++# TODO(w8l1.2): the probe cap. Exercise w8l1.2 runs the pre-flight at it.
+ # The cap, read off the pre-flight at the probe cap of $0.01: the refusal names every arm's floor and the smallest
+ # whole cent that clears it, and the largest floor is the cached arm's, so the cap is that cent. A ceiling the run
+ # stays under, not a forecast of what it spends.

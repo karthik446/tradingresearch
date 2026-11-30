@@ -1,0 +1,23 @@
+why: the cap written in the cached arm's table, the top-level key left at the probe: the loader reads the top-level key only
+expect: is under the pre-flight floor of
+before: RED (author)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -10,10 +10,7 @@
+ #            priced as one cache write and then cache reads
+ name = "routing"
+ model = "anthropic/claude-sonnet-5.5"
+-# The cap, read off the pre-flight at the probe cap of $0.01: the refusal names every arm's floor and the smallest
+-# whole cent that clears it, and the largest floor is the cached arm's, so the cap is that cent. A ceiling the run
+-# stays under, not a forecast of what it spends.
+-max_usd_per_arm = 3.03
++max_usd_per_arm = 0.01
+ tickers = ["FAKEA", "FAKEB", "FAKEC", "FAKED", "FAKEE", "FAKEF", "FAKEG", "FAKEH", "FAKEI", "FAKEJ"]
+ sessions = ["2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13"]
+ graders = ["parsed", "claims_valid", "all_claims_valid", "inferences_grounded"]
+@@ -34,3 +31,4 @@
+ kind = "pipeline"
+ prompt = "analyze-3"
+ cache = "5m"
++max_usd_per_arm = 3.03

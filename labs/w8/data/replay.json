@@ -1,0 +1,2681 @@
+{
+ "note": "Invented replay of one `tr exp run experiments/routing.toml` over the lab's ten invented tickers and four sessions: no model was called, no run id is real, every number is made up to have the shape of a run. Keys are arm ROLES (baseline, routed, cached); fakea maps them to the config's arm names. The checks read a second replay of a different shape.",
+ "tickers": [
+  "FAKEA",
+  "FAKEB",
+  "FAKEC",
+  "FAKED",
+  "FAKEE",
+  "FAKEF",
+  "FAKEG",
+  "FAKEH",
+  "FAKEI",
+  "FAKEJ"
+ ],
+ "sessions": [
+  "2026-11-10",
+  "2026-11-11",
+  "2026-11-12",
+  "2026-11-13"
+ ],
+ "arms": {
+  "baseline": {
+   "analysis_run": "run_eecfdaec9f473e95",
+   "thesis_run": "run_f64b188ffb43f1b7",
+   "items": {
+    "FAKEA:2026-11-10": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 9403,
+      "tokens_in": 3174,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 445,
+      "cost": 0.016197,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5723,
+      "tokens_in": 1929,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 696,
+      "cost": 0.016227,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEA:2026-11-11": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 7910,
+      "tokens_in": 3074,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 507,
+      "cost": 0.016827,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4683,
+      "tokens_in": 1721,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 628,
+      "cost": 0.014583,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEA:2026-11-12": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 9912,
+      "tokens_in": 3279,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 474,
+      "cost": 0.016947,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5704,
+      "tokens_in": 1802,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 642,
+      "cost": 0.015036,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEA:2026-11-13": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 7851,
+      "tokens_in": 3415,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 491,
+      "cost": 0.01761,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5473,
+      "tokens_in": 1945,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 661,
+      "cost": 0.01575,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEB:2026-11-10": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 9957,
+      "tokens_in": 3242,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 412,
+      "cost": 0.015906,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5947,
+      "tokens_in": 1854,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 613,
+      "cost": 0.014757,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEB:2026-11-11": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 10605,
+      "tokens_in": 3443,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 430,
+      "cost": 0.016779,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6834,
+      "tokens_in": 1853,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 577,
+      "cost": 0.014214,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEB:2026-11-12": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 10414,
+      "tokens_in": 3343,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 412,
+      "cost": 0.016209,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5861,
+      "tokens_in": 1767,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 611,
+      "cost": 0.014466,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEB:2026-11-13": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 8606,
+      "tokens_in": 3212,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 461,
+      "cost": 0.016551,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4742,
+      "tokens_in": 1758,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 698,
+      "cost": 0.015744,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEC:2026-11-10": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 7993,
+      "tokens_in": 3328,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 434,
+      "cost": 0.016494,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4812,
+      "tokens_in": 1833,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 689,
+      "cost": 0.015834,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEC:2026-11-11": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 9025,
+      "tokens_in": 3104,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 543,
+      "cost": 0.017457,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6348,
+      "tokens_in": 1829,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 672,
+      "cost": 0.015567,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEC:2026-11-12": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 9487,
+      "tokens_in": 3477,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 455,
+      "cost": 0.017256,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6153,
+      "tokens_in": 1889,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 647,
+      "cost": 0.015372,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEC:2026-11-13": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 10231,
+      "tokens_in": 3228,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 417,
+      "cost": 0.015939,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5174,
+      "tokens_in": 1864,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 647,
+      "cost": 0.015297,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKED:2026-11-10": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 8707,
+      "tokens_in": 3279,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 454,
+      "cost": 0.016647,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4809,
+      "tokens_in": 1819,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 615,
+      "cost": 0.014682,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKED:2026-11-11": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 7905,
+      "tokens_in": 3467,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 535,
+      "cost": 0.018426,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5459,
+      "tokens_in": 1700,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 645,
+      "cost": 0.014775,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKED:2026-11-12": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 10201,
+      "tokens_in": 3226,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 435,
+      "cost": 0.016203,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4853,
+      "tokens_in": 1873,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 591,
+      "cost": 0.014484,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKED:2026-11-13": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 8526,
+      "tokens_in": 3094,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 412,
+      "cost": 0.015462,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4948,
+      "tokens_in": 1774,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 637,
+      "cost": 0.014877,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEE:2026-11-10": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 8938,
+      "tokens_in": 3408,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 515,
+      "cost": 0.017949,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6837,
+      "tokens_in": 1919,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 589,
+      "cost": 0.014592,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEE:2026-11-11": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 8180,
+      "tokens_in": 3066,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 549,
+      "cost": 0.017433,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5445,
+      "tokens_in": 1720,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 592,
+      "cost": 0.01404,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEE:2026-11-12": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 10732,
+      "tokens_in": 3388,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 520,
+      "cost": 0.017964,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5211,
+      "tokens_in": 1797,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 590,
+      "cost": 0.014241,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEE:2026-11-13": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 9094,
+      "tokens_in": 3402,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 411,
+      "cost": 0.016371,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6770,
+      "tokens_in": 1703,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 610,
+      "cost": 0.014259,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEF:2026-11-10": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 10850,
+      "tokens_in": 3429,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 527,
+      "cost": 0.018192,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4383,
+      "tokens_in": 1890,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 665,
+      "cost": 0.015645,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEF:2026-11-11": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 10810,
+      "tokens_in": 3092,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 532,
+      "cost": 0.017256,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5377,
+      "tokens_in": 1913,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 617,
+      "cost": 0.014994,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEF:2026-11-12": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 9612,
+      "tokens_in": 3138,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 522,
+      "cost": 0.017244,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4242,
+      "tokens_in": 1794,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 562,
+      "cost": 0.013812,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEF:2026-11-13": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 10618,
+      "tokens_in": 3179,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 466,
+      "cost": 0.016527,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5314,
+      "tokens_in": 1811,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 683,
+      "cost": 0.015678,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEG:2026-11-10": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 8293,
+      "tokens_in": 3359,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 487,
+      "cost": 0.017382,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4408,
+      "tokens_in": 1924,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 606,
+      "cost": 0.014862,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEG:2026-11-11": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 8749,
+      "tokens_in": 3364,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 531,
+      "cost": 0.018057,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5200,
+      "tokens_in": 1820,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 630,
+      "cost": 0.01491,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEG:2026-11-12": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 9860,
+      "tokens_in": 3199,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 437,
+      "cost": 0.016152,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6304,
+      "tokens_in": 1948,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 595,
+      "cost": 0.014769,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEG:2026-11-13": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 7557,
+      "tokens_in": 3180,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 512,
+      "cost": 0.01722,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6796,
+      "tokens_in": 1939,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 610,
+      "cost": 0.014967,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEH:2026-11-10": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 10573,
+      "tokens_in": 3441,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 498,
+      "cost": 0.017793,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5812,
+      "tokens_in": 1789,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 581,
+      "cost": 0.014082,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEH:2026-11-11": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 7318,
+      "tokens_in": 3116,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 504,
+      "cost": 0.016908,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6896,
+      "tokens_in": 1735,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 642,
+      "cost": 0.014835,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEH:2026-11-12": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 10899,
+      "tokens_in": 3300,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 535,
+      "cost": 0.017925,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5239,
+      "tokens_in": 1880,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 601,
+      "cost": 0.014655,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEH:2026-11-13": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 10614,
+      "tokens_in": 3133,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 443,
+      "cost": 0.016044,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4943,
+      "tokens_in": 1839,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 692,
+      "cost": 0.015897,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEI:2026-11-10": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 9728,
+      "tokens_in": 3111,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 511,
+      "cost": 0.016998,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6122,
+      "tokens_in": 1721,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 669,
+      "cost": 0.015198,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEI:2026-11-11": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 10524,
+      "tokens_in": 3058,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 514,
+      "cost": 0.016884,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6822,
+      "tokens_in": 1928,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 650,
+      "cost": 0.015534,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEI:2026-11-12": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 7492,
+      "tokens_in": 3359,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 544,
+      "cost": 0.018237,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6644,
+      "tokens_in": 1935,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 663,
+      "cost": 0.01575,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEI:2026-11-13": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 10072,
+      "tokens_in": 3451,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 550,
+      "cost": 0.018603,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4532,
+      "tokens_in": 1881,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 577,
+      "cost": 0.014298,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEJ:2026-11-10": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 7937,
+      "tokens_in": 3329,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 459,
+      "cost": 0.016872,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6329,
+      "tokens_in": 1932,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 688,
+      "cost": 0.016116,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEJ:2026-11-11": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 9614,
+      "tokens_in": 3390,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 546,
+      "cost": 0.01836,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5254,
+      "tokens_in": 1753,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 561,
+      "cost": 0.013674,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEJ:2026-11-12": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 10087,
+      "tokens_in": 3280,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 422,
+      "cost": 0.01617,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4311,
+      "tokens_in": 1744,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 659,
+      "cost": 0.015117,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEJ:2026-11-13": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 10086,
+      "tokens_in": 3407,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 547,
+      "cost": 0.018426,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4320,
+      "tokens_in": 1789,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 562,
+      "cost": 0.013797,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    }
+   }
+  },
+  "routed": {
+   "analysis_run": "run_860aa731c8d62d56",
+   "thesis_run": "run_eca20b351c6ad536",
+   "items": {
+    "FAKEA:2026-11-10": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 9300,
+      "tokens_in": 3421,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 528,
+      "cost": 0.006061,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 5317,
+      "tokens_in": 1746,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 592,
+      "cost": 0.014118,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEA:2026-11-11": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 6307,
+      "tokens_in": 3055,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 535,
+      "cost": 0.00573,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 6162,
+      "tokens_in": 1725,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 669,
+      "cost": 0.01521,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEA:2026-11-12": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 7711,
+      "tokens_in": 3161,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 425,
+      "cost": 0.005286,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 5524,
+      "tokens_in": 1926,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 669,
+      "cost": 0.015813,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEA:2026-11-13": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 8448,
+      "tokens_in": 3302,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 411,
+      "cost": 0.005357,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 6780,
+      "tokens_in": 1751,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 693,
+      "cost": 0.015648,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEB:2026-11-10": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 9424,
+      "tokens_in": 3411,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 463,
+      "cost": 0.005726,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 6219,
+      "tokens_in": 1854,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 644,
+      "cost": 0.015222,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEB:2026-11-11": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 9354,
+      "tokens_in": 3438,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 516,
+      "cost": 0.006018,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 4778,
+      "tokens_in": 1813,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 675,
+      "cost": 0.015564,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEB:2026-11-12": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 9726,
+      "tokens_in": 3390,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 474,
+      "cost": 0.00576,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 5174,
+      "tokens_in": 1834,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 588,
+      "cost": 0.014322,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEB:2026-11-13": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 5664,
+      "tokens_in": 3340,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 472,
+      "cost": 0.0057,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 6760,
+      "tokens_in": 1846,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 576,
+      "cost": 0.014178,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEC:2026-11-10": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 7689,
+      "tokens_in": 3286,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 474,
+      "cost": 0.005656,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 6077,
+      "tokens_in": 1789,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 596,
+      "cost": 0.014307,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEC:2026-11-11": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 14504,
+      "tokens_in": 3461,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 469,
+      "cost": 0.017418,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6603,
+      "tokens_in": 1787,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 679,
+      "cost": 0.015546,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEC:2026-11-12": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 8263,
+      "tokens_in": 3056,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 442,
+      "cost": 0.005266,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 5486,
+      "tokens_in": 1766,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 654,
+      "cost": 0.015108,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEC:2026-11-13": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 6965,
+      "tokens_in": 3476,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 548,
+      "cost": 0.006216,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 4549,
+      "tokens_in": 1852,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 580,
+      "cost": 0.014256,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKED:2026-11-10": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 5345,
+      "tokens_in": 3179,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 502,
+      "cost": 0.005689,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 5494,
+      "tokens_in": 1771,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 625,
+      "cost": 0.014688,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKED:2026-11-11": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 15673,
+      "tokens_in": 3057,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 516,
+      "cost": 0.016911,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6054,
+      "tokens_in": 1795,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 577,
+      "cost": 0.01404,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKED:2026-11-12": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 8503,
+      "tokens_in": 3083,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 508,
+      "cost": 0.005623,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 5176,
+      "tokens_in": 1870,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 633,
+      "cost": 0.015105,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKED:2026-11-13": {
+     "valid": 0,
+     "changed": true,
+     "analyze": {
+      "ms": 5866,
+      "tokens_in": 3136,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 476,
+      "cost": 0.005516,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 6848,
+      "tokens_in": 1922,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 565,
+      "cost": 0.014241,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEE:2026-11-10": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 14386,
+      "tokens_in": 3201,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 504,
+      "cost": 0.017163,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5950,
+      "tokens_in": 1735,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 619,
+      "cost": 0.01449,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEE:2026-11-11": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 6165,
+      "tokens_in": 3416,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 453,
+      "cost": 0.005681,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 6271,
+      "tokens_in": 1855,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 657,
+      "cost": 0.01542,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEE:2026-11-12": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 5960,
+      "tokens_in": 3454,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 445,
+      "cost": 0.005679,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 5366,
+      "tokens_in": 1881,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 562,
+      "cost": 0.014073,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEE:2026-11-13": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 8868,
+      "tokens_in": 3275,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 430,
+      "cost": 0.005425,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 6218,
+      "tokens_in": 1851,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 699,
+      "cost": 0.016038,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEF:2026-11-10": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 6456,
+      "tokens_in": 3474,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 495,
+      "cost": 0.005949,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 4501,
+      "tokens_in": 1866,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 576,
+      "cost": 0.014238,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEF:2026-11-11": {
+     "valid": 0,
+     "changed": true,
+     "analyze": {
+      "ms": 8184,
+      "tokens_in": 3070,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 462,
+      "cost": 0.00538,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 5750,
+      "tokens_in": 1860,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 665,
+      "cost": 0.015555,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEF:2026-11-12": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 5730,
+      "tokens_in": 3143,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 429,
+      "cost": 0.005288,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 5001,
+      "tokens_in": 1719,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 598,
+      "cost": 0.014127,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEF:2026-11-13": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 7340,
+      "tokens_in": 3395,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 520,
+      "cost": 0.005995,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 6086,
+      "tokens_in": 1846,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 620,
+      "cost": 0.014838,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEG:2026-11-10": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 7346,
+      "tokens_in": 3163,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 457,
+      "cost": 0.005448,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 6586,
+      "tokens_in": 1720,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 576,
+      "cost": 0.0138,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEG:2026-11-11": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 7448,
+      "tokens_in": 3372,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 549,
+      "cost": 0.006117,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 4688,
+      "tokens_in": 1805,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 594,
+      "cost": 0.014325,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEG:2026-11-12": {
+     "valid": 0,
+     "changed": true,
+     "analyze": {
+      "ms": 7378,
+      "tokens_in": 3087,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 486,
+      "cost": 0.005517,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 4946,
+      "tokens_in": 1851,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 679,
+      "cost": 0.015738,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEG:2026-11-13": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 5995,
+      "tokens_in": 3448,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 521,
+      "cost": 0.006053,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 5064,
+      "tokens_in": 1925,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 661,
+      "cost": 0.01569,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEH:2026-11-10": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 7741,
+      "tokens_in": 3431,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 533,
+      "cost": 0.006096,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 6262,
+      "tokens_in": 1756,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 693,
+      "cost": 0.015663,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEH:2026-11-11": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 6075,
+      "tokens_in": 3147,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 421,
+      "cost": 0.005252,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 4165,
+      "tokens_in": 1942,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 670,
+      "cost": 0.015876,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEH:2026-11-12": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 7781,
+      "tokens_in": 3177,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 549,
+      "cost": 0.005922,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 6340,
+      "tokens_in": 1845,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 565,
+      "cost": 0.01401,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEH:2026-11-13": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 6342,
+      "tokens_in": 3434,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 482,
+      "cost": 0.005844,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 6037,
+      "tokens_in": 1808,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 657,
+      "cost": 0.015279,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEI:2026-11-10": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 7669,
+      "tokens_in": 3350,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 544,
+      "cost": 0.00607,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 6408,
+      "tokens_in": 1763,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 663,
+      "cost": 0.015234,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEI:2026-11-11": {
+     "valid": 0,
+     "changed": true,
+     "analyze": {
+      "ms": 6425,
+      "tokens_in": 3321,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 481,
+      "cost": 0.005726,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 5412,
+      "tokens_in": 1822,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 652,
+      "cost": 0.015246,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEI:2026-11-12": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 7271,
+      "tokens_in": 3083,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 533,
+      "cost": 0.005748,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 5496,
+      "tokens_in": 1711,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 684,
+      "cost": 0.015393,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEI:2026-11-13": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 6711,
+      "tokens_in": 3352,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 454,
+      "cost": 0.005622,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 4580,
+      "tokens_in": 1725,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 566,
+      "cost": 0.013665,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEJ:2026-11-10": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 8444,
+      "tokens_in": 3367,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 488,
+      "cost": 0.005807,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 6276,
+      "tokens_in": 1741,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 582,
+      "cost": 0.013953,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEJ:2026-11-11": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 7494,
+      "tokens_in": 3197,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 458,
+      "cost": 0.005487,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 5128,
+      "tokens_in": 1947,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 638,
+      "cost": 0.015411,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEJ:2026-11-12": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 8813,
+      "tokens_in": 3139,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 529,
+      "cost": 0.005784,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 5147,
+      "tokens_in": 1895,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 655,
+      "cost": 0.01551,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEJ:2026-11-13": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 9583,
+      "tokens_in": 3451,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 523,
+      "cost": 0.006066,
+      "served": "anthropic/claude-haiku-5.5"
+     },
+     "thesis": {
+      "ms": 4522,
+      "tokens_in": 1834,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 641,
+      "cost": 0.015117,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    }
+   }
+  },
+  "cached": {
+   "analysis_run": "run_6a07a6e553422781",
+   "thesis_run": "run_604705c1ea1ede7f",
+   "items": {
+    "FAKEA:2026-11-10": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 7545,
+      "tokens_in": 3149,
+      "cache_write": 2880,
+      "cache_read": null,
+      "tokens_out": 547,
+      "cost": 0.019812,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5605,
+      "tokens_in": 1779,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 692,
+      "cost": 0.015717,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEA:2026-11-11": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 8309,
+      "tokens_in": 3187,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 559,
+      "cost": 0.01017,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5015,
+      "tokens_in": 1922,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 586,
+      "cost": 0.014556,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEA:2026-11-12": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 8733,
+      "tokens_in": 3366,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 464,
+      "cost": 0.009282,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5944,
+      "tokens_in": 1925,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 696,
+      "cost": 0.016215,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEA:2026-11-13": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 9081,
+      "tokens_in": 3137,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 550,
+      "cost": 0.009885,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5019,
+      "tokens_in": 1735,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 628,
+      "cost": 0.014625,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEB:2026-11-10": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 7154,
+      "tokens_in": 3461,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 500,
+      "cost": 0.010107,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5738,
+      "tokens_in": 1777,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 633,
+      "cost": 0.014826,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEB:2026-11-11": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 7398,
+      "tokens_in": 3198,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 492,
+      "cost": 0.009198,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6667,
+      "tokens_in": 1784,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 696,
+      "cost": 0.015792,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEB:2026-11-12": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 9566,
+      "tokens_in": 3158,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 436,
+      "cost": 0.008238,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6035,
+      "tokens_in": 1851,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 668,
+      "cost": 0.015573,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEB:2026-11-13": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 10408,
+      "tokens_in": 3053,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 427,
+      "cost": 0.007788,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4236,
+      "tokens_in": 1747,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 658,
+      "cost": 0.015111,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEC:2026-11-10": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 10047,
+      "tokens_in": 3115,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 427,
+      "cost": 0.007974,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5912,
+      "tokens_in": 1932,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 650,
+      "cost": 0.015546,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEC:2026-11-11": {
+     "valid": 0,
+     "changed": true,
+     "analyze": {
+      "ms": 9733,
+      "tokens_in": 3425,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 543,
+      "cost": 0.010644,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5840,
+      "tokens_in": 1804,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 644,
+      "cost": 0.015072,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEC:2026-11-12": {
+     "valid": 0,
+     "changed": true,
+     "analyze": {
+      "ms": 9686,
+      "tokens_in": 3386,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 461,
+      "cost": 0.009297,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6202,
+      "tokens_in": 1900,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 584,
+      "cost": 0.01446,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEC:2026-11-13": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 7413,
+      "tokens_in": 3237,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 467,
+      "cost": 0.00894,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5122,
+      "tokens_in": 1764,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 642,
+      "cost": 0.014922,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKED:2026-11-10": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 7222,
+      "tokens_in": 3186,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 507,
+      "cost": 0.009387,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6284,
+      "tokens_in": 1811,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 660,
+      "cost": 0.015333,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKED:2026-11-11": {
+     "valid": 0,
+     "changed": true,
+     "analyze": {
+      "ms": 7767,
+      "tokens_in": 3271,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 552,
+      "cost": 0.010317,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4183,
+      "tokens_in": 1707,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 599,
+      "cost": 0.014106,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKED:2026-11-12": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 7673,
+      "tokens_in": 3256,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 539,
+      "cost": 0.010077,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6060,
+      "tokens_in": 1762,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 638,
+      "cost": 0.014856,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKED:2026-11-13": {
+     "valid": 0,
+     "changed": true,
+     "analyze": {
+      "ms": 8918,
+      "tokens_in": 3185,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 492,
+      "cost": 0.009159,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6647,
+      "tokens_in": 1935,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 673,
+      "cost": 0.0159,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEE:2026-11-10": {
+     "valid": 0,
+     "changed": true,
+     "analyze": {
+      "ms": 9367,
+      "tokens_in": 3249,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 529,
+      "cost": 0.009906,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6498,
+      "tokens_in": 1884,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 655,
+      "cost": 0.015477,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEE:2026-11-11": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 7875,
+      "tokens_in": 3298,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 456,
+      "cost": 0.008958,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6369,
+      "tokens_in": 1765,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 658,
+      "cost": 0.015165,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEE:2026-11-12": {
+     "valid": 0,
+     "changed": true,
+     "analyze": {
+      "ms": 8116,
+      "tokens_in": 3421,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 438,
+      "cost": 0.009057,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5759,
+      "tokens_in": 1784,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 682,
+      "cost": 0.015582,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEE:2026-11-13": {
+     "valid": 0,
+     "changed": true,
+     "analyze": {
+      "ms": 7435,
+      "tokens_in": 3148,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 453,
+      "cost": 0.008463,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6222,
+      "tokens_in": 1705,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 695,
+      "cost": 0.01554,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEF:2026-11-10": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 7383,
+      "tokens_in": 3162,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 515,
+      "cost": 0.009435,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4774,
+      "tokens_in": 1751,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 642,
+      "cost": 0.014883,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEF:2026-11-11": {
+     "valid": 0,
+     "changed": true,
+     "analyze": {
+      "ms": 7496,
+      "tokens_in": 3268,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 521,
+      "cost": 0.009843,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6658,
+      "tokens_in": 1850,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 639,
+      "cost": 0.015135,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEF:2026-11-12": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 7234,
+      "tokens_in": 3224,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 497,
+      "cost": 0.009351,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5118,
+      "tokens_in": 1830,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 576,
+      "cost": 0.01413,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEF:2026-11-13": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 8206,
+      "tokens_in": 3342,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 469,
+      "cost": 0.009285,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6265,
+      "tokens_in": 1879,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 673,
+      "cost": 0.015732,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEG:2026-11-10": {
+     "valid": 0,
+     "changed": true,
+     "analyze": {
+      "ms": 7788,
+      "tokens_in": 3390,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 493,
+      "cost": 0.009789,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4153,
+      "tokens_in": 1793,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 581,
+      "cost": 0.014094,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEG:2026-11-11": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 7031,
+      "tokens_in": 3377,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 549,
+      "cost": 0.01059,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5322,
+      "tokens_in": 1806,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 638,
+      "cost": 0.014988,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEG:2026-11-12": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 8278,
+      "tokens_in": 3144,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 443,
+      "cost": 0.008301,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5136,
+      "tokens_in": 1950,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 647,
+      "cost": 0.015555,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEG:2026-11-13": {
+     "valid": 0,
+     "changed": true,
+     "analyze": {
+      "ms": 6919,
+      "tokens_in": 3445,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 486,
+      "cost": 0.009849,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4507,
+      "tokens_in": 1725,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 587,
+      "cost": 0.01398,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEH:2026-11-10": {
+     "valid": 0,
+     "changed": true,
+     "analyze": {
+      "ms": 8524,
+      "tokens_in": 3480,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 531,
+      "cost": 0.010629,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5881,
+      "tokens_in": 1947,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 586,
+      "cost": 0.014631,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEH:2026-11-11": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 10031,
+      "tokens_in": 3348,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 435,
+      "cost": 0.008793,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6056,
+      "tokens_in": 1715,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 692,
+      "cost": 0.015525,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEH:2026-11-12": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 6910,
+      "tokens_in": 3479,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 511,
+      "cost": 0.010326,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5259,
+      "tokens_in": 1709,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 671,
+      "cost": 0.015192,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEH:2026-11-13": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 7628,
+      "tokens_in": 3130,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 438,
+      "cost": 0.008184,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6121,
+      "tokens_in": 1728,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 649,
+      "cost": 0.014919,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEI:2026-11-10": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 8315,
+      "tokens_in": 3055,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 465,
+      "cost": 0.008364,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6282,
+      "tokens_in": 1927,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 587,
+      "cost": 0.014586,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEI:2026-11-11": {
+     "valid": 0,
+     "changed": false,
+     "analyze": {
+      "ms": 9966,
+      "tokens_in": 3178,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 413,
+      "cost": 0.007953,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4798,
+      "tokens_in": 1755,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 611,
+      "cost": 0.01443,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEI:2026-11-12": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 9044,
+      "tokens_in": 3172,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 442,
+      "cost": 0.00837,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4736,
+      "tokens_in": 1905,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 672,
+      "cost": 0.015795,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEI:2026-11-13": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 8683,
+      "tokens_in": 3131,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 497,
+      "cost": 0.009072,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4268,
+      "tokens_in": 1874,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 580,
+      "cost": 0.014322,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEJ:2026-11-10": {
+     "valid": 0,
+     "changed": true,
+     "analyze": {
+      "ms": 7766,
+      "tokens_in": 3208,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 464,
+      "cost": 0.008808,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 4316,
+      "tokens_in": 1875,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 569,
+      "cost": 0.01416,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEJ:2026-11-11": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 8276,
+      "tokens_in": 3285,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 426,
+      "cost": 0.008469,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5859,
+      "tokens_in": 1821,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 606,
+      "cost": 0.014553,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEJ:2026-11-12": {
+     "valid": 1,
+     "changed": true,
+     "analyze": {
+      "ms": 7655,
+      "tokens_in": 3237,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 426,
+      "cost": 0.008325,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 6474,
+      "tokens_in": 1820,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 609,
+      "cost": 0.014595,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    },
+    "FAKEJ:2026-11-13": {
+     "valid": 1,
+     "changed": false,
+     "analyze": {
+      "ms": 10235,
+      "tokens_in": 3350,
+      "cache_write": null,
+      "cache_read": 2880,
+      "tokens_out": 452,
+      "cost": 0.009054,
+      "served": "anthropic/claude-sonnet-5.5"
+     },
+     "thesis": {
+      "ms": 5127,
+      "tokens_in": 1794,
+      "cache_write": null,
+      "cache_read": null,
+      "tokens_out": 641,
+      "cost": 0.014997,
+      "served": "anthropic/claude-sonnet-5.5"
+     }
+    }
+   }
+  }
+ }
+}

@@ -1,0 +1,14 @@
+why: the run id as a positional argument: `tr grade` takes none, so the command the ADR names cannot be run
+expect: unrecognized arguments
+before: RED (author)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -47,6 +47,6 @@
+ floor is over the cap. `all_claims_valid` per arm is the run's own report. The $ per ticker-day row is
+ `tr usage --by arm` (its `cost` column over the arm's 40 items). The p50 and p95 rows are `tr usage --by step`
+ (its `p50` and `p95` columns, per item). `tr usage --by call` has no served-model column: which model served a
+-fallback call is read from the run's record, not from the usage table. The judge rows are `tr grade --judge` for the
++fallback call is read from the run's record, not from the usage table. The judge rows are `tr grade RUN_ID --judge` for the
+ sync column and `tr grade --judge --batch` for the batch column. The Anthropic price table the pre-flight prices
+ against: https://platform.claude.com/docs/en/about-claude/pricing

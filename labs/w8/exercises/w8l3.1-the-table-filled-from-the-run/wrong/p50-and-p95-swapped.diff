@@ -1,0 +1,18 @@
+why: the routed arm's p50 and p95 read off each other's rows: the median is not the tail, and a reader sizing a timeout off the p50 would be a second short every twentieth item
+expect: routed's p50 cell
+before: RED (W8B1Writer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index d00cd39..a901084 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -25,8 +25,8 @@ off one run, under this rule, and written down before the run was paid for.
+ |---|---|---|---|
+ | `all_claims_valid` | 0.725 | 0.750 [-0.075, 0.125] | 0.575 [-0.325, 0.000] |
+ | $ per ticker-day | 0.0320 | 0.0215 | 0.0245 |
+-| p50 latency per item (s) | 9.6 | 7.5 | 8.1 |
+-| p95 latency per item (s) | 10.8 | 14.4 | 10.0 |
++| p50 latency per item (s) | 9.6 | 14.4 | 8.1 |
++| p95 latency per item (s) | 10.8 | 7.5 | 10.0 |
+ | thesis changed | n/a | 0.525 | 0.475 |
+ 
+ The run is `tr exp run experiments/routing.toml` on 2026-11-13; the interval beside a share is the compare block's

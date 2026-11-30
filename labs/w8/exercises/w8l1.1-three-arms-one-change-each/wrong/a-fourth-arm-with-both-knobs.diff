@@ -1,0 +1,17 @@
+why: a fourth arm that routes and caches at once: a difference in its numbers has two causes
+expect: expected each arm after the baseline to differ in exactly one of
+before: RED (finisher's break pass)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -33,3 +33,10 @@
+ kind = "pipeline"
+ prompt = "analyze-3"
+ cache = "5m"
++
++[[arms]]
++name = "routed-cached"
++kind = "pipeline"
++prompt = "analyze-3"
++route = { analyze = "anthropic/claude-haiku-5.5", fallback = "anthropic/claude-sonnet-5.5" }
++cache = "5m"

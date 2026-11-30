@@ -1,0 +1,15 @@
+why: the latency percentiles read off the arm view, which prints a mean latency and no percentiles
+expect: `tr usage --by arm` has no `p50` column
+before: RED (author)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -45,7 +45,7 @@
+ 
+ **Readings.** The run is `tr exp run experiments/routing.toml`; it refuses before its first call when any arm's
+ floor is over the cap. `all_claims_valid` per arm is the run's own report. The $ per ticker-day row is
+-`tr usage --by arm` (its `cost` column over the arm's 40 items). The p50 and p95 rows are `tr usage --by step`
++`tr usage --by arm` (its `cost` column over the arm's 40 items). The p50 and p95 rows are `tr usage --by arm`
+ (its `p50` and `p95` columns, per item). `tr usage --by call` has no served-model column: which model served a
+ fallback call is read from the run's record, not from the usage table. The judge rows are `tr grade --judge` for the
+ sync column and `tr grade --judge --batch` for the batch column. The Anthropic price table the pre-flight prices

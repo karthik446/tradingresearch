@@ -1,0 +1,27 @@
+why: a fourth column for an arm the config does not have: a reading the run will never fill
+expect: expected one column per arm and no other
+before: GREEN (finisher's break pass)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -21,13 +21,13 @@
+ the arm is as good: it is a recommendation that the config's model can leave the analyze step on these items, read
+ off one run, under this rule, and written down before the run was paid for.
+ 
+-| metric | sonnet | routed | cached |
+-|---|---|---|---|
+-| `all_claims_valid` | awaiting experiment | awaiting experiment | awaiting experiment |
+-| $ per ticker-day | awaiting experiment | awaiting experiment | awaiting experiment |
+-| p50 latency per item (s) | awaiting experiment | awaiting experiment | awaiting experiment |
+-| p95 latency per item (s) | awaiting experiment | awaiting experiment | awaiting experiment |
+-| thesis changed | n/a | awaiting experiment | awaiting experiment |
++| metric | sonnet | routed | cached | haiku |
++|---|---|---|---|---|
++| `all_claims_valid` | awaiting experiment | awaiting experiment | awaiting experiment | awaiting experiment |
++| $ per ticker-day | awaiting experiment | awaiting experiment | awaiting experiment | awaiting experiment |
++| p50 latency per item (s) | awaiting experiment | awaiting experiment | awaiting experiment | awaiting experiment |
++| p95 latency per item (s) | awaiting experiment | awaiting experiment | awaiting experiment | awaiting experiment |
++| thesis changed | n/a | awaiting experiment | awaiting experiment | awaiting experiment |
+ 
+ | judge | sync | batch |
+ |---|---|---|

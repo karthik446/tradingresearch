@@ -1,0 +1,15 @@
+why: the chapter's real tickers instead of the lab's invented ones: no context or headlines exist for them, so nothing stages
+expect: expected ten or more of the lab's invented tickers
+before: RED (finisher's break pass)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -13,7 +13,7 @@
+ # TODO(w8l1.2): the probe cap. Exercise w8l1.2 runs the pre-flight at it, reads every arm's floor off the refusal and
+ # sets the cap from that, not from a design note.
+ max_usd_per_arm = 0.01
+-tickers = ["FAKEA", "FAKEB", "FAKEC", "FAKED", "FAKEE", "FAKEF", "FAKEG", "FAKEH", "FAKEI", "FAKEJ"]
++tickers = ["AAPL", "MSFT", "NVDA", "AMZN", "GOOGL", "META", "TSLA", "JPM", "XOM", "UNH"]
+ sessions = ["2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13"]
+ graders = ["parsed", "claims_valid", "all_claims_valid", "inferences_grounded"]
+ 

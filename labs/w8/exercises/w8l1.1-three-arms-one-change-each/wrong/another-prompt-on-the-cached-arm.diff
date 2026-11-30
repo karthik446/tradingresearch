@@ -1,0 +1,13 @@
+why: the cached arm on analyze-2: fixed arms share one dataset, so the loader refuses a mix of headline and no-headline prompts
+expect: show headlines and the others do not
+before: RED (author)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -31,5 +31,5 @@
+ [[arms]]
+ name = "cached"
+ kind = "pipeline"
+-prompt = "analyze-3"
++prompt = "analyze-2"
+ cache = "5m"

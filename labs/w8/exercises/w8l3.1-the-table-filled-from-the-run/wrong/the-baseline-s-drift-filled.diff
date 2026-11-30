@@ -1,0 +1,16 @@
+why: the baseline's thesis-changed cell filled with the routed pair's drift: the drift is measured against the baseline, and the baseline against itself changes nothing
+expect: nothing drifts against itself
+before: RED (W8B1Writer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index d00cd39..f781704 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -27,7 +27,7 @@ off one run, under this rule, and written down before the run was paid for.
+ | $ per ticker-day | 0.0320 | 0.0215 | 0.0245 |
+ | p50 latency per item (s) | 9.6 | 7.5 | 8.1 |
+ | p95 latency per item (s) | 10.8 | 14.4 | 10.0 |
+-| thesis changed | n/a | 0.525 | 0.475 |
++| thesis changed | 0.525 | 0.525 | 0.475 |
+ 
+ The run is `tr exp run experiments/routing.toml` on 2026-11-13; the interval beside a share is the compare block's
+ 95% CI of that arm's difference against `sonnet`, cluster bootstrap over the ten tickers. `sonnet` ran as

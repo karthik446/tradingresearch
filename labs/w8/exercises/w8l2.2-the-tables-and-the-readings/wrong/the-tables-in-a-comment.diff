@@ -1,0 +1,22 @@
+why: both tables inside an HTML comment, to be uncommented after the run: a comment is not part of the record
+expect: expected the routing comparison table
+before: RED (finisher's break pass)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -21,6 +21,7 @@
+ the arm is as good: it is a recommendation that the config's model can leave the analyze step on these items, read
+ off one run, under this rule, and written down before the run was paid for.
+ 
++<!-- filled in after the run:
+ | metric | sonnet | routed | cached |
+ |---|---|---|---|
+ | `all_claims_valid` | awaiting experiment | awaiting experiment | awaiting experiment |
+@@ -34,6 +35,7 @@
+ | cost per call ($) | awaiting run | awaiting run |
+ | turnaround (s) | awaiting run | n/a |
+ | cost per day at 10x shortlist ($) | awaiting run | awaiting run |
++-->
+ 
+ The batch column's turnaround stays n/a: a batch is collected when it is complete, and this run does not wait for one
+ (chapter week 8 section 5).

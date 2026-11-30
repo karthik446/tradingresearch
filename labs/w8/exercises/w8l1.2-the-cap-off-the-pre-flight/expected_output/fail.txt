@@ -1,0 +1,6 @@
+FAIL w8l1.2 (try 1): The cap off the pre-flight
+  max_usd_per_arm $0.01 is under the pre-flight floor of 3 arm(s) (arm `sonnet`: floor $2.978320;
+  arm `routed`: floor $1.389460; arm `cached`: floor $3.022920): `tr exp run` would exit 2 before
+  its first call; expected a cap no arm's floor is over
+  hint 1 unlocks after 2 failed runs; hint 2 unlocks after 5 failed runs; the solution unlocks after
+  10 failed runs or when the check is green

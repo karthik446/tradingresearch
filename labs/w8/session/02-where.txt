@@ -1,0 +1,4 @@
+lab
+?? experiments/routing.toml
+<sha> lab: week 8 base (week-8-start)
+<sha> the repo as you cloned it (capture scratch copy)

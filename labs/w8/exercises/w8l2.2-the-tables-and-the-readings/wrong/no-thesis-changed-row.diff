@@ -1,0 +1,14 @@
+why: the thesis-changed row left out: the one reading that says whether the cheaper step changed what the thesis said
+expect: no table row for thesis changed
+before: RED (author)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -27,7 +27,6 @@
+ | $ per ticker-day | awaiting experiment | awaiting experiment | awaiting experiment |
+ | p50 latency per item (s) | awaiting experiment | awaiting experiment | awaiting experiment |
+ | p95 latency per item (s) | awaiting experiment | awaiting experiment | awaiting experiment |
+-| thesis changed | n/a | awaiting experiment | awaiting experiment |
+ 
+ | judge | sync | batch |
+ |---|---|---|

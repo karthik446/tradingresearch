@@ -1,0 +1,14 @@
+why: the routed arm without kind = "pipeline": an analyze arm has one step and no route; the loader refuses it
+expect: only a pipeline arm
+before: RED (author)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -24,7 +24,6 @@
+ 
+ [[arms]]
+ name = "routed"
+-kind = "pipeline"
+ prompt = "analyze-3"
+ route = { analyze = "anthropic/claude-haiku-5.5", fallback = "anthropic/claude-sonnet-5.5" }
+ 

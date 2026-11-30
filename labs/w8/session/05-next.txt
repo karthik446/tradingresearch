@@ -1,0 +1,4 @@
+committed `lab w8l1.1: green`: experiments/routing.toml
+exercise w8l1.2: The cap off the pre-flight
+edit: experiments/routing.toml (no stub for this one: you keep working on your own file)
+then: tr lab verify

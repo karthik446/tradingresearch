@@ -1,0 +1,16 @@
+why: the routed arm's share with the cached pair's interval beside it: an interval belongs to one comparison, and a share with another pair's bounds misreports the rule's input
+expect: routed's interval
+before: RED (W8B1Writer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index d00cd39..cd43613 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -23,7 +23,7 @@ off one run, under this rule, and written down before the run was paid for.
+ 
+ | metric | sonnet | routed | cached |
+ |---|---|---|---|
+-| `all_claims_valid` | 0.725 | 0.750 [-0.075, 0.125] | 0.575 [-0.325, 0.000] |
++| `all_claims_valid` | 0.725 | 0.750 [-0.325, 0.000] | 0.575 [-0.325, 0.000] |
+ | $ per ticker-day | 0.0320 | 0.0215 | 0.0245 |
+ | p50 latency per item (s) | 9.6 | 7.5 | 8.1 |
+ | p95 latency per item (s) | 10.8 | 14.4 | 10.0 |

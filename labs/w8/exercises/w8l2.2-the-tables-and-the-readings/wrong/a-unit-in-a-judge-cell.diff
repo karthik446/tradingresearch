@@ -1,0 +1,15 @@
+why: a guess with a unit in a judge cell: not a number and not a wait
+expect: expected 'awaiting run'
+before: RED (author)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -32,7 +32,7 @@
+ | judge | sync | batch |
+ |---|---|---|
+ | cost per call ($) | awaiting run | awaiting run |
+-| turnaround (s) | awaiting run | n/a |
++| turnaround (s) | ~2 h | n/a |
+ | cost per day at 10x shortlist ($) | awaiting run | awaiting run |
+ 
+ The batch column's turnaround stays n/a: a batch is collected when it is complete, and this run does not wait for one

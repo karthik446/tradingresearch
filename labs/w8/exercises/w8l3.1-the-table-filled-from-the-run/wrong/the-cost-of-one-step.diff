@@ -1,0 +1,16 @@
+why: the $ row read off the analyze step's $/item alone: the thesis step is the other half of a ticker-day's spend, and the row's name is per ticker-day, not per analyze call
+expect: $ per ticker-day cell
+before: RED (W8B1Writer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index d00cd39..0ee32ed 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -24,7 +24,7 @@ off one run, under this rule, and written down before the run was paid for.
+ | metric | sonnet | routed | cached |
+ |---|---|---|---|
+ | `all_claims_valid` | 0.725 | 0.750 [-0.075, 0.125] | 0.575 [-0.325, 0.000] |
+-| $ per ticker-day | 0.0320 | 0.0215 | 0.0245 |
++| $ per ticker-day | 0.0171 | 0.0066 | 0.0095 |
+ | p50 latency per item (s) | 9.6 | 7.5 | 8.1 |
+ | p95 latency per item (s) | 10.8 | 14.4 | 10.0 |
+ | thesis changed | n/a | 0.525 | 0.475 |

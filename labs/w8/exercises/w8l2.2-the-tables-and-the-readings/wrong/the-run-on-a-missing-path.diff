@@ -1,0 +1,15 @@
+why: `tr exp run routing.toml`, a path that does not exist from the repo root: the command parses and then fails to open the file
+expect: expected `tr exp run experiments/routing.toml` among them
+before: GREEN (finisher's break pass)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -43,7 +43,7 @@
+ **Consequences.** None yet: the arms, the cap and the rule are committed before the run; what the run changes is
+ written here after it, beside its run id.
+ 
+-**Readings.** The run is `tr exp run experiments/routing.toml`; it refuses before its first call when any arm's
++**Readings.** The run is `tr exp run routing.toml`; it refuses before its first call when any arm's
+ floor is over the cap. `all_claims_valid` per arm is the run's own report. The $ per ticker-day row is
+ `tr usage --by arm` (its `cost` column over the arm's 40 items). The p50 and p95 rows are `tr usage --by step`
+ (its `p50` and `p95` columns, per item). `tr usage --by call` has no served-model column: which model served a

@@ -1,0 +1,17 @@
+why: both tables and the readings written and the TODO(w8l2.2) slot comment left above them: a marker that says the work is still to do, on a record that is handed over as done
+expect: the TODO(w8l2.2) comment is still in the file
+before: GREEN (finisher's break pass)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 5f92624..71996d1 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -21,6 +21,9 @@ at m = 0.15 is at most 40); a larger ψ the run cannot settle, and that is a fin
+ the arm is as good: it is a recommendation that the config's model can leave the analyze step on these items, read
+ off one run, under this rule, and written down before the run was paid for.
+ 
++<!-- TODO(w8l2.2): the routing comparison table (one column per arm, one row per reading) and the judge sync/batch
++table here, every cell awaiting the run; then the readings each number will come from, each a `tr ...` command. -->
++
+ | metric | sonnet | routed | cached |
+ |---|---|---|---|
+ | `all_claims_valid` | awaiting experiment | awaiting experiment | awaiting experiment |

@@ -1,0 +1,16 @@
+why: the routed arm's thesis-changed cell holds the drift line's upper bound: the cell is the changed share, the interval's end is how far it might reach
+expect: routed's thesis-changed cell
+before: RED (W8B1Writer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index d00cd39..b101c71 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -27,7 +27,7 @@ off one run, under this rule, and written down before the run was paid for.
+ | $ per ticker-day | 0.0320 | 0.0215 | 0.0245 |
+ | p50 latency per item (s) | 9.6 | 7.5 | 8.1 |
+ | p95 latency per item (s) | 10.8 | 14.4 | 10.0 |
+-| thesis changed | n/a | 0.525 | 0.475 |
++| thesis changed | n/a | 0.675 | 0.475 |
+ 
+ The run is `tr exp run experiments/routing.toml` on 2026-11-13; the interval beside a share is the compare block's
+ 95% CI of that arm's difference against `sonnet`, cluster bootstrap over the ten tickers. `sonnet` ran as

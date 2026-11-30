@@ -1,0 +1,95 @@
+{
+  "_note": "Three invented headlines per New York day, 2026-11-09 to 2026-11-13, stored for every ticker of the learner's config with {company} replaced by the ticker's invented name (FakeA Corp ... FakeJ Corp). The lab's sessions are Tuesday 11-10 to Friday 11-13: a session's news window opens at the previous session's close, so Monday's file must exist too. Nothing here was ever published.",
+  "headlines": [
+    {
+      "day": "2026-11-09",
+      "hour_utc": 13,
+      "source": "labwire",
+      "text": "{company} opens a second assembly line for its warehouse robots"
+    },
+    {
+      "day": "2026-11-09",
+      "hour_utc": 14,
+      "source": "example-securities",
+      "text": "{company} names a new chief financial officer as the current one retires"
+    },
+    {
+      "day": "2026-11-09",
+      "hour_utc": 15,
+      "source": "labwire",
+      "text": "Example Securities keeps its {company} rating at hold after the quarter"
+    },
+    {
+      "day": "2026-11-10",
+      "hour_utc": 13,
+      "source": "labwire",
+      "text": "{company} reports quarterly revenue in line with its own guidance"
+    },
+    {
+      "day": "2026-11-10",
+      "hour_utc": 14,
+      "source": "example-securities",
+      "text": "A supplier of {company} says lead times for sensor modules are back to normal"
+    },
+    {
+      "day": "2026-11-10",
+      "hour_utc": 15,
+      "source": "labwire",
+      "text": "{company} shares move on volume after the earnings call"
+    },
+    {
+      "day": "2026-11-11",
+      "hour_utc": 13,
+      "source": "labwire",
+      "text": "{company} signs a three-year supply agreement with a European logistics group"
+    },
+    {
+      "day": "2026-11-11",
+      "hour_utc": 14,
+      "source": "example-securities",
+      "text": "Analysts at Example Securities trim their {company} price target to $108"
+    },
+    {
+      "day": "2026-11-11",
+      "hour_utc": 15,
+      "source": "labwire",
+      "text": "{company} schedules its annual shareholder meeting for December"
+    },
+    {
+      "day": "2026-11-12",
+      "hour_utc": 13,
+      "source": "labwire",
+      "text": "{company} recalls a batch of charging docks and says the cost is immaterial"
+    },
+    {
+      "day": "2026-11-12",
+      "hour_utc": 14,
+      "source": "example-securities",
+      "text": "{company} is added to a mid-cap index at the next rebalance"
+    },
+    {
+      "day": "2026-11-12",
+      "hour_utc": 15,
+      "source": "labwire",
+      "text": "A regional distributor expands its {company} service network"
+    },
+    {
+      "day": "2026-11-13",
+      "hour_utc": 13,
+      "source": "labwire",
+      "text": "{company} says a software update cut fleet downtime by a tenth in field trials"
+    },
+    {
+      "day": "2026-11-13",
+      "hour_utc": 14,
+      "source": "example-securities",
+      "text": "{company} completes the buyback announced in the spring"
+    },
+    {
+      "day": "2026-11-13",
+      "hour_utc": 15,
+      "source": "labwire",
+      "text": "Example Securities notes {company} inventory days fell for a third quarter"
+    }
+  ]
+}

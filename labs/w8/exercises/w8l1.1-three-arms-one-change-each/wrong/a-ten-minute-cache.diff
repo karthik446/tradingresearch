@@ -1,0 +1,21 @@
+why: cache = "10m": the shipped loader refuses a TTL that is not 5m or 1h before any spend
+expect: must be one of '5m', '1h'
+before: RED (author)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -6,7 +6,7 @@
+ #   routed   the analyze step on anthropic/claude-haiku-5.5, the thesis step still on the baseline model; the
+ #            baseline model is the fallback when Haiku's retries are spent, so a fallback is a counted fact of the
+ #            run, not a silent swap
+-#   cached   the baseline with a 5-minute cache breakpoint on the system prompt (cache = "5m"): the same tokens,
++#   cached   the baseline with a 5-minute cache breakpoint on the system prompt (cache = "10m"): the same tokens,
+ #            priced as one cache write and then cache reads
+ name = "routing"
+ model = "anthropic/claude-sonnet-5.5"
+@@ -32,4 +32,4 @@
+ name = "cached"
+ kind = "pipeline"
+ prompt = "analyze-3"
+-cache = "5m"
++cache = "10m"

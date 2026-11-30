@@ -1,0 +1,15 @@
+why: the cap nudged to $3.10 in the config (still within the pre-flight's slack) and the ADR left at $3.03: the pre-registration names a cap the run does not have
+expect: expected max_usd_per_arm
+before: RED (finisher's break pass)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -13,7 +13,7 @@
+ # The cap, read off the pre-flight at the probe cap of $0.01: the refusal names every arm's floor and the smallest
+ # whole cent that clears it, and the largest floor is the cached arm's, so the cap is that cent. A ceiling the run
+ # stays under, not a forecast of what it spends.
+-max_usd_per_arm = 3.03
++max_usd_per_arm = 3.10
+ tickers = ["FAKEA", "FAKEB", "FAKEC", "FAKED", "FAKEE", "FAKEF", "FAKEG", "FAKEH", "FAKEI", "FAKEJ"]
+ sessions = ["2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13"]
+ graders = ["parsed", "claims_valid", "all_claims_valid", "inferences_grounded"]

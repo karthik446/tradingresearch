@@ -1,0 +1,16 @@
+why: the pre-registration's margin rewritten to 0.20 after the run while the Result still applies 0.15: the rule applied must be the rule registered, and the registered one is now a different number
+expect: pre-registration's margin
+before: RED (W8B1Writer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 21d4e8a..1e034b5 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -14,7 +14,7 @@ holds the three arms that would measure them, on the lab's ten invented tickers
+ - `cached`: the baseline with a 5-minute cache breakpoint on the system prompt (`cache = "5m"`).
+ 
+ **Pre-registration.** The metric is `all_claims_valid`, scored by the config's graders on every item. The rule is
+-`NoWorseThan("all_claims_valid", margin=0.15, bound="ci_lower")` for `routed` against `sonnet` and for `cached`
++`NoWorseThan("all_claims_valid", margin=0.20, bound="ci_lower")` for `routed` against `sonnet` and for `cached`
+ against `sonnet`, over 40 items per arm (10 tickers x 4 sessions), under a cap of $3.03 per arm, the smallest whole
+ cent that clears every arm's pre-flight floor. The test is sized for a discordant-pair rate ψ ≤ 0.14 (6.19ψ/m² items
+ at m = 0.15 is at most 40); a larger ψ the run cannot settle, and that is a finding too. A pass is not a proof that

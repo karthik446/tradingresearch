@@ -1,0 +1,16 @@
+why: one option listed: a record of a decision with nothing it was decided against
+expect: expected two or more
+before: RED (author)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -9,9 +9,6 @@
+ 
+ **Options considered.**
+ - `sonnet`: both steps on the config's model, no cache; the baseline the other two are read against.
+-- `routed`: the analyze step on anthropic/claude-haiku-5.5, the thesis step on the config's model, the config's model
+-  as the fallback when Haiku's retries are spent.
+-- `cached`: the baseline with a 5-minute cache breakpoint on the system prompt (`cache = "5m"`).
+ 
+ **Pre-registration.** The metric is `all_claims_valid`, scored by the config's graders on every item. The rule is
+ `NoWorseThan("all_claims_valid", margin=0.15, bound="ci_lower")` for `routed` against `sonnet` and for `cached`

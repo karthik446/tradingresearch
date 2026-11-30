@@ -1,0 +1,15 @@
+why: a cent beyond a quarter above the largest floor: the check reads it as a number not taken from the pre-flight
+expect: more than a quarter above the largest pre-flight floor
+before: RED (author)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -13,7 +13,7 @@
+ # The cap, read off the pre-flight at the probe cap of $0.01: the refusal names every arm's floor and the smallest
+ # whole cent that clears it, and the largest floor is the cached arm's, so the cap is that cent. A ceiling the run
+ # stays under, not a forecast of what it spends.
+-max_usd_per_arm = 3.03
++max_usd_per_arm = 3.78
+ tickers = ["FAKEA", "FAKEB", "FAKEC", "FAKED", "FAKEE", "FAKEF", "FAKEG", "FAKEH", "FAKEI", "FAKEJ"]
+ sessions = ["2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13"]
+ graders = ["parsed", "claims_valid", "all_claims_valid", "inferences_grounded"]

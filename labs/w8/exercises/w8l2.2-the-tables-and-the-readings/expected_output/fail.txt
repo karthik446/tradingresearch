@@ -1,0 +1,5 @@
+FAIL w8l2.2 (try 1): The tables and the readings
+  no table with a column per arm ['sonnet', 'routed', 'cached']; expected the routing comparison
+  table, one column each
+  hint 1 unlocks after 2 failed runs; hint 2 unlocks after 5 failed runs; the solution unlocks after
+  10 failed runs or when the check is green

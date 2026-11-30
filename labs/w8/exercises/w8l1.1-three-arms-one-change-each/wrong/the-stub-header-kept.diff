@@ -1,0 +1,26 @@
+why: the arms written, the stub's header left: no arm is named above the tables
+expect: name no arm
+before: RED (author)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -1,13 +1,9 @@
+-# Week 8: the routing experiment (chapter week 8 sections 2, 3 and 7) on the lab's ten invented tickers and four
+-# sessions (labs/w8/data), forty ticker-days per arm, pipeline arms (analyze, then a thesis in memory) on one prompt
+-# and one thesis model, so each arm differs from the baseline in exactly one thing. Nothing here is a real ticker or
+-# a real day's news.
+-#   sonnet   the baseline the other two are read against: both steps on the config's model, no cache
+-#   routed   the analyze step on anthropic/claude-haiku-5.5, the thesis step still on the baseline model; the
+-#            baseline model is the fallback when Haiku's retries are spent, so a fallback is a counted fact of the
+-#            run, not a silent swap
+-#   cached   the baseline with a 5-minute cache breakpoint on the system prompt (cache = "5m"): the same tokens,
+-#            priced as one cache write and then cache reads
++# TODO(w8l1.1): write the [[arms]] tables under the keys below: a plain baseline first, then a routed arm and a cached
++# arm that each change one thing against it (chapter week 8 sections 2, 3 and 7); then rewrite this header so it
++# names each arm beside the one thing it changes, the baseline as what the others are read against.
++# Week 8: the routing experiment on the lab's ten invented tickers and four sessions (labs/w8/data), forty
++# ticker-days per arm, pipeline arms (analyze, then a thesis in memory) on one prompt. The keys are set; the arms are
++# yours. Nothing here is a real ticker or a real day's news.
+ name = "routing"
+ model = "anthropic/claude-sonnet-5.5"
+ # TODO(w8l1.2): the probe cap. Exercise w8l1.2 runs the pre-flight at it, reads every arm's floor off the refusal and

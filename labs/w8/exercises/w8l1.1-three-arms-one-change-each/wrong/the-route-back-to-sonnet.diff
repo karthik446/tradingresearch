@@ -1,0 +1,15 @@
+why: route.analyze = the baseline model: a route table that moves nothing, the two arms are the same experiment
+expect: expected one whose analyze step runs on a model other than
+before: RED (author)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -26,7 +26,7 @@
+ name = "routed"
+ kind = "pipeline"
+ prompt = "analyze-3"
+-route = { analyze = "anthropic/claude-haiku-5.5", fallback = "anthropic/claude-sonnet-5.5" }
++route = { analyze = "anthropic/claude-sonnet-5.5", fallback = "anthropic/claude-sonnet-5.5" }
+ 
+ [[arms]]
+ name = "cached"

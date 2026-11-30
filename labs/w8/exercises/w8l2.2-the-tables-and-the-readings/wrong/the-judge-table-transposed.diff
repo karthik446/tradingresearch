@@ -1,0 +1,22 @@
+why: the judge table with sync and batch as rows and the readings as columns: the shipped suite reads sync and batch as columns
+expect: expected the judge table
+before: RED (finisher's break pass)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -29,11 +29,10 @@
+ | p95 latency per item (s) | awaiting experiment | awaiting experiment | awaiting experiment |
+ | thesis changed | n/a | awaiting experiment | awaiting experiment |
+ 
+-| judge | sync | batch |
+-|---|---|---|
+-| cost per call ($) | awaiting run | awaiting run |
+-| turnaround (s) | awaiting run | n/a |
+-| cost per day at 10x shortlist ($) | awaiting run | awaiting run |
++| reading | cost per call ($) | turnaround (s) | cost per day at 10x shortlist ($) |
++|---|---|---|---|
++| sync | awaiting run | awaiting run | awaiting run |
++| batch | awaiting run | n/a | awaiting run |
+ 
+ The batch column's turnaround stays n/a: a batch is collected when it is complete, and this run does not wait for one
+ (chapter week 8 section 5).

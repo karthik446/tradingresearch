@@ -1,0 +1,16 @@
+why: the diff of the compare block quoted as the bound the rule applied: the rule reads the interval's lower end, the point estimate is what the interval is around
+expect: lower bound
+before: RED (W8B1Writer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 21d4e8a..28b224e 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -45,7 +45,7 @@ run_eca20b351c6ad536; `cached` as run_6a07a6e553422781 and run_604705c1ea1ede7f.
+ The batch column's turnaround stays n/a: a batch is collected when it is complete, and this run does not wait for one
+ (chapter week 8 section 5).
+ 
+-**Result.** The registered rule passes, applied by hand: the lower bound of `routed` against `sonnet` is -0.075,
++**Result.** The registered rule passes, applied by hand: the lower bound of `routed` against `sonnet` is +0.025,
+ above the margin line of -0.15 (margin 0.15 on `all_claims_valid`). The pass is not a proof. ψ for the `routed`
+ pair, counted from the per-item scores, is 7 of 40 (0.175): 3 items valid only under `sonnet`, 4 only under
+ `routed`, against the 0.14 the 40 items were sized for, so the interval is wider than the plan allowed for. The

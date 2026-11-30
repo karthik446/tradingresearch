@@ -1,0 +1,15 @@
+why: the batch's turnaround promised: a batch is collected when complete, this run does not wait for one, so it stays unmeasured (chapter week 8 section 5)
+expect: expected n/a: a batch is
+before: RED (author)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -32,7 +32,7 @@
+ | judge | sync | batch |
+ |---|---|---|
+ | cost per call ($) | awaiting run | awaiting run |
+-| turnaround (s) | awaiting run | n/a |
++| turnaround (s) | awaiting run | awaiting run |
+ | cost per day at 10x shortlist ($) | awaiting run | awaiting run |
+ 
+ The batch column's turnaround stays n/a: a batch is collected when it is complete, and this run does not wait for one

@@ -1,0 +1,24 @@
+PASS w8l2.1: The pre-registration
+observe: python labs/w8/tools/observe.py adr
+  | docs/adr/ADR-011-model-routing.md: 31 lines; first line "# ADR-011: the analyze step's model,
+  | read off a routing experiment (lab)"
+  |   **Status:**               present
+  |   **Options considered.**   present
+  |   **Pre-registration        present
+  |   **Decision.**             present
+  |   **Consequences.**         present
+  |   **Readings.**             present
+  |   options listed: 3 (the record needs two or more)
+
+  | the pre-registration paragraph (747 chars), its numbers beside the config's:
+  |   all_claims_valid named: True; NoWorseThan named: True; margin: 0.15
+  |   items per arm: config 40, named True; cap: config $3.03, named True
+  |   sizing at margin 0.15 on 40 items: covers ψ <= 0.1454 one-sided (6.19ψ/m²), ψ <= 0.1146 two-
+  | sided (7.85ψ/m²)
+  |   the paragraph says it is sized for ψ <= 0.14
+
+  | no routing table with the columns ['cached', 'routed', 'sonnet']
+  | no judge table with the columns ['batch', 'sync']
+
+  | 0 backticked `tr ...` mention(s), through the shipped parser:
+next: `tr lab next` commits it and moves on; `tr lab solution` shows the reference to compare

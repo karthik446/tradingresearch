@@ -1,0 +1,15 @@
+why: n/a in the routed arm's thesis-changed cell and a wait in the baseline's: only the baseline has nothing to change against
+expect: expected 'awaiting experiment'
+before: RED (finisher's break pass)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -27,7 +27,7 @@
+ | $ per ticker-day | awaiting experiment | awaiting experiment | awaiting experiment |
+ | p50 latency per item (s) | awaiting experiment | awaiting experiment | awaiting experiment |
+ | p95 latency per item (s) | awaiting experiment | awaiting experiment | awaiting experiment |
+-| thesis changed | n/a | awaiting experiment | awaiting experiment |
++| thesis changed | awaiting experiment | n/a | awaiting experiment |
+ 
+ | judge | sync | batch |
+ |---|---|---|

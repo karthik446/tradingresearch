@@ -1,0 +1,16 @@
+why: the cached arm pasted twice: two arms under one name, so a reading cannot say which is which
+expect: expected a distinct name on each
+before: RED (finisher's break pass)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -33,3 +33,9 @@
+ kind = "pipeline"
+ prompt = "analyze-3"
+ cache = "5m"
++
++[[arms]]
++name = "cached"
++kind = "pipeline"
++prompt = "analyze-3"
++cache = "5m"

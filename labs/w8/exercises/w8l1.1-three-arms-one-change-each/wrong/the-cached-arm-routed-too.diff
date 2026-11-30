@@ -1,0 +1,11 @@
+why: the cached arm carries the route table too: it differs from the baseline in two things
+expect: expected each arm after the baseline to differ in exactly one
+before: RED (author)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -33,3 +33,4 @@
+ kind = "pipeline"
+ prompt = "analyze-3"
+ cache = "5m"
++route = { analyze = "anthropic/claude-haiku-5.5", fallback = "anthropic/claude-sonnet-5.5" }

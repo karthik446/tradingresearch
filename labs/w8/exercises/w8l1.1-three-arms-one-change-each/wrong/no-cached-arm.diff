@@ -1,0 +1,15 @@
+why: two arms only: the cache knob is never measured
+expect: expected three or more
+before: RED (author)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -28,8 +28,3 @@
+ prompt = "analyze-3"
+ route = { analyze = "anthropic/claude-haiku-5.5", fallback = "anthropic/claude-sonnet-5.5" }
+ 
+-[[arms]]
+-name = "cached"
+-kind = "pipeline"
+-prompt = "analyze-3"
+-cache = "5m"

@@ -1,0 +1,15 @@
+why: a fourth arm that is the baseline under another name: it isolates nothing
+expect: expected each arm after the baseline to differ in exactly one of
+before: RED (finisher's break pass)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -33,3 +33,8 @@
+ kind = "pipeline"
+ prompt = "analyze-3"
+ cache = "5m"
++
++[[arms]]
++name = "sonnet-again"
++kind = "pipeline"
++prompt = "analyze-3"

@@ -1,0 +1,31 @@
+PASS w8l1.2: The cap off the pre-flight
+observe: python labs/w8/tools/observe.py plan
+  | experiments/routing.toml: 3 arms, 10 tickers x 4 sessions = 40 items per arm, graders ['parsed',
+  | 'claims_valid', 'all_claims_valid', 'inferences_grounded'], max_usd_per_arm $3.03
+  | arm         kind      analyze model                 thesis model                  fallback
+  | cache  differs from `sonnet` in
+  | sonnet      pipeline  anthropic/claude-sonnet-5.5   anthropic/claude-sonnet-5.5   -
+  | -      (the baseline)
+  | routed      pipeline  anthropic/claude-haiku-5.5    anthropic/claude-sonnet-5.5
+  | anthropic/claude-sonnet-5.5   -      route
+  | cached      pipeline  anthropic/claude-sonnet-5.5   anthropic/claude-sonnet-5.5   -
+  | 5m     cache
+
+  | the pre-flight (experiment.stage, then experiment.plan) on the lab's invented ticker-days, no
+  | cap in the way:
+  |   arm sonnet     floor $2.978320   bound $3.315160   smallest whole cent over the floor $2.98
+  |   arm routed     floor $1.389460   bound $1.726300   smallest whole cent over the floor $1.39
+  |   arm cached     floor $3.022920   bound $3.443960   smallest whole cent over the floor $3.03
+
+  | the pre-flight at the probe cap of $0.01, what `tr exp run` prints before its first call:
+  |   routing: arm sonnet: conservative pre-flight $2.978320 (analysis reservations + smallest
+  | thesis reservations) is over max_usd_per_arm $0.01; the smallest whole-cent cap that clears this
+  | check is $2.98. Real spend is lower and the cap is a ceiling: the thesis stage gets the cap
+  | minus what the analyses actually spend, so this check can refuse a cap the run would fit (no
+  | call made)
+  |   routing: arm routed: conservative pre-flight $1.389460 (analysis reservations + smallest
+  | thesis reservations) is over max_usd_per_arm $0.01; the smallest whole-cent cap that clears this
+  | check is $1.39. Real spend is lower and the cap is a ceiling: the thesis stage gets the cap
+  | minus what the analyses actually spend, so this check can refuse a cap the run would fit (no
+  | call made)
+[... 9 more lines not shown]

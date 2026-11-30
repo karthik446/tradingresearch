@@ -1,0 +1,7 @@
+week 8 starts from the author's code at week-8-start: 308 files changed, committed as `lab: week 8 base (week-8-start)`
+your earlier commits stay in the history of `lab`
+pyproject.toml or uv.lock changed: run `uv sync` now
+started lab w8l1 (The routing config and its cap) on branch `lab`; read labs/w8/pages/w8l1.md
+exercise w8l1.1: Three arms, one change each
+edit: experiments/routing.toml (look for TODO(w8l1.1))
+then: tr lab verify

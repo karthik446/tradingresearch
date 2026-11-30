@@ -1,0 +1,15 @@
+why: route.thesis set to Haiku as well: the thesis step leaves the baseline model, so a drop in all_claims_valid has two causes
+expect: while its thesis step stays on
+before: RED (author)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -26,7 +26,7 @@
+ name = "routed"
+ kind = "pipeline"
+ prompt = "analyze-3"
+-route = { analyze = "anthropic/claude-haiku-5.5", fallback = "anthropic/claude-sonnet-5.5" }
++route = { analyze = "anthropic/claude-haiku-5.5", thesis = "anthropic/claude-haiku-5.5", fallback = "anthropic/claude-sonnet-5.5" }
+ 
+ [[arms]]
+ name = "cached"
