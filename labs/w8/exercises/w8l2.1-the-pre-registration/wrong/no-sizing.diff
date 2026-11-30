@@ -1,5 +1,5 @@
 why: the sizing left out: a rule with a margin and no ψ says nothing about what the items can settle
-expect: no `ψ ≤ <number>`
+expect: no ψ bound in the paragraph
 before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
 --- a/docs/adr/ADR-011-model-routing.md

@@ -8,6 +8,7 @@ numbers are read against the lab's replay through the shipped usage code; the sa
 second replay. No call is made.
 """
 
+import ast
 import re
 import sys
 from pathlib import Path
@@ -31,11 +32,17 @@ CACHE = re.compile(r"\bcach", re.IGNORECASE)
 FALLBACK = re.compile(r"fallback|fell back|falls back|served by|resolved", re.IGNORECASE)
 UNTESTED = re.compile(r"not tested|untested|did not run|never ran|never fired|did not fire", re.IGNORECASE)
 ADOPT = re.compile(r"\b(?:adopt(?:s|ed)?|switch(?:es|ed)?|route(?:s|d)?|move(?:s|d)?)\b", re.IGNORECASE)
-CONDITION = re.compile(r"\b(?:not|no|nothing|never|only|after|until|unless|before|second|again|another|rerun|re-run)\b",
-                       re.IGNORECASE)
+NEGATION = re.compile(r"\b(?:not|no|nothing|never|neither|nor)\b", re.IGNORECASE)
+CONDITION = re.compile(r"\b(?:only|after|until|unless|before|if|when|once|provided|second (?:run|experiment|sample)|again|"
+                       r"another run|rerun|re-run)\b", re.IGNORECASE)
+NOW = re.compile(r"\b(?:now|immediately|at once|today|right away|straight away|from now on)\b", re.IGNORECASE)
 AGAIN = re.compile(r"\bagain\b|second run|another run|rerun|re-run|repeat|further run|second sample", re.IGNORECASE)
 KEEPS = re.compile(r"stays|stay|unchanged|keeps|kept|nothing|no change|not change|remains|untouched", re.IGNORECASE)
 STATUS = re.compile(r"\*\*Status:\*\*\s*`?(\w+)")
+DAILY = fakea.ROOT / "src/tradingresearch/commands/daily.py"
+# `git show week-8-start:src/tradingresearch/analyze.py` and `thesis.py`: the DEFAULT_MODEL each ships with. The check
+# cannot run git (the offline guard), so the start state's two values are pinned here, as the page says.
+START_MODELS = {"analyze": "anthropic/claude-sonnet-5.5", "thesis": "anthropic/claude-sonnet-5.5"}
 
 
 def record() -> str:
@@ -165,7 +172,17 @@ def check_the_cache(text: str, cfg: experiment.Config, run: fakea.Replay) -> Non
     must(found, f"no sentence gives both the cache-write and the cache-read token counts of `{cached}`'s analyze run (its "
          "`tr usage --by step --run` row, the `cache write` and `cache read` columns, as whole tokens); the `tokens in` column, "
          "or a write multiplied by the calls, is not the cache reading")
-    tied = [s for s in found if all(step_before(s, m.start()) in (None, "analyze")
+    patterns, base = names(cfg), run.names["baseline"]
+
+    def owner(s: str, count: int) -> str | None:
+        return next((nearest(s, m.start(), patterns, base) for m in NUMBER.finditer(s)
+                     if float(m.group().replace(",", "")) == count), None)
+
+    named = [s for s in found if owner(s, write) == cached and owner(s, read) == cached]
+    other = next((o for o in (owner(found[0], write), owner(found[0], read)) if o != cached), None)
+    must(named, f"the cache counts stand beside `{other or 'no arm'}`'s name, not `{cached}`'s: {found[0]!r}; the counts are "
+         "that arm's analyze run's, and the arm name nearest each count (the baseline's excluded) says whose cache they are")
+    tied = [s for s in named if all(step_before(s, m.start()) in (None, "analyze")
                                     for m in NUMBER.finditer(s) if float(m.group().replace(",", "")) == read)]
     must(tied, f"the cache reading is tied to the wrong step: the step named before the cache-read count is not analyze; "
          f"`{cached}`'s analyze run is the one with cache tokens on it, and its thesis run shows none")
@@ -173,13 +190,18 @@ def check_the_cache(text: str, cfg: experiment.Config, run: fakea.Replay) -> Non
 
 def check_the_fallback(text: str, cfg: experiment.Config, run: fakea.Replay) -> None:
     """How many routed analyze calls the fallback model served, as `k of N`, from the spans' served models."""
-    sentences, routed = fakea.sentences(after_the_run(text)), run.names["routed"]
+    sentences, patterns, base, routed = fakea.sentences(after_the_run(text)), names(cfg), run.names["baseline"], run.names["routed"]
     k, n = run.fallbacks("routed")
-    found = [s for s in sentences if FALLBACK.search(s)
-             and any(int(m.group(1)) == k and int(m.group(2)) == n for m in COUNT.finditer(s))]
-    must(found, f"no sentence gives the fallback count of `{routed}`'s analyze calls as `k of N` beside a fallback word (k calls "
+    counts = [(s, [m for m in COUNT.finditer(s) if int(m.group(1)) == k and int(m.group(2)) == n])
+              for s in sentences if FALLBACK.search(s)]
+    counted = [(s, ms) for s, ms in counts if ms]
+    must(counted, f"no sentence gives the fallback count of `{routed}`'s analyze calls as `k of N` beside a fallback word (k calls "
          "served by the fallback model, of the N analyze calls of the arm, read off each call's served model: observe prints "
          "the count per model); 0 where the run shows fallbacks, or N over both steps' calls, is not the count")
+    found = [s for s, ms in counted if any(nearest(s, m.start(), patterns, base) == routed for m in ms)]
+    must(found, f"the fallback count stands beside `{nearest(counted[0][0], counted[0][1][0].start(), patterns, base) or 'no arm'}`'s "
+         f"name, not `{routed}`'s: {counted[0][0]!r}; the fallback served `{routed}`'s analyze calls, and the arm name nearest "
+         f"the count (the baseline's excluded: it names the fallback model) is the arm whose calls they were")
     if k == 0:
         must(any(UNTESTED.search(s) for s in found), "the run shows no fallback, and no sentence says the fallback path was not "
              "tested; a path that never ran is untested, and the record says so beside the count")
@@ -204,9 +226,10 @@ def check_the_decision(text: str, cfg: experiment.Config, run: fakea.Replay) -> 
          f"**Decision.** still waits for the run: {decision!r}; the run is in, and the decision it supports goes here")
     sentences = fakea.sentences(decision)
     if not cleared:
-        adopting = [s for s in sentences if ADOPT.search(s) and not CONDITION.search(s)]
+        adopting = [s for s in sentences if adopts(s)]
         must(not adopting, f"the decision adopts what the evidence does not support: {adopting[0] if adopting else ''!r}; "
-             "a pass beside a failing noise floor or a share above plan supports a second run, not a switch")
+             "a pass beside a failing noise floor or a share above plan supports a second run, not a switch (a negation stands "
+             "within three words before the adopt word, or a condition word stands in the sentence and no now-word does)")
         must(any(AGAIN.search(s) for s in sentences), "no sentence of **Decision.** recommends a second run; the evidence is weak "
              "(the noise floor or the share above plan), and the decision it supports is to run again, sized for the share this "
              "run measured")
@@ -215,15 +238,58 @@ def check_the_decision(text: str, cfg: experiment.Config, run: fakea.Replay) -> 
          "the record says whether they move (here they do not)")
 
 
+def adopts(sentence: str) -> bool:
+    """An adopt word not negated within the three words before it, with a now-word or without a condition word."""
+    for m in ADOPT.finditer(sentence):
+        if NEGATION.search(" ".join(sentence[:m.start()].split()[-3:])):
+            continue
+        if NOW.search(sentence) or not CONDITION.search(sentence):
+            return True
+    return False
+
+
+def models_passed(source: str) -> tuple[set[str], list[str]]:
+    """Of every `analyze(...)` / `thesis(...)` call in daily.py: the `DEFAULT_MODEL` attributes passed as `model=`, and the
+    `model=` values that are a string or a name bound to one at module level."""
+    tree = ast.parse(source)
+    literal_names = {t.id for node in tree.body if isinstance(node, ast.Assign) and isinstance(node.value, ast.Constant)
+                     and isinstance(node.value.value, str) for t in node.targets if isinstance(t, ast.Name)}
+    defaults, literals = set(), []
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        callee = node.func.attr if isinstance(node.func, ast.Attribute) else getattr(node.func, "id", "")
+        if callee not in ("analyze", "thesis"):
+            continue
+        for kw in node.keywords:
+            if kw.arg != "model":
+                continue
+            if isinstance(kw.value, ast.Attribute) and kw.value.attr == "DEFAULT_MODEL":
+                defaults.add(callee)
+            elif isinstance(kw.value, ast.Constant) or (isinstance(kw.value, ast.Name) and kw.value.id in literal_names):
+                literals.append(f"{callee}(model={ast.unparse(kw.value)})")
+    return defaults, literals
+
+
 def check_tr_daily(run: fakea.Replay) -> None:
-    """`tr daily` runs the fixed DEFAULT_MODEL of analyze and of thesis, the models the baseline arm ran; a decision to
-    run again moves neither."""
+    """`tr daily` runs the DEFAULT_MODEL of analyze and of thesis as `week-8-start` shipped them, the models the baseline
+    arm ran, through the call sites `commands/daily.py` shipped; a decision to run again moves none of the three."""
     baseline = run.arms["baseline"]
     for module, shipped, ran in (("analyze", an.DEFAULT_MODEL, baseline.analyze_model),
                                  ("thesis", th.DEFAULT_MODEL, baseline.thesis_model)):
-        must(shipped == ran, f"src/tradingresearch/{module}.py DEFAULT_MODEL is not the model the baseline arm `{baseline.name}` "
-             f"ran on the {module} step; a recommendation to run again is not a config change, and `tr daily` keeps the models "
-             "it had before the experiment")
+        must(shipped == START_MODELS[module], f"src/tradingresearch/{module}.py DEFAULT_MODEL is {shipped!r}, not the value "
+             f"`week-8-start` ships (`git show week-8-start:src/tradingresearch/{module}.py`); a recommendation to run again "
+             "is not a config change, and `tr daily` keeps the models it had before the experiment")
+        must(ran == START_MODELS[module], f"the baseline arm `{baseline.name}` runs the {module} step on {ran!r}, not the model "
+             f"`tr daily` ships for it; the baseline is the live loop's model, so a `tr daily` that keeps `{baseline.name}` "
+             "keeps the model the baseline arm ran")
+    defaults, literals = models_passed(DAILY.read_text())
+    must(not literals, f"src/tradingresearch/commands/daily.py passes a model of its own: {literals[0] if literals else ''}; `tr daily` ran on "
+         "analyze.DEFAULT_MODEL and thesis.DEFAULT_MODEL at `week-8-start`, and a decision to run again leaves the call sites "
+         "as they were")
+    must(defaults >= {"analyze", "thesis"}, "src/tradingresearch/commands/daily.py no longer passes `DEFAULT_MODEL` to both its "
+         "analyze and thesis calls (`git show week-8-start:src/tradingresearch/commands/daily.py`); `tr daily` keeps the "
+         "models it had before the experiment, through the call sites it had")
 
 
 @pytest.mark.lab

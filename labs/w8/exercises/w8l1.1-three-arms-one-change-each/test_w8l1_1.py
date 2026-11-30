@@ -24,9 +24,9 @@ TTLS = tuple(anthropic.CACHE_WRITE)
 
 def loaded() -> experiment.Config:
     try:
-        return fakea.capped(20, experiment.load, fakea.CONFIG)
-    except SystemExit as refusal:  # experiment.load names the file by its absolute path; the check by its repo path
-        message = str(refusal).replace(str(fakea.CONFIG), "experiments/routing.toml")
+        return fakea.capped(20, fakea.load)
+    except SystemExit as refusal:  # one sentence for every refusal: the loader's, a TOML the parser rejects, a bare arm
+        message = str(refusal)
     pytest.fail(f"experiment.load refused {message}")  # after the except, so the refusal is the one E line
 
 
@@ -70,15 +70,43 @@ def test_every_other_arm_changes_one_thing_against_the_baseline():
         f"of `route` or `cache` (and its name), so a difference in its numbers has one cause")
 
 
+def rates(model: str) -> dict[str, float] | None:
+    """The model's row of the shipped Anthropic table (USD per million tokens), or None when it has none (another
+    vendor's id, an unknown model: the prices test fails on those, not this one)."""
+    try:
+        return anthropic.PRICES.get(anthropic.wire_model(model))
+    except anthropic.WrongProvider:
+        return None
+
+
+def rate(model: str, kind: str) -> float:
+    return rates(model)[kind]
+
+
 def test_a_routed_arm_moves_the_analyze_step_and_keeps_the_thesis():
     base, rest = arms()
     routed = [arm for arm in rest if changes(base, arm) == ["route"]]
     assert routed, f"no arm with a `route` table among {[arm.name for arm in rest]}; expected a routed arm"
     steps = {arm.name: (arm.analyze_model, arm.thesis_model) for arm in routed}
-    assert [arm for arm in routed if arm.analyze_model != base.model and arm.thesis_model == base.model], (
+    moved = [arm for arm in routed if arm.analyze_model != base.model and arm.thesis_model == base.model]
+    assert moved, (
         f"(analyze model, thesis model) per routed arm {steps}; expected one whose analyze step runs on a model other "
         f"than {base.model} while its thesis step stays on {base.model}: the cheaper model writes the analysis, the "
         f"baseline model still writes the thesis")
+    priced = [arm for arm in moved if rates(arm.analyze_model) and rates(base.model)]
+    cheaper = [arm for arm in priced
+               if all(rate(arm.analyze_model, kind) < rate(base.model, kind) for kind in ("input", "output"))]
+    assert cheaper or not priced, "; ".join(
+        f"routed arm `{arm.name}` sends the analyze step to {arm.analyze_model} at ${rate(arm.analyze_model, 'input'):g}/M "
+        f"in and ${rate(arm.analyze_model, 'output'):g}/M out, not under the baseline's ${rate(base.model, 'input'):g}/M "
+        f"in and ${rate(base.model, 'output'):g}/M out" for arm in priced) + (
+        "; expected a cheaper model on the analyze step: the question is whether the cheap model can write the "
+        "analysis, and an arm routed to a dearer one measures the opposite experiment")
+    circular = [arm for arm in moved if arm.route.fallback and arm.route.fallback == arm.analyze_model]
+    assert not circular, (
+        f"routed arm(s) {[arm.name for arm in circular]} fall back to the model the analyze step already runs on; a "
+        f"fallback is the model that takes over when that one's retries are spent, so the same id is no fallback; "
+        f"expected the baseline model (or no `fallback` key)")
 
 
 def test_a_cached_arm_adds_only_a_cache_ttl():
@@ -115,18 +143,35 @@ def test_the_header_names_each_arm_beside_its_one_change():
     base, rest = arms()
     text = fakea.CONFIG.read_text()
     header = [line for line in text.split("[[arms]]", 1)[0].splitlines() if line.startswith("#")]
-    missing = [arm.name for arm in (base, *rest) if not any(arm.name in line for line in header)]
+    names = [arm.name for arm in (base, *rest)]
+    missing = [name for name in names if not any(name in line for line in header)]
     assert not missing, (
         f"the header comment lines above the first [[arms]] name no arm {missing}; expected each arm named, the "
         f"baseline as what the others are read against")
-    unsaid = []
+    unsaid, stale = [], []
     for arm in rest:
-        beside = " ".join(" ".join(header[max(i - 1, 0):i + 2]) for i, line in enumerate(header) if arm.name in line)
+        block = []
+        for i, line in enumerate(header):
+            if arm.name not in line:
+                continue
+            block += header[max(i - 1, 0):i + 2]
+            for later in header[i + 2:]:  # and the lines that follow, until another arm's name starts the next entry
+                if any(other in later for other in names if other != arm.name):
+                    break
+                block.append(later)
+        beside = " ".join(block).lower()
         said = {"route": ("analyze", arm.route.analyze or ""), "cache": ("cache", arm.cache or "")}
         words = said.get((changes(base, arm) or ["route"])[0])
-        if not any(word and word.lower() in beside.lower() for word in words):
+        if not any(word and word.lower() in beside for word in words):
             unsaid.append(arm.name)
+        named = [ttl for ttl in TTLS if f'"{ttl}"' in beside or f"`{ttl}`" in beside]
+        if arm.cache and named and arm.cache not in named:
+            stale.append(f"`{arm.name}` has cache = {arm.cache!r}, the header says {named}")
     assert not unsaid, (
-        f"the header names {unsaid} with no word for its one change on that line or the one beside it; expected the "
-        f"analyze model (or `analyze`) beside a routed arm, the TTL (or `cache`) beside a cached arm")
-    assert not any("TODO(w8l1.1)" in line for line in header), "the TODO(w8l1.1) marker is still in the file"
+        f"the header names {unsaid} with no word for its one change on that line, the one before it or the lines "
+        f"after it up to the next arm's; expected the analyze model (or `analyze`) beside a routed arm, the TTL (or "
+        f"`cache`) beside a cached arm")
+    assert not stale, (
+        f"the header's TTL is not the arm's: {'; '.join(stale)}; expected the header to say the TTL the arm has, or "
+        f"none (a reader trusts the header)")
+    assert "TODO(w8l1.1)" not in text, "the TODO(w8l1.1) marker is still in the file"

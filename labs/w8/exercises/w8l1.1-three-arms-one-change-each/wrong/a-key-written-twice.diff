@@ -1,0 +1,13 @@
+why: the cached arm's `prompt` written twice: TOML refuses a key set twice, so the file no longer parses at all
+expect: not TOML
+before: GREEN (reviewer)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+index 9df80a2..b26264e 100644
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -32,4 +32,5 @@ route = { analyze = "anthropic/claude-haiku-5.5", fallback = "anthropic/claude-s
+ name = "cached"
+ kind = "pipeline"
+ prompt = "analyze-3"
++prompt = "analyze-3"
+ cache = "5m"

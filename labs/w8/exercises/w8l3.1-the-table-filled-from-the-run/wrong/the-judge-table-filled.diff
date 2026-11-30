@@ -1,0 +1,19 @@
+why: the judge table's `awaiting run` cells filled with invented numbers: no `tr grade --judge` ran, and the replay has no judge rows
+expect: the judge table's `cost per call` cell
+before: GREEN (reviewer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index d00cd39..fdef8e9 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -38,9 +38,9 @@ run_eca20b351c6ad536; `cached` as run_6a07a6e553422781 and run_604705c1ea1ede7f.
+ 
+ | judge | sync | batch |
+ |---|---|---|
+-| cost per call ($) | awaiting run | awaiting run |
++| cost per call ($) | 0.0120 | 0.0060 |
+ | turnaround (s) | awaiting run | n/a |
+-| cost per day at 10x shortlist ($) | awaiting run | awaiting run |
++| cost per day at 10x shortlist ($) | 4.80 | 2.40 |
+ 
+ The batch column's turnaround stays n/a: a batch is collected when it is complete, and this run does not wait for one
+ (chapter week 8 section 5).

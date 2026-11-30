@@ -23,9 +23,9 @@ FLOOR_LINE = re.compile(r"arm (\S+): conservative pre-flight \$([\d.]+)")
 
 def loaded() -> experiment.Config:
     try:
-        return fakea.capped(20, experiment.load, fakea.CONFIG)
-    except SystemExit as refusal:  # experiment.load names the file by its absolute path; the check by its repo path
-        message = str(refusal).replace(str(fakea.CONFIG), "experiments/routing.toml")
+        return fakea.capped(20, fakea.load)
+    except SystemExit as refusal:  # one sentence for every refusal: the loader's, a TOML the parser rejects, a bare arm
+        message = str(refusal)
     pytest.fail(f"experiment.load refused {message}")  # after the except, so the refusal is the one E line
 
 

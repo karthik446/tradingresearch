@@ -1,0 +1,27 @@
+why: the analyze step routed to Opus: dearer per token than the baseline, so the arm asks whether a costlier model writes the analysis, the opposite of the experiment
+expect: expected a cheaper model on the analyze step
+before: GREEN (reviewer)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+index 9df80a2..f9903ea 100644
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -3,8 +3,8 @@
+ # and one thesis model, so each arm differs from the baseline in exactly one thing. Nothing here is a real ticker or
+ # a real day's news.
+ #   sonnet   the baseline the other two are read against: both steps on the config's model, no cache
+-#   routed   the analyze step on anthropic/claude-haiku-5.5, the thesis step still on the baseline model; the
+-#            baseline model is the fallback when Haiku's retries are spent, so a fallback is a counted fact of the
++#   routed   the analyze step on anthropic/claude-opus-5.5, the thesis step still on the baseline model; the
++#            baseline model is the fallback when Opus's retries are spent, so a fallback is a counted fact of the
+ #            run, not a silent swap
+ #   cached   the baseline with a 5-minute cache breakpoint on the system prompt (cache = "5m"): the same tokens,
+ #            priced as one cache write and then cache reads
+@@ -26,7 +26,7 @@ prompt = "analyze-3"
+ name = "routed"
+ kind = "pipeline"
+ prompt = "analyze-3"
+-route = { analyze = "anthropic/claude-haiku-5.5", fallback = "anthropic/claude-sonnet-5.5" }
++route = { analyze = "anthropic/claude-opus-5.5", fallback = "anthropic/claude-sonnet-5.5" }
+ 
+ [[arms]]
+ name = "cached"

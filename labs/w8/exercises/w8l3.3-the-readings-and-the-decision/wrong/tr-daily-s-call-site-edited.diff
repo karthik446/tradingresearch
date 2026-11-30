@@ -1,0 +1,16 @@
+why: DEFAULT_MODEL untouched but `commands/daily.py`'s analyze call handed a Haiku literal: tr daily moved by its call site while the record says it keeps sonnet
+expect: src/tradingresearch/commands/daily.py passes a model of its own
+before: GREEN (reviewer)
+diff --git a/src/tradingresearch/commands/daily.py b/src/tradingresearch/commands/daily.py
+index d907167..aaf4ca2 100644
+--- a/src/tradingresearch/commands/daily.py
++++ b/src/tradingresearch/commands/daily.py
+@@ -37,7 +37,7 @@ def real_steps(conn, cfg, http, provider, top: int) -> daily.Steps:
+ 
+     def analyze_step(ticker, day):
+         ctx = an.gather(conn, http, edgar, ticker, day, cfg.data_dir, cfg.feed)
+-        return an.analyze(conn, ctx, provider, model=an.DEFAULT_MODEL, max_usd=CALL_USD, prices=prices(),
++        return an.analyze(conn, ctx, provider, model="anthropic/claude-haiku-5.5", max_usd=CALL_USD, prices=prices(),
+                           data_dir=cfg.data_dir)
+ 
+     def thesis_step(a, asked):

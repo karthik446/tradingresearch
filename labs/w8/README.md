@@ -55,7 +55,7 @@ labs/w8/
 
 **The data.** Both files in `data/` are invented for companies that do not exist (FakeA Corp to FakeJ Corp); neither holds the author's news, a real quote or a model's reply. The checks and observe copy them to every ticker-day of the learner's config, so the pre-flight runs on the learner's arms as `tr exp run` would before its first call, for $0 and with no call after it. `TR_LAB_DATA` points the tools at another folder.
 
-**The timer.** `fakea.capped` runs one call of the learner's code under an interval timer (five seconds in the checks): a loop that never ends fails the check with a message instead of hanging it.
+**The timer.** `fakea.capped` runs one call of the learner's code under an interval timer (20 seconds for `experiment.load`, 60 for the pre-flight, in the checks): a loop that never ends fails the check with a message instead of hanging it.
 
 ## Observe
 

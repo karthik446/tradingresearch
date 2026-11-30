@@ -19,9 +19,14 @@ import fakea  # noqa: E402
 from tradingresearch import experiment  # noqa: E402
 
 ONE_SIDED = 6.19  # items per ψ/m² for a one-sided test at the chapter's levels (chapter week 8 section 8)
-WAITING = ("awaiting", "await", "pending", "after the run", "once the run", "when the run", "not yet", "open until")
+WAITING = ("awaiting", "await", "pending", "after the run", "once the run", "when the run", "not yet", "open until",
+           "follows the run")
 NOT_A_PROOF = ("not a proof", "not proof", "no proof", "does not prove", "doesn't prove", "proves nothing",
-               "recommend")
+               "rather than a proof", "rather than proof", "instead of a proof", "short of a proof", "recommend")
+NEGATED = re.compile(r"\b(?:not|no|never|nothing|none|without|rather than|instead of|short of|less than|far from)\b"
+                     r"|n't", re.IGNORECASE)
+PROOF = re.compile(r"\bprov(?:e|es|en|ing)\b|\bproof\b", re.IGNORECASE)
+DECIDED = re.compile(r"\b(?:adopt(?:ed|s)?|switch(?:ed|es)?|ship(?:ped|s)?|chosen|wins|winner)\b", re.IGNORECASE)
 
 
 def record() -> str:
@@ -33,9 +38,9 @@ def record() -> str:
 
 def config() -> experiment.Config:
     try:
-        return fakea.capped(20, experiment.load, fakea.CONFIG)
-    except SystemExit as refusal:
-        message = str(refusal).replace(str(fakea.CONFIG), "experiments/routing.toml")
+        return fakea.capped(20, fakea.load)
+    except SystemExit as refusal:  # one sentence for every refusal: the loader's, a TOML the parser rejects, a bare arm
+        message = str(refusal)
     pytest.fail(f"experiment.load refused {message}; the pre-registration is read against the config")
 
 
@@ -98,13 +103,18 @@ def test_the_paragraph_says_what_psi_it_is_sized_for():
     assert margin, "no margin in the paragraph; expected one before the sizing can be read"
     psi = fakea.PSI.search(paragraph)
     assert psi, (
-        "no `ψ ≤ <number>` (or `psi <= <number>`, `discordant rate up to <number>`) in the paragraph; expected the "
+        "no ψ bound in the paragraph in a form the check reads: `ψ ≤ <number>`, `psi <= <number>`, `ψ up to <number>%`, "
+        "`ψ of up to <number> percent`, `ψ no higher than <number>`, `discordant rate at most <number>`; expected the "
         "discordant-pair rate the test is sized for")
     value = float(psi.group(1)) / (100 if psi.group(2) else 1)
     covered = items * margin * margin / ONE_SIDED
     assert 0 < value <= covered * 1.005, (
         f"the paragraph says ψ ≤ {value:g}, but 6.19ψ/m² at m = {margin:g} is {ONE_SIDED * value / margin ** 2:.1f} "
         f"items and the arm has {items}; expected a ψ the items cover (at most {covered:.4f} at this margin)")
+    assert value >= covered / 10, (
+        f"the paragraph says ψ ≤ {value:g}, under a tenth of the {covered:.4f} that {items} items at m = {margin:g} "
+        f"cover; a rate that small is not what a resample of this size settles, so check which way the division goes "
+        f"(items = 6.19ψ/m² gives ψ = items·m²/6.19)")
 
 
 def test_a_pass_is_a_recommendation_and_the_decision_waits():
@@ -114,7 +124,15 @@ def test_a_pass_is_a_recommendation_and_the_decision_waits():
     assert about_pass, "no sentence in the paragraph says what a pass is; expected one"
     assert any(any(word in s.lower() for word in NOT_A_PROOF) for s in about_pass), (
         f"the sentence(s) on a pass: {about_pass}; expected one to say a pass is a recommendation, not a proof")
+    proves = [s for s in about_pass if PROOF.search(s) and not NEGATED.search(s)]
+    assert not proves, (
+        f"a sentence on a pass says it proves something, with no `not`/`no`/`rather than` beside it: {proves}; a "
+        f"resample of one run is a recommendation; expected the proof denied, not claimed")
     decision = fakea.paragraph(text, "**Decision.**") or ""
     assert any(word in decision.lower() for word in WAITING), (
         f"**Decision.** reads {decision[:120]!r}; expected it to wait for the run (awaiting, pending, after the run)")
+    decided = DECIDED.search(decision)
+    assert not decided, (
+        f"**Decision.** reads {decision[:120]!r}: it waits for the run and names an outcome ({decided.group()!r}) in "
+        f"the same breath; expected a decision that is only open until the run is read")
     assert "TODO(w8l2.1)" not in fakea.adr_paths()[0].read_text(), "a TODO(w8l2.1) comment is still in the file"

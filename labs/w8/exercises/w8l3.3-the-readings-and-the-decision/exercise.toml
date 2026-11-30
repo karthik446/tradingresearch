@@ -6,9 +6,9 @@ what_tested = "After **Result**, before **Decision.**: the routed arm's saving p
 writes = [
   "The routed arm's cost per ticker-day against the baseline's (`tr usage --by arm`, the cost column over the same items) and the saving as a percent, beside the routed arm's name, between **Result** and **Decision.**",
   "Which step holds most of the routed arm's spend (`tr usage --by step --run` on its two runs), with that step's cost to three or more decimals or its share of the arm's spend as a percent.",
-  "The cached arm's analyze run: its cache-write and cache-read token counts, both in one sentence that says cache; its thesis run shows none.",
-  "The fallback count of the routed arm's analyze calls, `k of N`, beside a fallback word; and, when it is 0, that the path was not tested.",
-  "`**Decision.**` rewritten: the second run the evidence supports, nothing adopted on this run, `tr daily` kept as it is; `**Status:** proposed` left as it was, `src/tradingresearch/analyze.py` and `thesis.py` untouched.",
+  "The cached arm's analyze run: its cache-write and cache-read token counts, both in one sentence that says cache and names the cached arm beside them; its thesis run shows none.",
+  "The fallback count of the routed arm's analyze calls, `k of N`, beside a fallback word and the routed arm's name; and, when it is 0, that the path was not tested.",
+  "`**Decision.**` rewritten: the second run the evidence supports, nothing adopted on this run, `tr daily` kept as it is; `**Status:** proposed` as it was; `analyze.py`, `thesis.py` and `commands/daily.py` untouched.",
 ]
 show_tests = ["test_the_saving_per_ticker_day_against_the_baseline", "test_the_decision_follows_the_evidence"]
 lab = "w8l3"

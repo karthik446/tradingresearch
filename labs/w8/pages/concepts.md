@@ -104,7 +104,8 @@ more: an `awaiting experiment` left beside measured numbers reads as a number no
 The pre-registration fixed one comparison before the run was paid for: the lower end of the routed pair's 95%
 interval against minus the margin. The Result's first sentence is that comparison and nothing else: the bound with
 its sign, the margin as the pre-registration wrote it (the check parses it from there, so a margin moved after the
-run is caught from both ends), and the outcome the two give in words that mean one thing (passes, or fails /
+run is caught while the Result still quotes the old one; a pre-registration and a Result rewritten together are
+not, only the commit history tells), and the outcome the two give in words that mean one thing (passes, or fails /
 cannot show). The point estimate, the p-value and the MDE are not the rule; they are what the rule leaves out. The
 paragraph stands after the routing table and before `**Decision.**`, because the decision is read off it (chapter
 week 8 section 9).
@@ -140,5 +141,7 @@ noise floor is not evidence that the cheaper model is as good, so nothing is ado
 `proposed`, the Decision paragraph names a second run sized for the share this run measured (6.19ψ/m² at that
 share, the same arms and the same rule, written down before it is paid for), every sentence that mentions
 adopting or routing carries its condition, and one sentence says what `tr daily` does, which is nothing: its two
-default models are the ones the baseline arm ran. The source files are not part of the decision, and a record that
-says they stay while the code moves is caught by the check that compares them (chapter week 8 sections 9 and 10).
+default models and its call sites are the ones `week-8-start` shipped, the models the baseline arm ran. The source
+files are not part of the decision, and a record that says they stay while the code moves is caught by the check
+that compares the two `DEFAULT_MODEL` values and `commands/daily.py`'s call sites with the start state's (chapter
+week 8 sections 9 and 10).

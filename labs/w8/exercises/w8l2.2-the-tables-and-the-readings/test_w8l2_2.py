@@ -26,13 +26,14 @@ def record() -> str:
 
 def config() -> experiment.Config:
     try:
-        return fakea.capped(20, experiment.load, fakea.CONFIG)
-    except SystemExit as refusal:
-        message = str(refusal).replace(str(fakea.CONFIG), "experiments/routing.toml")
+        return fakea.capped(20, fakea.load)
+    except SystemExit as refusal:  # one sentence for every refusal: the loader's, a TOML the parser rejects, a bare arm
+        message = str(refusal)
     pytest.fail(f"experiment.load refused {message}; the routing table's columns are the config's arms")
 
 
 def waiting_cells(header: list[str], body: list[list[str]], names: tuple[str, ...], word: str, na_ok) -> None:
+    """Every table with these columns is read (a second, draft table after the waiting one is a table too)."""
     for name in names:
         cells = fakea.row(body, name)
         assert cells is not None, f"no table row for {name}; expected rows {names}, one reading each"
@@ -48,28 +49,28 @@ def waiting_cells(header: list[str], body: list[list[str]], names: tuple[str, ..
 def test_the_routing_table_has_a_column_per_arm_and_waits_for_the_run():
     text, loaded = record(), config()
     names = [arm.name.lower() for arm in loaded.arms]
-    found = fakea.table(text, set(names))
-    assert found, f"no table with a column per arm {names}; expected the routing comparison table, one column each"
-    header, body = found
-    extra = [column for column in header[1:] if column not in names]
-    assert not extra, (f"the routing table has columns {extra} that are no arm of experiments/routing.toml {names}; "
-                       f"expected one column per arm and no other")
+    matches = fakea.tables_with(text, set(names))
+    assert matches, f"no table with a column per arm {names}; expected the routing comparison table, one column each"
     base = names[0]
-    waiting_cells(header, body, fakea.ROUTING_ROWS, fakea.AWAITING,
-                  lambda row, column: "thesis changed" in row and column == base)
+    for header, body in matches:
+        extra = [column for column in header[1:] if column not in names]
+        assert not extra, (f"the routing table has columns {extra} that are no arm of experiments/routing.toml "
+                           f"{names}; expected one column per arm and no other")
+        waiting_cells(header, body, fakea.ROUTING_ROWS, fakea.AWAITING,
+                      lambda row, column: "thesis changed" in row and column == base)
 
 
 def test_the_judge_table_has_sync_and_batch_and_leaves_the_batch_turnaround_unmeasured():
     text = record()
-    found = fakea.table(text, {"sync", "batch"})
-    assert found, "no table with sync and batch columns; expected the judge table"
-    header, body = found
-    waiting_cells(header, body, fakea.JUDGE_ROWS, fakea.AWAITING_RUN,
-                  lambda row, column: "turnaround" in row and column == "batch")
-    turnaround = fakea.row(body, "turnaround")
-    assert turnaround[header.index("batch")].lower() == "n/a", (
-        f"the turnaround row's batch cell reads {turnaround[header.index('batch')]!r}; expected n/a: a batch is "
-        f"collected when it is complete, this run does not wait for one, so its turnaround stays unmeasured")
+    matches = fakea.tables_with(text, {"sync", "batch"})
+    assert matches, "no table with sync and batch columns; expected the judge table"
+    for header, body in matches:
+        waiting_cells(header, body, fakea.JUDGE_ROWS, fakea.AWAITING_RUN,
+                      lambda row, column: "turnaround" in row and column == "batch")
+        turnaround = fakea.row(body, "turnaround")
+        assert turnaround[header.index("batch")].lower() == "n/a", (
+            f"the turnaround row's batch cell reads {turnaround[header.index('batch')]!r}; expected n/a: a batch is "
+            f"collected when it is complete, this run does not wait for one, so its turnaround stays unmeasured")
 
 
 def test_every_tr_command_the_adr_names_parses():

@@ -21,6 +21,7 @@ import re
 import shlex
 import signal
 import tempfile
+import tomllib
 from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -114,6 +115,23 @@ def news_store(tickers: tuple[str, ...]) -> Path:
 
 # ---------- the pre-flight ----------
 
+def load() -> experiment.Config:
+    """The learner's config through the shipped loader, every refusal one SystemExit sentence that names the file by
+    its repo path: the loader's own (`missing [...]`, a TTL it does not price), a TOML the parser rejects (a key
+    written twice, an unclosed quote) and an arm table without a key the loader reads (`name`, `prompt`), which the
+    loader raises raw. A check's first E line then reads `experiment.load refused experiments/routing.toml: ...`
+    whatever the mistake."""
+    path = repo_path(CONFIG)
+    try:
+        return experiment.load(CONFIG)
+    except SystemExit as refusal:
+        raise SystemExit(str(refusal).replace(str(CONFIG), path)) from None
+    except tomllib.TOMLDecodeError as exc:
+        raise SystemExit(f"{path}: not TOML: {exc}") from None
+    except KeyError as exc:
+        raise SystemExit(f"{path}: an [[arms]] table has no {exc} key; every arm needs `name` and `prompt`") from None
+
+
 def staged(config: experiment.Config, provider) -> experiment.Staged:
     """Every arm's input, as `tr exp run` builds it before its first call: the headline rows read from the store."""
     return experiment.stage(config, contexts(config), provider, news_store(config.tickers))
@@ -164,10 +182,14 @@ JUDGE_ROWS = ("cost per call", "turnaround", "cost per day at 10x shortlist")
 AWAITING, AWAITING_RUN = "awaiting experiment", "awaiting run"
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 TR_MENTION = re.compile(r"`(tr\s[^`]*)`")
-# the discordant-pair rate a pre-registration says it is sized for: `ψ ≤ 0.14`, `psi <= 0.14`, `ψ up to 14%`, ...
-PSI = re.compile(r"(?:ψ|\bpsi\b|discordant(?:-pair)?\s+rate(?:\s*\(ψ\))?)\s*(?:≤|<=|<|=|up to|of|at most|at|"
-                 r"below|under|no more than)\s*(\d*\.?\d+)\s*(%?)", re.IGNORECASE)
+# the discordant-pair rate a pre-registration says it is sized for: `ψ ≤ 0.14`, `psi <= 0.14`, `ψ up to 14%`,
+# `ψ of up to 14 percent`, `ψ no higher than 0.14`, `discordant-pair rate (ψ) at most 0.14`, ...
+PSI = re.compile(r"(?:ψ|\bpsi\b|discordant(?:-pair)?\s+rate(?:\s*\(ψ\))?)\s*(?:(?:≤|<=|<|=|up to|of|at most|at|"
+                 r"below|under|no (?:more|higher|larger|greater) than)\s*)+(\d*\.?\d+)\s*(%|percent|per cent)?",
+                 re.IGNORECASE)
 MARGIN = re.compile(r"\bmargin\b\s*(?:=|of|is|at|:)?\s*(\d*\.?\d+)", re.IGNORECASE)
+CLAUSE_BREAK = re.compile(r"[;:]|,\s*(?:but|and|while|yet|though|whereas)\b|\s(?:but|while|whereas|yet)\s",
+                          re.IGNORECASE)
 
 
 def adr_text() -> str | None:
@@ -217,6 +239,13 @@ def table(text: str, columns: set[str]) -> tuple[list[str], list[list[str]]] | N
     return None
 
 
+def tables_with(text: str, columns: set[str]) -> list[tuple[list[str], list[list[str]]]]:
+    """Every table whose header holds every name in `columns`, as `table` returns the first (a draft table after the
+    waiting one is a table too)."""
+    return [([bare(c) for c in found[0]], found[1:]) for found in tables(text)
+            if found and columns <= {bare(c) for c in found[0]}]
+
+
 def row(body: list[list[str]], name: str) -> list[str] | None:
     return next((cells for cells in body if name in bare(cells[0])), None)
 
@@ -229,26 +258,43 @@ def tr_mentions(text: str) -> list[str]:
 def column_claims(text: str) -> list[tuple[str, str, bool, str]]:
     """Every column a sentence claims a `tr usage --by <view>` view has or lacks: (view, column, claimed present,
     sentence). A claim is `<name> column`, `<a>, <b> and <c> columns` or `column <name>` (a name backticked, or one
-    bare word). `the <name> column of/in/from `tr usage --by <view>`` reads against the view that follows; any other
-    claim reads against the nearest `--by` before it in the sentence, or the one after it when none precedes. A
-    negation word between the two (no, not, without, lacks, never) reads as "lacks"."""
+    bare word; two bare words when the view prints a column of that two-word name, `the mean latency column`). `the
+    <name> column of/in/from `tr usage --by <view>`` reads against the view that follows; any other claim reads
+    against the nearest `--by` before it in the sentence, or the one after it when none precedes. A negation word
+    between the two (no, not, without, lacks, never) reads as "lacks"; the window stops at a clause break (`, but`,
+    `;`, ` while `), so `has no `x` column, but it has a `y` column` claims `y` present."""
     out = []
     skip = ("a", "the", "one", "each", "every", "that", "this", "no", "its", "their", "which", "same", "own")
     for sentence in sentences(text):
         views = [(m.start(), m.group(1)) for m in re.finditer(r"--by\s+(\w+)", sentence)]
-        for m in re.finditer(r"((?:`(?!tr\s)[^`]+`\s*(?:,\s*|and\s+|,\s*and\s+)?)+|(?<!\S)[\w$/-]+\s+)columns?\b"
-                             r"|\bcolumns?\s+(?:`([^`]+)`|(?<!\S)([\w$/-]+))", sentence):
-            names = re.findall(r"`([^`]+)`", m.group(1)) or [m.group(1).strip()] if m.group(1) else \
-                [m.group(2) or m.group(3)]
-            names = [name for name in names if name.lower() not in skip]
-            before = [(pos, view) for pos, view in views if pos < m.start()]
+        if not views:
+            continue
+        for m in re.finditer(r"((?:`(?!tr\s)[^`]+`\s*(?:,\s*|and\s+|,\s*and\s+)?)+|(?<!\S)(?:[\w$/-]+\s+){1,2})"
+                             r"columns?\b|\bcolumns?\s+(?:`([^`]+)`|(?<!\S)([\w$/-]+))", sentence):
+            start = m.start()
+            if m.group(1) and "`" in m.group(1):
+                names = re.findall(r"`([^`]+)`", m.group(1))
+            elif m.group(1):
+                names = [m.group(1).strip()]
+            else:
+                names = [m.group(2) or m.group(3)]
+            before = [(pos, view) for pos, view in views if pos < start]
             after = [(pos, view) for pos, view in views if pos > m.end()]
             of_view = after and re.match(r"\W*(?:of|in|from|under|printed by)\s+`tr\s", sentence[m.end():after[0][0]])
-            if not names or not views:
-                continue
             pos, view = after[0] if of_view or not before else before[-1]
-            lo, hi = sorted((pos, m.start()))
-            negated = bool(re.search(r"\b(no|not|without|lacks|lack|never|neither|nor)\b", sentence[lo:hi].lower()))
+            if m.group(1) and "`" not in m.group(1) and " " in names[0]:
+                words = names[0].split()
+                printed = usage_columns(view) if view in usage_views() else []
+                if names[0].lower() not in (c.lower() for c in printed):
+                    names = words[-1:]  # the first word was an article or a verb: `the latency column`
+                    start = m.start(1) + m.group(1).rindex(words[-1])
+            names = [name for name in names if name.lower() not in skip]
+            if not names:
+                continue
+            lo, hi = sorted((pos, start if pos < start else m.end()))
+            window = sentence[lo:hi]
+            window = CLAUSE_BREAK.split(window)[-1 if pos < start else 0]
+            negated = bool(re.search(r"\b(no|not|without|lacks|lack|never|neither|nor)\b", window.lower()))
             out += [(view, name.strip(), not negated, sentence) for name in names]
     return out
 

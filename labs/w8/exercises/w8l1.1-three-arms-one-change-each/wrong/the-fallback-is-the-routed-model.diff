@@ -1,0 +1,25 @@
+why: the routed arm falls back to Haiku, the model its analyze step already runs on: when Haiku's retries are spent the fallback is spent too
+expect: fall back to the model the analyze step already runs on
+before: GREEN (reviewer)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+index 9df80a2..89f9bbc 100644
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -4,7 +4,7 @@
+ # a real day's news.
+ #   sonnet   the baseline the other two are read against: both steps on the config's model, no cache
+ #   routed   the analyze step on anthropic/claude-haiku-5.5, the thesis step still on the baseline model; the
+-#            baseline model is the fallback when Haiku's retries are spent, so a fallback is a counted fact of the
++#            same model is the fallback when Haiku's retries are spent, so a fallback is a counted fact of the
+ #            run, not a silent swap
+ #   cached   the baseline with a 5-minute cache breakpoint on the system prompt (cache = "5m"): the same tokens,
+ #            priced as one cache write and then cache reads
+@@ -26,7 +26,7 @@ prompt = "analyze-3"
+ name = "routed"
+ kind = "pipeline"
+ prompt = "analyze-3"
+-route = { analyze = "anthropic/claude-haiku-5.5", fallback = "anthropic/claude-sonnet-5.5" }
++route = { analyze = "anthropic/claude-haiku-5.5", fallback = "anthropic/claude-haiku-5.5" }
+ 
+ [[arms]]
+ name = "cached"

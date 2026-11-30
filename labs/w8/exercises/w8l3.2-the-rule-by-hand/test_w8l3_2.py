@@ -23,7 +23,7 @@ COUNT = re.compile(r"(?<![\w.-])(\d+)\s*(?:of|/|out of|in|over)\s*(\d+)")
 PASS = re.compile(r"\b(?:pass(?:es|ed)?|holds|met|clears?|cleared|satisfied)\b", re.IGNORECASE)
 FAIL = re.compile(r"(?<!not )\b(?:fails?|failed)\b|\b(?:cannot|can not|does not (?!fail)|not shown|not met|not pass)", re.IGNORECASE)
 PROOF = re.compile(r"\b(?:proof|proves?|proved|proven)\b", re.IGNORECASE)
-NEGATED = re.compile(r"\b(?:not|no|cannot|never)\b", re.IGNORECASE)
+NEGATED = re.compile(r"\b(?:not|no|nothing|none|nobody|neither|nor|cannot|never)\b", re.IGNORECASE)
 PSI_WORDS = re.compile(r"ψ|\bpsi\b|discordan|disagree", re.IGNORECASE)
 LOWER = re.compile(r"lower bound|lower end|low end|lower limit|bottom of", re.IGNORECASE)
 
@@ -113,17 +113,19 @@ def share_of(sentence: str, count: int, n: int) -> list[int]:
 
 
 def check_the_rule(text: str, cfg: experiment.Config, run: fakea.Replay) -> None:
-    """The first sentence: the routed pair's lower bound, the registered margin, and the outcome they give."""
-    first = fakea.sentences(result(text))[0]
+    """The opening of **Result** (the first sentence, or the first two when the bound is in the second): the routed
+    pair's lower bound, the registered margin, and the outcome they give."""
+    sentences = fakea.sentences(result(text))
     m, metric = margin(text), run.metric("routed")
+    first = " ".join(sentences[:1 if near(numbers(sentences[0]), metric.ci.lower) else 2])
     found = numbers(first)
-    must(near(found, metric.ci.lower), f"the first sentence of **Result** does not quote the lower bound of `{run.names['routed']}` "
-         f"against `{run.names['baseline']}` (the CI of the compare block, three decimals); it reads: {first!r}")
-    must(near(found, m) or near(found, -m), f"the first sentence of **Result** does not name your pre-registration's margin ({m:g}); it reads: {first!r}")
+    must(near(found, metric.ci.lower), f"the first sentence of **Result** (or the first two) does not quote the lower bound of "
+         f"`{run.names['routed']}` against `{run.names['baseline']}` (the CI of the compare block, three decimals); it reads: {first!r}")
+    must(near(found, m) or near(found, -m), f"the opening of **Result** does not name your pre-registration's margin ({m:g}); it reads: {first!r}")
     passes = metric.ci.lower >= -m - 1e-9
     stated_pass, stated_fail = bool(PASS.search(first)) and not FAIL.search(first), bool(FAIL.search(first))
-    must(stated_pass or stated_fail, f"the first sentence of **Result** states no outcome (passes, or fails / cannot show); it reads: {first!r}")
-    must(stated_pass == passes, "the first sentence's outcome contradicts the bound it quotes against your margin: the rule passes when "
+    must(stated_pass or stated_fail, f"the opening of **Result** states no outcome (passes, or fails / cannot show); it reads: {first!r}")
+    must(stated_pass == passes, "the opening's outcome contradicts the bound it quotes against your margin: the rule passes when "
          f"the lower bound is above -margin and fails when it is below; it reads: {first!r}")
 
 

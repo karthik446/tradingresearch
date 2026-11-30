@@ -1,0 +1,18 @@
+why: the sizing divided the wrong way (6.19·m²/items instead of items·m²/6.19): a ψ forty times under what the items cover, inside the bound and nonsense
+expect: under a tenth of the
+before: GREEN (reviewer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index c720ba2..367be93 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -16,8 +16,8 @@ holds the three arms that would measure them, on the lab's ten invented tickers
+ **Pre-registration.** The metric is `all_claims_valid`, scored by the config's graders on every item. The rule is
+ `NoWorseThan("all_claims_valid", margin=0.15, bound="ci_lower")` for `routed` against `sonnet` and for `cached`
+ against `sonnet`, over 40 items per arm (10 tickers x 4 sessions), under a cap of $3.03 per arm, the smallest whole
+-cent that clears every arm's pre-flight floor. The test is sized for a discordant-pair rate ψ ≤ 0.14 (6.19ψ/m² items
+-at m = 0.15 is at most 40); a larger ψ the run cannot settle, and that is a finding too. A pass is not a proof that
++cent that clears every arm's pre-flight floor. The test is sized for a discordant-pair rate ψ ≤ 0.0035 (6.19ψ/m² items
++at m = 0.15, read as 40 items giving ψ = 6.19·m²/40); a larger ψ the run cannot settle, and that is a finding too. A pass is not a proof that
+ the arm is as good: it is a recommendation that the config's model can leave the analyze step on these items, read
+ off one run, under this rule, and written down before the run was paid for.
+ 

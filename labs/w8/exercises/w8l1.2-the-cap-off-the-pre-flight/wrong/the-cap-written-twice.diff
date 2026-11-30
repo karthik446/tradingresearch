@@ -1,0 +1,15 @@
+why: the cap written twice (the probe line kept and the new one added): TOML refuses a key set twice, so the file no longer parses at all
+expect: not TOML
+before: GREEN (reviewer)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+index 381cb0a..965252c 100644
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -14,6 +14,7 @@ model = "anthropic/claude-sonnet-5.5"
+ # whole cent that clears it, and the largest floor is the cached arm's, so the cap is that cent. A ceiling the run
+ # stays under, not a forecast of what it spends.
+ max_usd_per_arm = 3.03
++max_usd_per_arm = 3.03
+ tickers = ["FAKEA", "FAKEB", "FAKEC", "FAKED", "FAKEE", "FAKEF", "FAKEG", "FAKEH", "FAKEI", "FAKEJ"]
+ sessions = ["2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13"]
+ graders = ["parsed", "claims_valid", "all_claims_valid", "inferences_grounded"]

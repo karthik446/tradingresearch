@@ -1,0 +1,42 @@
+why: the baseline arm, analyze.py and thesis.py all moved to Opus together, so the three agree with each other and none with week-8-start; the record still says tr daily keeps sonnet
+expect: src/tradingresearch/analyze.py DEFAULT_MODEL is 'anthropic/claude-opus-5.5', not the value `week-8-start` ships
+before: GREEN (reviewer)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+index 381cb0a..8216f60 100644
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -9,7 +9,7 @@
+ #   cached   the baseline with a 5-minute cache breakpoint on the system prompt (cache = "5m"): the same tokens,
+ #            priced as one cache write and then cache reads
+ name = "routing"
+-model = "anthropic/claude-sonnet-5.5"
++model = "anthropic/claude-opus-5.5"
+ # The cap, read off the pre-flight at the probe cap of $0.01: the refusal names every arm's floor and the smallest
+ # whole cent that clears it, and the largest floor is the cached arm's, so the cap is that cent. A ceiling the run
+ # stays under, not a forecast of what it spends.
+diff --git a/src/tradingresearch/analyze.py b/src/tradingresearch/analyze.py
+index 526f2b3..34ea872 100644
+--- a/src/tradingresearch/analyze.py
++++ b/src/tradingresearch/analyze.py
+@@ -32,7 +32,7 @@ if TYPE_CHECKING:
+ 
+ DEFAULT_PROMPT = "analyze-1"
+ PROMPTS_DIR = Path(__file__).resolve().parents[2] / "prompts"  # prompts/<version>.txt: you write these, not code
+-DEFAULT_MODEL = "anthropic/claude-sonnet-5.5"
++DEFAULT_MODEL = "anthropic/claude-opus-5.5"
+ STUDENT_TOKENIZER = ("Qwen/Qwen3.5-4B", "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a")  # TRAINING-SPIKE §3 pin
+ REL_TOL = 0.005  # a cited number may differ from its source by 0.5% (rounding in prose)
+ HEADLINE_PROMPTS = ("analyze-3",)  # the prompt versions whose SOURCES table shows headlines; the others never read news
+diff --git a/src/tradingresearch/thesis.py b/src/tradingresearch/thesis.py
+index 6aa57f1..7d26d63 100644
+--- a/src/tradingresearch/thesis.py
++++ b/src/tradingresearch/thesis.py
+@@ -27,7 +27,7 @@ if TYPE_CHECKING:
+ 
+ DEFAULT_PROMPT = "thesis-1"
+ PLAYBOOK_PROMPTS = ("thesis-2",)  # prompts whose user turn ends with the PLAYBOOK block
+-DEFAULT_MODEL = "anthropic/claude-sonnet-5.5"  # SPIKE §9.1, thesis row
++DEFAULT_MODEL = "anthropic/claude-opus-5.5"  # SPIKE §9.1, thesis row
+ HORIZONS = ("day", "short", "swing")
+ ITEM_KEYS = frozenset({"horizon", "direction", "setup_type", "prediction", "reason", "entry_kind", "entry_price",
+                        "stop", "target", "hold_sessions", "invalidation_price", "invalidation_text", "evidence",

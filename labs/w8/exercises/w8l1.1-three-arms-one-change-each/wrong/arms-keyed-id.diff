@@ -1,0 +1,16 @@
+why: the routed arm keyed `id` instead of `name`: the loader reads `name` and raises a bare KeyError, which the check turns into one refusal sentence
+expect: an [[arms]] table has no 'name' key
+before: GREEN (reviewer)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+index 9df80a2..1dc7420 100644
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -23,7 +23,7 @@ kind = "pipeline"
+ prompt = "analyze-3"
+ 
+ [[arms]]
+-name = "routed"
++id = "routed"
+ kind = "pipeline"
+ prompt = "analyze-3"
+ route = { analyze = "anthropic/claude-haiku-5.5", fallback = "anthropic/claude-sonnet-5.5" }

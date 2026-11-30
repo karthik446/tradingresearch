@@ -1,0 +1,16 @@
+why: the decision taken and the run asked only to confirm it: `awaiting` is there, the outcome is named in the same breath
+expect: names an outcome
+before: GREEN (reviewer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index c720ba2..44f6932 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -24,7 +24,7 @@ off one run, under this rule, and written down before the run was paid for.
+ <!-- TODO(w8l2.2): the routing comparison table (one column per arm, one row per reading) and the judge sync/batch
+ table here, every cell awaiting the run; then the readings each number will come from, each a `tr ...` command. -->
+ 
+-**Decision.** Awaiting the run.
++**Decision.** Adopt `routed`; awaiting the run's confirmation.
+ 
+ **Consequences.** None yet: the arms, the cap and the rule are committed before the run; what the run changes is
+ written here after it, beside its run id.

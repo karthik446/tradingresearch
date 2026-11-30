@@ -1,0 +1,13 @@
+why: the TODO(w8l1.1) marker moved below the arms instead of removed: the check reads the whole file
+expect: the TODO(w8l1.1) marker is still in the file
+before: GREEN (reviewer)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+index 9df80a2..5f4fa34 100644
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -33,3 +33,5 @@ name = "cached"
+ kind = "pipeline"
+ prompt = "analyze-3"
+ cache = "5m"
++
++# TODO(w8l1.1): the cached arm goes last; keep the baseline first.

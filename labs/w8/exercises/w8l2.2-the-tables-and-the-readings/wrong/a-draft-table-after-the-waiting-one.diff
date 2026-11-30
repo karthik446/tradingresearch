@@ -1,0 +1,24 @@
+why: a second routing table below the judge table, filled with guessed numbers as a draft: the waiting table is first, the forecast is still in the record
+expect: a forecast dressed as a measurement
+before: GREEN (reviewer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 5f92624..95e9fb1 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -35,6 +35,16 @@ off one run, under this rule, and written down before the run was paid for.
+ | turnaround (s) | awaiting run | n/a |
+ | cost per day at 10x shortlist ($) | awaiting run | awaiting run |
+ 
++A draft of the routing table as it may read after the run (to be replaced):
++
++| metric | sonnet | routed | cached |
++|---|---|---|---|
++| `all_claims_valid` | 0.80 | 0.78 | 0.80 |
++| $ per ticker-day | 0.07 | 0.03 | 0.05 |
++| p50 latency per item (s) | 9 | 6 | 9 |
++| p95 latency per item (s) | 15 | 11 | 15 |
++| thesis changed | n/a | 3 | 0 |
++
+ The batch column's turnaround stays n/a: a batch is collected when it is complete, and this run does not wait for one
+ (chapter week 8 section 5).
+ 

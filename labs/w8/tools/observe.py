@@ -54,9 +54,9 @@ SLACK = 1.25
 
 def load() -> experiment.Config | None:
     try:
-        return experiment.load(fakea.CONFIG)
+        return fakea.load()
     except SystemExit as refusal:
-        print(f"experiment.load refused {str(refusal).replace(str(fakea.CONFIG), 'experiments/routing.toml')}")
+        print(f"experiment.load refused {refusal}")
         print("(`tr exp run` prints the same and exits 2 before its first call)")
         return None
 
@@ -144,16 +144,19 @@ def adr_mode() -> None:
             value = float(psi.group(1)) / (100 if psi.group(2) else 1)
             print(f"  the paragraph says it is sized for ψ <= {value:g}")
         else:
-            print("  no `ψ <= <number>` (or `psi <= <number>`, `discordant rate up to <number>`) in the paragraph")
+            print("  no ψ in the paragraph in a form the check reads (`ψ ≤ <number>`, `psi <= <number>`, "
+                  "`ψ up to <number>%`, `ψ no higher than <number>`, `discordant rate of up to <number>`)")
     print()
     for what, columns, rows in (("routing", {arm.name.lower() for arm in config.arms} if config else set(), fakea.ROUTING_ROWS),
                                 ("judge", {"sync", "batch"}, fakea.JUDGE_ROWS)):
-        found = fakea.table(text, columns) if columns else None
-        if found is None:
+        matches = fakea.tables_with(text, columns) if columns else []
+        if not matches:
             print(f"no {what} table with the columns {sorted(columns)}")
             continue
-        header, body = found
-        print(f"the {what} table: columns {header}, {len(body)} rows")
+        header, body = matches[0]
+        print(f"the {what} table: columns {header}, {len(body)} rows"
+              + (f" (and {len(matches) - 1} more table(s) with these columns: the check reads every one)"
+                 if len(matches) > 1 else ""))
         for name in rows:
             cells = fakea.row(body, name)
             print(f"  row {name:<32}{'MISSING' if cells is None else ' | '.join(cells[1:])}")

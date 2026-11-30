@@ -3,11 +3,13 @@
 ## Hint 1
 
 The rule you registered reads one number: the lower end of the compare block's interval for the routed pair, against
-minus the margin your pre-registration wrote. The first sentence of `**Result.**` is that comparison and nothing
-else: the bound (three decimals, with its sign), the margin, and the outcome the two give, in words that mean one
-thing (passes, or fails / cannot show). The check parses your margin out of your own pre-registration, so the rule
-applied is the rule registered; moving the margin after the run is caught from both ends. The paragraph goes after
-the routing table and before `**Decision.**`: the decision is read off it.
+minus the margin your pre-registration wrote. The first sentence of `**Result.**` (or its first two, when the bound
+stands in the second) is that comparison and nothing else: the bound (three decimals, with its sign), the margin, and
+the outcome the two give, in words that mean one thing (passes, or fails / cannot show). The check parses your margin
+out of your own pre-registration, so the rule applied is the rule registered; a margin moved after the run is caught
+while the Result still quotes the old one (a pre-registration and a Result rewritten together are not: only the
+commit history tells). The paragraph goes after the routing table and before `**Decision.**`: the decision is read
+off it.
 
 ## Hint 2
 
