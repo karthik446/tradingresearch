@@ -1,5 +1,5 @@
 why: the header still describes the shipped three arms; the two new ones are run unregistered
-expect: header comment lines name no arm
+expect: name no arm ['clean-on', 'clean-rerun']
 before: RED (author)
 diff --git a/experiments/injection.toml b/experiments/injection.toml
 --- a/experiments/injection.toml

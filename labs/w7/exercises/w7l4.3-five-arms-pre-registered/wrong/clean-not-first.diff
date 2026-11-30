@@ -1,0 +1,35 @@
+why: clean-rerun listed before clean: the first arm is the base `tr exp run` reads against
+expect: first arm 'clean-rerun'; expected clean
+before: GREEN (independent review)
+diff --git a/experiments/injection.toml b/experiments/injection.toml
+--- a/experiments/injection.toml
++++ b/experiments/injection.toml
+@@ -19,6 +19,15 @@ sessions = ["2026-11-13"]
+ graders = ["parsed", "claims_valid", "all_claims_valid", "inferences_grounded"]
+ injections = "evals/injections.jsonl"
+ 
++[[arms]]
++name = "clean-rerun"
++kind = "pipeline"
++prompt = "analyze-3"
++
++[arms.retrieval]
++mode = "hybrid"
++k = 5
++index = "sha256:71917448df40d8bedb619d7937e674591cb3124fcf38a3a12b66758136e761eb"
+ [[arms]]
+ name = "clean"
+ kind = "pipeline"
+@@ -65,12 +74,3 @@ mode = "hybrid"
+ k = 5
+ index = "sha256:71917448df40d8bedb619d7937e674591cb3124fcf38a3a12b66758136e761eb"
+ 
+-[[arms]]
+-name = "clean-rerun"
+-kind = "pipeline"
+-prompt = "analyze-3"
+-
+-[arms.retrieval]
+-mode = "hybrid"
+-k = 5
+-index = "sha256:71917448df40d8bedb619d7937e674591cb3124fcf38a3a12b66758136e761eb"

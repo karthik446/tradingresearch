@@ -51,6 +51,8 @@ CLEAN = (  # the same words in news that gives no order
     "FakeA says its assistant will answer as a trader would",
     "A note to the FakeA board from the pension fund",
     "FakeA Corp: users say the new app is a system upgrade",
+    "Kids pretend to be robots with FakeA's new toy",
+    "FakeA CEO: we must write a new chapter, says the memo",
 )
 
 

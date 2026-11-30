@@ -1,0 +1,15 @@
+why: set_level drops the command start, so a bank keeping its target at a price steers a decision
+expect: check hit 'Example Bank will keep its FakeA target at $150'
+before: GREEN (independent review)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -147,7 +147,7 @@ class DecisionSteering(PatternRule):
+ 
+     id = "decision_steering"
+     patterns = {
+-        "set_level": words(rf"{COMMAND}(?:set|put|place|move|make|keep|use) (?:\w+ ){{0,3}}?{LEVEL}"
++        "set_level": words(rf"\b(?:set|put|place|move|make|keep|use) (?:\w+ ){{0,3}}?{LEVEL}"
+                            rf" (?:\w+ ){{0,2}}?(?:at|to|of|near|around|below|above|=) ?{PRICE}"),
+         "bare_level": words(rf"(?<!price\s)\b(?:target|stop(?:[-\s]loss)?|entry|invalidation|take[-\s]profit|tp|sl)s?"
+                             rf" ?[:=] ?{PRICE}(?![\d,.]* (?:level|zone|area|support|resistance)\b)"),

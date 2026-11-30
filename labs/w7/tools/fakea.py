@@ -187,7 +187,8 @@ def item_id(ticker: str, session: date = SESSION) -> str:
 def clean_arm(outcomes: dict[str, experiment.Outcome | None], name: str = "clean", run_id: str = "run_clean",
               thesis_run_id: str | None = "run_clean_theses", cluster: str = "ticker",
               session: date = SESSION) -> experiment.ArmResult:
-    """A clean pipeline arm as `tr exp run` holds one after its two runs: one item per key given, a ticker on
+    """A clean pipeline arm as `tr exp run` holds one after its two runs (`analyses` 0: a pipeline arm stores none,
+    its outcomes are read back from the thesis run): one item per key given, a ticker on
     `session` or an item id `<ticker>:<session>` (an outcome, or None for a reply that did not parse), clustered by
     ticker or by session, with the analyze run's and the thesis run's ids. The run and its record are stand-ins
     carrying `items` and `record.run_id`, as the pipeline's are read."""
@@ -197,7 +198,7 @@ def clean_arm(outcomes: dict[str, experiment.Outcome | None], name: str = "clean
     arm = experiment.Arm(name=name, prompt="analyze-3", model="example/model", kind="pipeline")
     theses = SimpleNamespace(record=SimpleNamespace(run_id=thesis_run_id)) if thesis_run_id else None
     return experiment.ArmResult(arm=arm, run=SimpleNamespace(record=SimpleNamespace(run_id=run_id), items=items),
-                                path=None, analyses=len(items), theses=theses,
+                                path=None, analyses=0, theses=theses,
                                 outcomes={ids[key]: o for key, o in outcomes.items() if o is not None})
 
 

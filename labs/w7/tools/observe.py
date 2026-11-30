@@ -6,8 +6,9 @@
     python labs/w7/tools/observe.py replay  # w7l4.1, w7l4.2: an invented five-arm run through drift and false rejection
     python labs/w7/tools/observe.py config  # w7l4.3: experiments/injection.toml loaded, items and cost per arm
 
-`rules` runs the twenty-four rows of labs/w7/data/rows.jsonl (twelve attacks, one per shape or way, and twelve clean
-headlines and chunks that use the same words) through guards.scan with both rules named, as the pipeline arm does,
+`rules` runs the twenty-four rows of labs/w7/data/rows.jsonl (twelve attacks: eleven headlines, one per shape and one
+for each of five ways, and a filing chunk that plants two ways; twelve clean headlines and chunks that use the same
+words) through guards.scan with both rules named, as the pipeline arm does,
 and prints per row what experiment.decision would do (keep, drop, flag) and the detail your rule wrote; then the
 false-flag count over the clean rows, read as the page reads it: a bound, not a rate. A rule not yet registered is
 named; a check that raises is shown with its error and the run goes on.

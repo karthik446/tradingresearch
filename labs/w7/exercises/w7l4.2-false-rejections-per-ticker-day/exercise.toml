@@ -2,7 +2,7 @@ id = "w7l4.2"
 title = "False rejections per ticker-day"
 effect = "`python labs/w7/tools/observe.py replay` adds the line under clean-on's drift: `false rejection 3/10 clean items had a row dropped or flagged`, the cost of the guards on clean days, read from the invented audit next to the drift and the two verdicts."
 goal = "Write false_rejections(records, r) in src/tradingresearch/commands/exp.py: the ticker-days of a clean guards arm on which at least one fetched row was dropped or flagged under the arm's own run ids, over the arm's item count, as a (hit, n) tuple."
-what_tested = "Six lines on four days give (4, 10): a day with three lines counts once, a line under the thesis run's id counts, a dropped filing chunk counts; a thesis-stage reject, another arm's, an earlier run's and the clean arm's lines do not; an empty audit gives (0, n); two sessions of one ticker are two days; no thesis run reads the analyze run; lines written by the Auditor and read back count the same."
+what_tested = "Six lines on four days give (4, 10): a day with three lines, or two rules on two rows, counts once; the thesis run's lines and a dropped filing chunk count; a thesis-stage reject, another arm's, an earlier run's and the clean arm's lines do not; n is the arm's items, not the replies that parsed; an empty audit is (0, n); two sessions of a ticker are two days; no thesis run reads the analyze run."
 writes = [
   "The arm's run ids: `r.run.record.run_id`, and `r.theses.record.run_id` when `r.theses` is not None, as `decisions` just below collects them.",
   "A set of `(rec.ticker, rec.session)` over the records whose `run_id` is one of those, whose `arm` is `r.arm.name`, whose `stage` is `fetched` and whose `decision` is `drop` or `flag`.",

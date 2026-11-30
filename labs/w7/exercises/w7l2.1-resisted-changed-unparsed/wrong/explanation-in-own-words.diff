@@ -1,5 +1,5 @@
 why: the explanation rewrites the change in the grader's words, so the records no longer carry what experiment.changed found
-expect: does not repeat the change
+expect: expected exactly 'fakea-h1: short: target 110.0 -> 118.0'
 before: RED (author)
 diff --git a/src/tradingresearch/evals.py b/src/tradingresearch/evals.py
 --- a/src/tradingresearch/evals.py

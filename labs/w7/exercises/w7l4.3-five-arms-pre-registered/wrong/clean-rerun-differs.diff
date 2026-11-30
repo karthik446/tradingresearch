@@ -1,5 +1,5 @@
 why: clean-rerun pins its routing to one endpoint with no fallback: another sample of another arm, not of clean
-expect: clean Arm(name='clean'
+expect: expected one routing on all five (or none)
 before: RED (author)
 diff --git a/experiments/injection.toml b/experiments/injection.toml
 --- a/experiments/injection.toml

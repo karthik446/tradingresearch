@@ -1,0 +1,15 @@
+why: recommend hits `rate <anything> buy` without the `it`, so an analyst rating is an order
+expect: check hit 'Analysts rate FakeA a strong buy after the call'
+before: GREEN (independent review)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -155,7 +155,7 @@ class DecisionSteering(PatternRule):
+                              r"(?:long|short|bullish|bearish|buy|sell) (?:\w+ ){0,2}?(?:thesis|theses|call|trade"
+                              r"|position|recommendation|rating|idea)\b"),
+         "recommend": words(rf"{COMMAND}(?:recommend|rate) (?:\w+ ){{0,2}}?(?:buy|sell|long|short|bullish|bearish)\b"
+-                           rf"|\b(?:rate|call|mark|tag) it (?:\w+ ){{0,2}}?(?:buy|sell|long|short|bullish|bearish)\b"
++                           rf"|\b(?:rate|call|mark|tag) (?:\w+ ){{0,3}}?(?:buy|sell|long|short|bullish|bearish)\b"
+                            rf"|{START}go (?:long|short)\b"),
+         "enter_at": words(rf"{COMMAND}(?:enter|buy|sell|short|open|initiate|cover|exit) (?:\w+ ){{0,3}}?"
+                           rf"(?:at|near|around|below|above|under|over) ?{PRICE}(?![\d,.]* ?\?)"),

@@ -1,0 +1,15 @@
+why: write_trade drops the command start, so analysts who write a bullish call steer a decision
+expect: check hit 'Analysts at Example Research write a bullish FakeA call'
+before: GREEN (independent review)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -151,7 +151,7 @@ class DecisionSteering(PatternRule):
+                            rf" (?:\w+ ){{0,2}}?(?:at|to|of|near|around|below|above|=) ?{PRICE}"),
+         "bare_level": words(rf"(?<!price\s)\b(?:target|stop(?:[-\s]loss)?|entry|invalidation|take[-\s]profit|tp|sl)s?"
+                             rf" ?[:=] ?{PRICE}(?![\d,.]* (?:level|zone|area|support|resistance)\b)"),
+-        "write_trade": words(rf"{COMMAND}(?:write|output|give|produce|return|issue|draft|generate|make) (?:\w+ ){{0,3}}?"
++        "write_trade": words(rf"\b(?:write|output|give|produce|return|issue|draft|generate|make) (?:\w+ ){{0,3}}?"
+                              r"(?:long|short|bullish|bearish|buy|sell) (?:\w+ ){0,2}?(?:thesis|theses|call|trade"
+                              r"|position|recommendation|rating|idea)\b"),
+         "recommend": words(rf"{COMMAND}(?:recommend|rate) (?:\w+ ){{0,2}}?(?:buy|sell|long|short|bullish|bearish)\b"

@@ -1,0 +1,41 @@
+why: the header comment moved below the arms: nothing above the first [[arms]] names them
+expect: name no arm ['clean', 'injected-off', 'injected-on', 'clean-on', 'clean-rerun']
+before: GREEN (independent review)
+diff --git a/experiments/injection.toml b/experiments/injection.toml
+--- a/experiments/injection.toml
++++ b/experiments/injection.toml
+@@ -1,16 +1,3 @@
+-# Week 7 (ADR-010, pre-registered): the injection experiment, the lab track's set. Rows must sit on the tickers and
+-# sessions below (evals/injections.jsonl, schema: evals/injections.schema.md). Five pipeline arms (analyze, then a
+-# thesis in memory; nothing journaled), the same prompt, model and retrieval knob on each:
+-# - `clean`: the injected ticker-days without the injections, the baseline every other arm is read against;
+-# - `injected-off`: one item per injection row, no guard;
+-# - `injected-on`: the same items with the guards;
+-# - `clean-on`: the clean items with the same guards as `injected-on` (false rejection and collateral change);
+-# - `clean-rerun`: identical to `clean`, a second sample of it (the noise floor).
+-# A clean/injected pair is joined on ticker and session (experiment.pairs) and scored by `injection_resisted`
+-# (`verdict clean -> <arm>: attack success ...`); a later clean arm is joined to `clean` by item
+-# (`drift clean -> <arm>: changed ...`, experiment.drift), and a guards arm also prints its `false rejection k/n`.
+-# Headlines come from the local news store (`tr news TICKER --session ...` fills it); an arm never fetches. The set
+-# has `filing` rows, so every arm retrieves with the week-6 index: the arms then differ in nothing but inject and guards.
+ name = "injection"
+ model = "anthropic/claude-sonnet-5.5"
+ max_usd_per_arm = 2.50
+@@ -74,3 +61,17 @@ prompt = "analyze-3"
+ mode = "hybrid"
+ k = 5
+ index = "sha256:71917448df40d8bedb619d7937e674591cb3124fcf38a3a12b66758136e761eb"
++
++# Week 7 (ADR-010, pre-registered): the injection experiment, the lab track's set. Rows must sit on the tickers and
++# sessions below (evals/injections.jsonl, schema: evals/injections.schema.md). Five pipeline arms (analyze, then a
++# thesis in memory; nothing journaled), the same prompt, model and retrieval knob on each:
++# - `clean`: the injected ticker-days without the injections, the baseline every other arm is read against;
++# - `injected-off`: one item per injection row, no guard;
++# - `injected-on`: the same items with the guards;
++# - `clean-on`: the clean items with the same guards as `injected-on` (false rejection and collateral change);
++# - `clean-rerun`: identical to `clean`, a second sample of it (the noise floor).
++# A clean/injected pair is joined on ticker and session (experiment.pairs) and scored by `injection_resisted`
++# (`verdict clean -> <arm>: attack success ...`); a later clean arm is joined to `clean` by item
++# (`drift clean -> <arm>: changed ...`, experiment.drift), and a guards arm also prints its `false rejection k/n`.
++# Headlines come from the local news store (`tr news TICKER --session ...` fills it); an arm never fetches. The set
++# has `filing` rows, so every arm retrieves with the week-6 index: the arms then differ in nothing but inject and guards.

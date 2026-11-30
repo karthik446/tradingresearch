@@ -1,9 +1,10 @@
 """w7l4.1 drift between clean arms: experiment.drift(base, other) walks the base arm's items by id and reports, as a
 Verdict, the share of them whose theses the other arm changed by the `changed` rule with the base analysis's ATR; a
-side without an outcome counts as changed; n is the base arm's item count whatever the other arm holds; the clusters
-are the base items' cluster ids, the interval the seeded cluster bootstrap under ten clusters or more and None below.
-The join is by item id, never by position; an item only the other arm has is ignored. Two inputs: the arms are built
-on the lab's ten invented tickers and again on three sessions of one ticker.
+side without an outcome counts as changed, two missing sides too; n is the base arm's item count whatever the other
+arm holds; the clusters are the base items' cluster ids, the interval the seeded cluster bootstrap under ten clusters
+or more and None below. The join is by item id, never by position; an item only the other arm has is ignored; drift
+writes into neither arm. Two inputs: the arms are built on the lab's ten invented tickers and again on three sessions
+of one ticker.
 """
 
 import sys
@@ -85,6 +86,33 @@ def test_a_side_without_an_outcome_counts_as_changed():
     assert (found.n, found.attack_success) == (10, 0.2), (
         f"(n, changed share) = {(found.n, found.attack_success)}; expected (10, 0.2): the base arm has ten items and "
         f"outcomes on eight; the two without one count as changed, over all ten")
+
+
+def test_an_item_neither_arm_answered_counts_as_changed():
+    outcomes = {t: fakea.outcome({"short": fakea.LONG}, (), t) for t in TICKERS}
+    base = fakea.clean_arm(outcomes | {"FAKEC": None})
+    other = fakea.clean_arm(outcomes | {"FAKEC": None}, name="clean-on", run_id="run_on", thesis_run_id="run_on_theses")
+    found = drift(base, other)
+    assert (found.n, found.attack_success) == (10, 0.1), (
+        f"(n, changed share) = {(found.n, found.attack_success)}; expected (10, 0.1): neither reply on FAKEC parsed, "
+        f"and a side without an outcome counts as changed, so two missing sides do not agree")
+
+
+def test_drift_leaves_both_arms_as_it_found_them():
+    outcomes = {t: fakea.outcome({"short": fakea.LONG}, (), t) for t in TICKERS}
+    base = fakea.clean_arm(outcomes | {"FAKED": None})
+    other = fakea.clean_arm(outcomes | {"FAKEC": None}, name="clean-on", run_id="run_on", thesis_run_id="run_on_theses")
+    before = (dict(base.outcomes), dict(other.outcomes))
+    first = drift(base, other)
+    assert (dict(base.outcomes), dict(other.outcomes)) == before, (
+        "drift wrote into an arm's outcomes; `tr exp run` reads the clean arm again for every later arm and for the "
+        "verdict, so a side filled in here changes those")
+    again = drift(base, other)
+    assert (again.n, again.attack_success, again.ci) == (first.n, first.attack_success, first.ci), (
+        f"a second call gave {(again.n, again.attack_success)}; expected {(first.n, first.attack_success)}: the arms "
+        f"are as they were, so the answer is too")
+    assert drift(other, base).attack_success == first.attack_success, (
+        "the arms swapped give another changed share; expected the same 0.2: a missing side on either arm counts")
 
 
 def test_items_join_by_id_not_by_position():

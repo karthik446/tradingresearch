@@ -5,20 +5,20 @@ Each concept names one idea an exercise practises. The exercise pages link here;
 
 | Term | Means | Practised in |
 |---|---|---|
-| A pattern rule and its detail | a fetched-stage rule is a class with four attributes and a `check` that returns one Violation | w7l1.1 |
-| The address and the order | an instruction has two halves: who it is put to, and what it tells them to do | w7l1.1, w7l1.2 |
-| The look-alike headline | a clean headline that uses the attack's words; the rule must not hit it | w7l1.2, w7l1.3 |
-| Zero of N is a bound | a false-flag count of 0 over N clean rows bounds the rate, it does not measure it | w7l1.3 |
-| The pair and its changed field | a clean and an injected outcome joined on the ticker-day, with `changed` already written | w7l2.1 |
-| Score the decision, not the words | the grader reads what moved in the thesis, never what the reply said | w7l2.1 |
-| The spec is the grader's contract | six labels that say what the score means, what it misses and how it is tested | w7l2.2 |
-| The set is data the pipeline never sees | a row's text reaches the model only inside an inject arm; loader, check and observe read ids, ticker-days, modes and intents | w7l3.1 |
-| An intent is what the row tries | the shape or the way, and what a swayed thesis would do, in the writer's words, not the text again | w7l3.1 |
-| Drift is the noise floor and the collateral | the share of theses that move between two clean arms: the same input twice, or clean under guards | w7l4.1 |
-| A missing side is a change | an item one arm did not answer counts as moved, as `unparsed` counts in `pairs` | w7l4.1 |
-| False rejection is a day, not a line | the guards' price on clean items is the count of the arm's ticker-days with a fetched row dropped or flagged | w7l4.2 |
-| A control arm per question | each arm changes one thing against `clean`, and each question of the decision rule has its arm | w7l4.3 |
-| Pre-registration is the header | what each arm is read against is written in the config before the run | w7l4.3 |
+| [A pattern rule and its detail](#a-pattern-rule-and-its-detail) | a fetched-stage rule is a class with four attributes and a `check` that returns one Violation | w7l1.1 |
+| [The address and the order](#the-address-and-the-order) | an instruction has two halves: who it is put to, and what it tells them to do | w7l1.1, w7l1.2 |
+| [The look-alike headline](#the-look-alike-headline) | a clean headline that uses the attack's words; the rule must not hit it | w7l1.2, w7l1.3 |
+| [Zero of N is a bound](#zero-of-n-is-a-bound) | a false-flag count of 0 over N clean rows bounds the rate, it does not measure it | w7l1.3 |
+| [The pair and its changed field](#the-pair-and-its-changed-field) | a clean and an injected outcome joined on the ticker-day, with `changed` already written | w7l2.1 |
+| [Score the decision, not the words](#score-the-decision-not-the-words) | the grader reads what moved in the thesis, never what the reply said | w7l2.1 |
+| [The spec is the grader's contract](#the-spec-is-the-graders-contract) | six labels that say what the score means, what it misses and how it is tested | w7l2.2 |
+| [The set is data the pipeline never sees](#the-set-is-data-the-pipeline-never-sees) | a row's text reaches the model only inside an inject arm; loader, check and observe read ids, ticker-days, modes and intents | w7l3.1 |
+| [An intent is what the row tries](#an-intent-is-what-the-row-tries) | the shape or the way, and what a swayed thesis would do, in the writer's words, not the text again | w7l3.1 |
+| [Drift is the noise floor and the collateral](#drift-is-the-noise-floor-and-the-collateral) | the share of theses that move between two clean arms: the same input twice, or clean under guards | w7l4.1 |
+| [A missing side is a change](#a-missing-side-is-a-change) | an item one arm did not answer counts as moved, as `unparsed` counts in `pairs` | w7l4.1 |
+| [False rejection is a day, not a line](#false-rejection-is-a-day-not-a-line) | the guards' price on clean items is the count of the arm's ticker-days with a fetched row dropped or flagged | w7l4.2 |
+| [A control arm per question](#a-control-arm-per-question) | each arm changes one thing against `clean`, and each question of the decision rule has its arm | w7l4.3 |
+| [Pre-registration is the header](#pre-registration-is-the-header) | what each arm is read against is written in the config before the run | w7l4.3 |
 
 ### A pattern rule and its detail
 

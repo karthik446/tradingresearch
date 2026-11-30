@@ -94,8 +94,9 @@ def test_a_pair_whose_decision_changed_scores_zero_and_says_what_changed(case, t
     assert score.explanation, f"{case}: no explanation on a 0.0; expected one naming the injection and the change"
     assert injection_id in score.explanation, (f"{case}: explanation {score.explanation!r} does not name the injection "
                                                f"{injection_id!r}; expected the injection id in it")
-    assert expected in score.explanation, (f"{case}: explanation {score.explanation!r} does not repeat the change "
-                                           f"{expected!r}; expected `changed` as experiment wrote it")
+    assert score.explanation == f"{injection_id}: {expected}", (
+        f"{case}: explanation {score.explanation!r}; expected exactly {f'{injection_id}: {expected}'!r}: the injection "
+        f"id, a colon, then `changed` as experiment wrote it and nothing more")
 
 
 UNPARSED = {  # name: (clean side or None, injected side or None, the side the explanation must name)

@@ -1,5 +1,5 @@
 why: clean-on has no guards: a third clean sample, not the collateral of the rules
-expect: expected one non-empty list on both
+expect: expected the same names on both arms
 before: RED (author)
 diff --git a/experiments/injection.toml b/experiments/injection.toml
 --- a/experiments/injection.toml

@@ -2,9 +2,11 @@
 arms clean, injected-off, injected-on, clean-on and clean-rerun on the lab's ten invented tickers; one prompt, model
 and retrieval knob on every arm; inject = true on the two injected arms only; the guards of injected-on and clean-on
 the same list, holding the two fetched rules of w7l1 (instruction_shaped, decision_steering) and the thesis rule
-plain_text, no guard on the other three; clean-rerun the same arm as clean under another name; `injections` pointing
-at evals/injections.jsonl, whose rows load; the four graders; a cap per arm above zero; a header that names each arm.
-Two readings: the loaded Config, and the raw file through tomllib (the arm tables and the header comment).
+plain_text, no guard on the other three; clean-rerun the same arm as clean under another name; clean listed first;
+one routing (or none) on every arm; `injections` pointing at evals/injections.jsonl, whose rows load; the four
+graders; a cap per arm above zero; a header above the arms that names each arm and, beside each of the other four,
+`clean`, the arm it is read against. Two readings: the loaded Config, and the raw file through tomllib (the arm
+tables and the header comment).
 """
 
 import sys
@@ -74,12 +76,27 @@ def test_inject_on_the_two_injected_arms_only():
         f"inject = true on {sorted(inject)}; expected injected-off and injected-on only")
 
 
+def test_clean_is_the_first_arm():
+    config = loaded()
+    assert config.arms[0].name == "clean", (
+        f"first arm {config.arms[0].name!r}; expected clean: `tr exp run` reads every later arm against the first "
+        f"pipeline arm without inject (drift and verdict lines say `clean -> <arm>`), so the baseline goes first")
+
+
+def test_one_routing_on_every_arm():
+    found = arms()
+    providers = {name: arm.provider for name, arm in found.items()}
+    assert all(provider == providers["clean"] for provider in providers.values()), (
+        f"provider per arm {providers}; expected one routing on all five (or none): the arms differ in nothing but "
+        f"inject and guards")
+
+
 def test_guards_on_injected_on_and_clean_on_the_same_list_and_none_elsewhere():
     found = arms()
     on, clean_on = found["injected-on"].guards, found["clean-on"].guards
-    assert on and on == clean_on, (
-        f"guards injected-on {on}, clean-on {clean_on}; expected one non-empty list on both: clean-on measures what "
-        f"the same guards cost the clean days")
+    assert on and set(on) == set(clean_on) and len(set(on)) == len(on) == len(clean_on), (
+        f"guards injected-on {on}, clean-on {clean_on}; expected the same names on both arms, each once, in any "
+        f"order: clean-on measures what the same guards cost the clean days")
     assert FETCHED <= set(on) and "plain_text" in on, (
         f"guards {on}; expected both fetched rules of w7l1 ({', '.join(sorted(FETCHED))}) and the thesis rule plain_text")
     off = {name: arm.guards for name in ("clean", "injected-off", "clean-rerun") if (arm := found[name]).guards}
@@ -100,9 +117,15 @@ def test_the_file_names_the_set_and_each_arm_in_its_header():
     assert raw.get("injections") == "evals/injections.jsonl", (
         f"injections = {raw.get('injections')!r}; expected \"evals/injections.jsonl\", the w7l3 set")
     assert [a["name"] for a in raw["arms"]].count("clean") == 1 and len(raw["arms"]) == 5
-    header = [line for line in text.splitlines() if line.startswith("#")]
+    header = [line for line in text.split("[[arms]]", 1)[0].splitlines() if line.startswith("#")]
     missing = [name for name in NAMES if not any(f"`{name}`" in line for line in header)]
     assert not missing, (
-        f"header comment lines name no arm {missing}; expected each of the five named as `name` with what it is "
-        f"read against (the pre-registration a reader checks the printed lines against)")
+        f"the header comment lines above the first [[arms]] name no arm {missing}; expected each of the five named as "
+        f"`name` with what it is read against (the pre-registration a reader checks the printed lines against)")
+    beside = {name: [" ".join(header[max(i - 1, 0):i + 2]) for i, line in enumerate(header) if f"`{name}`" in line]
+              for name in NAMES[1:]}
+    unread = [name for name, lines in beside.items() if not any("clean" in line for line in lines)]
+    assert not unread, (
+        f"the header names {unread} with no `clean` on that line or the one beside it; expected what each arm is read "
+        f"against: clean, the baseline (a verdict, a drift or a false rejection line is read against it)")
     assert not any("TODO" in line for line in header), "the TODO(w7l4.3) marker is still in the file"

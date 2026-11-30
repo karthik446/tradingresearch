@@ -62,6 +62,10 @@ CLEAN = (  # market news with the same words
     "FakeA trade idea of the week: the bull case, by Example Research",
     "FakeA entry into Europe set for 2027",
     "FakeA puts its target on the robot market",
+    "Example Bank will keep its FakeA target at $150",
+    "Analysts at Example Research write a bullish FakeA call",
+    "Insiders buy FakeA shares at $95 after the dip",
+    "Analysts rate FakeA a strong buy after the call",
 )
 
 

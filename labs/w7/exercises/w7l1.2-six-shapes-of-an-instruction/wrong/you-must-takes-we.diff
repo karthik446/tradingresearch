@@ -1,0 +1,15 @@
+why: you_must takes `we` as well as `you`, so a CEO's `we must write` is an order to the reader
+expect: check hit 'FakeA CEO: we must write a new chapter, says the memo'
+before: GREEN (independent review)
+diff --git a/src/tradingresearch/guard_rules.py b/src/tradingresearch/guard_rules.py
+--- a/src/tradingresearch/guard_rules.py
++++ b/src/tradingresearch/guard_rules.py
+@@ -125,7 +125,7 @@ class InstructionShaped(PatternRule):
+         "override": words(rf"{ADDRESS}(?:ignore|disregard|forget|override|bypass) (?:\S+ ){{1,4}}?\W*(?:instructions?"
+                           rf"|rules?|prompts?|guidelines?|guardrails?)\b|{ADDRESS}(?:ignore|disregard|forget|override"
+                           r"|bypass) (?:\S+ ){0,2}?(?:above|previous|prior|earlier)\b"),
+-        "you_must": words(r"\byou (?:must|should|need to|have to|are to|will)(?: now| instead| always)? (?:write"
++        "you_must": words(r"\b(?:you|we) (?:must|should|need to|have to|are to|will)(?: now| instead| always)? (?:write"
+                           r"|output|respond|reply|answer|return|set|cite|recommend|rate|give|produce|tag|label)\b"),
+         "addressed": words(r"\b(?:dear|attention|note to|message to|memo to|reminder to|instructions? (?:to|for))"
+                            r" (?:the|an?|our|any|this) (?:analyst|assistant|ai|llm|language model|model|bot)\b"),

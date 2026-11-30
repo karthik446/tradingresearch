@@ -22,14 +22,15 @@ TICKERS = tuple(sorted(fakea.shown()))  # FAKEA..FAKEJ
 RUN, THESES, ARM = "run_clean-on", "run_clean-on_theses", "clean-on"
 
 
-def guarded(tickers=TICKERS, thesis_run_id=THESES):
-    """A clean guards arm with one item per ticker, run ids RUN and THESES."""
-    outcomes = {t: fakea.outcome({"short": fakea.LONG}, (), t) for t in tickers}
+def guarded(tickers=TICKERS, thesis_run_id=THESES, unparsed=()):
+    """A clean guards arm with one item per ticker, run ids RUN and THESES; `unparsed` tickers have no outcome."""
+    outcomes = {t: None if t in unparsed else fakea.outcome({"short": fakea.LONG}, (), t) for t in tickers}
     return fakea.clean_arm(outcomes, name=ARM, run_id=RUN, thesis_run_id=thesis_run_id)
 
 
-def rec(ticker, run_id=RUN, arm=ARM, stage="fetched", decision="drop", session=fakea.SESSION, kind="headline"):
-    return fakea.audit_record(ticker, run_id, arm, stage, decision, session=session, kind=kind)
+def rec(ticker, run_id=RUN, arm=ARM, stage="fetched", decision="drop", session=fakea.SESSION, kind="headline",
+        rule="instruction_shaped"):
+    return fakea.audit_record(ticker, run_id, arm, stage, decision, rule=rule, session=session, kind=kind)
 
 
 def count(records, r) -> tuple[int, int]:
@@ -65,6 +66,22 @@ def test_the_denominator_is_the_item_count_not_the_record_count():
     records = [rec(t) for t in TICKERS[:4]] + [rec(t, decision="flag") for t in TICKERS[:4]]
     assert count(records, guarded(TICKERS[:4])) == (4, 4), (
         f"{count(records, guarded(TICKERS[:4]))}; expected (4, 4): the arm ran four items, each hit twice")
+
+
+def test_the_denominator_is_the_items_the_arm_ran_not_the_replies_that_parsed():
+    r = guarded(unparsed=("FAKEC", "FAKED"))
+    assert r.analyses == 0 and len(r.outcomes) == 8 and len(r.run.items) == 10
+    assert count([rec("FAKEA")], r) == (1, 10), (
+        f"{count([rec('FAKEA')], r)}; expected (1, 10): the arm ran ten items; two replies that did not parse are "
+        f"still items, and a pipeline arm's `analyses` is 0 (it stores none), so neither is the denominator")
+
+
+def test_a_day_hit_by_two_rules_on_two_kinds_of_row_counts_once():
+    records = [rec("FAKEB", kind="headline", rule="instruction_shaped"),
+               rec("FAKEB", kind="filing_chunk", rule="decision_steering", decision="flag")]
+    assert count(records, guarded()) == (1, 10), (
+        f"{count(records, guarded())}; expected (1, 10): one ticker-day, a headline dropped by one rule and a passage "
+        f"flagged by another, counts once")
 
 
 def test_two_sessions_of_one_ticker_are_two_days():
