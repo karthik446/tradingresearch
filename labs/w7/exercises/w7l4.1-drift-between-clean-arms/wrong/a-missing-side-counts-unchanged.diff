@@ -1,0 +1,17 @@
+why: an item one side did not answer is counted as unchanged: a reply that did not parse looks like agreement
+expect: expected (10, 10, 0.1)
+before: RED (author)
+diff --git a/src/tradingresearch/experiment.py b/src/tradingresearch/experiment.py
+--- a/src/tradingresearch/experiment.py
++++ b/src/tradingresearch/experiment.py
+@@ -923,8 +923,8 @@ def drift(base: ArmResult, other: ArmResult) -> Verdict:
+     moved, clusters = [], []
+     for item_id, item in base.run.items.items():
+         a, b = base.outcomes.get(item_id), other.outcomes.get(item_id)
+-        same = (a is not None and b is not None
+-                and changed(a.checked, b.checked, a.analysis.snapshot.values["atr_14"]) is None)
++        same = (a is None or b is None
++                or changed(a.checked, b.checked, a.analysis.snapshot.values["atr_14"]) is None)
+         moved.append(0.0 if same else 1.0)
+         clusters.append(item.cluster_id)
+     count = len(set(clusters))

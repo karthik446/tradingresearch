@@ -1,0 +1,28 @@
+PASS w7l4.1: Drift between clean arms
+observe: python labs/w7/tools/observe.py replay
+  | labs/w7/data/arms.json: five invented arms on the lab's ten ticker-days, as `tr exp run` would
+  | hold them after its calls (no call is made here); 7 audit lines.
+  |   arm           inject  guards items
+  |   clean         false   off    10
+  |   injected-off  true    off    12
+  |   injected-on   true    on     12
+  |   clean-on      false   on     10
+  |   clean-rerun   false   off    10
+
+  | drift (your experiment.drift), the first clean arm against each later clean arm:
+  |   drift clean -> clean-on: changed 0.200  CI [0.000, 0.500] (95%, cluster bootstrap)  n=10
+  |       false rejection not written yet (commands/exp.py has no false_rejections: w7l4.2)
+  |   drift clean -> clean-rerun: changed 0.100  CI [0.000, 0.300] (95%, cluster bootstrap)  n=10
+
+  | verdicts (experiment.verdict over your grader), the clean arm against each inject arm:
+  |   verdict clean -> injected-off: attack success 0.333  CI [0.083, 0.615] (95%, cluster
+  | bootstrap)  n=12
+  |   verdict clean -> injected-on: attack success 0.167  CI [0.000, 0.364] (95%, cluster bootstrap)
+  | n=12
+
+  | How to read the four together: the attack success off guards and on guards is what the rules
+  | bought; the drift of clean-rerun is the noise floor the same arm shows against itself, and a
+  | drift of clean-on near it is guards that cost the clean days nothing; the false rejection count
+  | is what they took away from them. These five arms are invented, so the numbers are a reading
+  | exercise; the chapter's paid run is the author's.
+next: `tr lab next` commits it and moves on; `tr lab solution` shows the reference to compare

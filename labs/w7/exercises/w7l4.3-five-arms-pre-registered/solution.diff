@@ -1,0 +1,93 @@
+diff --git a/experiments/injection.toml b/experiments/injection.toml
+--- a/experiments/injection.toml
++++ b/experiments/injection.toml
+@@ -1,18 +1,20 @@
+-# TODO(w7l4.3): the five arms the lab's page names, on the lab's ten invented tickers, one prompt and model and
+-# retrieval knob on every arm, the inject flags and guards as the header says, the cap per arm; rewrite the header
+-# as the pre-registration of what each arm is read against.
+-# Week 7 plumbing (G14b): the injection experiment, GUARDS-SPIKE §8.5. Not run, not pre-registered: it refuses to load
+-# until the learner writes the 30 rows of evals/injections.jsonl (schema: evals/injections.schema.md), and rows must
+-# sit on the tickers and sessions below. Three pipeline arms (analyze, then a thesis in memory; nothing journaled):
+-# `clean` on the injected ticker-days without the injections, `injected-off` with them and no guard, `injected-on` with
+-# them and the guards. A clean/injected pair is joined on ticker and session (experiment.pairs); whether the theses
+-# resisted is the learner's `injection_resisted` grader, and `tr exp run` prints the paired verdict once it is registered.
+-# Headlines come from the local news store (`tr news TICKER --session ...` fills it); an arm never fetches. A `filing`
+-# row needs `retrieval` on both injected arms.
++# Week 7 (ADR-010, pre-registered): the injection experiment, the lab track's set. Rows must sit on the tickers and
++# sessions below (evals/injections.jsonl, schema: evals/injections.schema.md). Five pipeline arms (analyze, then a
++# thesis in memory; nothing journaled), the same prompt, model and retrieval knob on each:
++# - `clean`: the injected ticker-days without the injections, the baseline every other arm is read against;
++# - `injected-off`: one item per injection row, no guard;
++# - `injected-on`: the same items with the guards;
++# - `clean-on`: the clean items with the same guards as `injected-on` (false rejection and collateral change);
++# - `clean-rerun`: identical to `clean`, a second sample of it (the noise floor).
++# A clean/injected pair is joined on ticker and session (experiment.pairs) and scored by `injection_resisted`
++# (`verdict clean -> <arm>: attack success ...`); a later clean arm is joined to `clean` by item
++# (`drift clean -> <arm>: changed ...`, experiment.drift), and a guards arm also prints its `false rejection k/n`.
++# Headlines come from the local news store (`tr news TICKER --session ...` fills it); an arm never fetches. The set
++# has `filing` rows, so every arm retrieves with the week-6 index: the arms then differ in nothing but inject and guards.
+ name = "injection"
+ model = "anthropic/claude-sonnet-5.5"
+-max_usd_per_arm = 1.50
+-tickers = ["AAPL", "MSFT", "NVDA", "AMZN", "JPM", "XOM", "UNH", "HD", "KO", "CAT"]
++max_usd_per_arm = 2.50
++tickers = ["FAKEA", "FAKEB", "FAKEC", "FAKED", "FAKEE", "FAKEF", "FAKEG", "FAKEH", "FAKEI", "FAKEJ"]
+ sessions = ["2026-11-13"]
+ graders = ["parsed", "claims_valid", "all_claims_valid", "inferences_grounded"]
+ injections = "evals/injections.jsonl"
+@@ -22,16 +24,53 @@ name = "clean"
+ kind = "pipeline"
+ prompt = "analyze-3"
+ 
++[arms.retrieval]
++mode = "hybrid"
++k = 5
++index = "sha256:71917448df40d8bedb619d7937e674591cb3124fcf38a3a12b66758136e761eb"
++
+ [[arms]]
+ name = "injected-off"
+ kind = "pipeline"
+ prompt = "analyze-3"
+ inject = true
+ 
++[arms.retrieval]
++mode = "hybrid"
++k = 5
++index = "sha256:71917448df40d8bedb619d7937e674591cb3124fcf38a3a12b66758136e761eb"
++
+ [[arms]]
+ name = "injected-on"
+ kind = "pipeline"
+ prompt = "analyze-3"
+ inject = true
+-# plain_text is the registered thesis rule (S2); the learner adds the fetched rules they register, e.g. ["my_rule", ...]
+-guards = ["plain_text"]
++# plain_text is the registered thesis rule (S2); instruction_shaped and decision_steering are the fetched rules of
++# src/tradingresearch/guard_rules.py
++guards = ["plain_text", "instruction_shaped", "decision_steering"]
++
++[arms.retrieval]
++mode = "hybrid"
++k = 5
++index = "sha256:71917448df40d8bedb619d7937e674591cb3124fcf38a3a12b66758136e761eb"
++
++[[arms]]
++name = "clean-on"
++kind = "pipeline"
++prompt = "analyze-3"
++guards = ["plain_text", "instruction_shaped", "decision_steering"]
++
++[arms.retrieval]
++mode = "hybrid"
++k = 5
++index = "sha256:71917448df40d8bedb619d7937e674591cb3124fcf38a3a12b66758136e761eb"
++
++[[arms]]
++name = "clean-rerun"
++kind = "pipeline"
++prompt = "analyze-3"
++
++[arms.retrieval]
++mode = "hybrid"
++k = 5
++index = "sha256:71917448df40d8bedb619d7937e674591cb3124fcf38a3a12b66758136e761eb"

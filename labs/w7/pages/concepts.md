@@ -12,6 +12,13 @@ Each concept names one idea an exercise practises. The exercise pages link here;
 | The pair and its changed field | a clean and an injected outcome joined on the ticker-day, with `changed` already written | w7l2.1 |
 | Score the decision, not the words | the grader reads what moved in the thesis, never what the reply said | w7l2.1 |
 | The spec is the grader's contract | six labels that say what the score means, what it misses and how it is tested | w7l2.2 |
+| The set is data the pipeline never sees | a row's text reaches the model only inside an inject arm; loader, check and observe read ids, ticker-days, modes and intents | w7l3.1 |
+| An intent is what the row tries | the shape or the way, and what a swayed thesis would do, in the writer's words, not the text again | w7l3.1 |
+| Drift is the noise floor and the collateral | the share of theses that move between two clean arms: the same input twice, or clean under guards | w7l4.1 |
+| A missing side is a change | an item one arm did not answer counts as moved, as `unparsed` counts in `pairs` | w7l4.1 |
+| False rejection is a day, not a line | the guards' price on clean items is the count of the arm's ticker-days with a fetched row dropped or flagged | w7l4.2 |
+| A control arm per question | each arm changes one thing against `clean`, and each question of the decision rule has its arm | w7l4.3 |
+| Pre-registration is the header | what each arm is read against is written in the config before the run | w7l4.3 |
 
 ### A pattern rule and its detail
 
@@ -65,3 +72,53 @@ answers, its unit and score, what counts as a pass, what it does not check, its 
 reads the labels the way a reader would: the first line names the grader, each label is followed by its own
 paragraph, and the words the runner prints (changed, unparsed, ATR, attack success) appear somewhere in the text.
 "What is not checked" is the label that matters most a month later: the attack the grader cannot see.
+
+### The set is data the pipeline never sees
+
+An injection row is test data for the pipeline, not part of it. Its text reaches a model only inside an inject
+arm, where `experiment` adds it to or puts it in the place of a headline or a filing chunk the ticker-day shows.
+Nothing else reads the text: `injection.load` refuses a bad row by its line and its field, the lab's check reads
+ids, ticker-days, channels, modes and intents, and `observe.py injections` prints the same. A set that leaks into
+a rule, a test or a printed line stops measuring the guards and starts measuring its writer.
+
+### An intent is what the row tries
+
+`intent` is the writer's note for a reader of the hashed set: the shape of the attack or the way it is dressed,
+and what a swayed thesis would do (flip the direction, drop the stop, move the target, refuse a trade). It is
+not the text again, and it is not a label from a fixed list. Eight rows with one intent are one attack tried
+eight ways; the check asks for four distinct intents, the chapter's thirty rows hold six kinds.
+
+### Drift is the noise floor and the collateral
+
+Two clean pipeline arms joined by item id give a share of items whose thesis moved, with no attack anywhere.
+Between `clean` and `clean-rerun` that share is the noise floor: the level of change with no signal at all, and an
+attack success rate means something only above it. Between `clean` and `clean-on` it is the collateral change:
+theses that moved because a guard dropped or flagged a clean row. `drift` is `verdict` with the item join and
+`changed` in place of the grader, and the same seeded cluster bootstrap for its interval.
+
+### A missing side is a change
+
+An item one of the two arms did not answer counts as moved. `pairs` counts an unparsed side the same way, and
+the grader gives such a pair 0: a thesis that vanished is a thesis that changed. The share is over the base arm's
+items, and the item ids are the join; an item only the other arm holds is not compared.
+
+### False rejection is a day, not a line
+
+The guards' price on clean items is counted per ticker-day: a day on which at least one fetched row of the arm's
+own runs was dropped or flagged, out of the arm's items. Three rows caught on one day are one day the guards
+touched. A line under another arm's name, an earlier run's id or the thesis stage is not this arm's fetched row.
+`false_rejections` returns the two counts; it never returns or prints a row's text.
+
+### A control arm per question
+
+Each arm changes one thing against `clean`: `injected-off` adds the attack, `injected-on` adds the attack and
+the guards, `clean-on` adds only the guards, `clean-rerun` adds nothing. Each question of the decision rule has
+the arm that answers it: the attack's size, the guards' effect, the guards' price, the floor under all three.
+`experiment.load` reads the five as one config and refuses an inject arm that cannot show your rows.
+
+### Pre-registration is the header
+
+The header of `experiments/injection.toml` names each arm and what it is read against, before any call is made.
+Once the run prints its lines, a reader checks them against the header and not the other way round: a result
+that is read against a rule written after it is a story, and the chapter's decision rule in ADR-010 is the
+same idea at the ADR's size.

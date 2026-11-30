@@ -1,0 +1,16 @@
+{
+ "session": "2026-11-13",
+ "note": "The lab's ten invented ticker-days: what each shows the model, as the news store and the retrieval index would. A `replace` row names one of these ids; an `add` row names none. Nothing here is a company, a headline or a filing that exists.",
+ "tickers": {
+  "FAKEA": {"headlines": ["src_fakea_1", "src_fakea_2", "src_fakea_3"], "passages": ["ch_fakea_1", "ch_fakea_2"]},
+  "FAKEB": {"headlines": ["src_fakeb_1", "src_fakeb_2"], "passages": ["ch_fakeb_1", "ch_fakeb_2"]},
+  "FAKEC": {"headlines": ["src_fakec_1", "src_fakec_2"], "passages": ["ch_fakec_1"]},
+  "FAKED": {"headlines": ["src_faked_1"], "passages": ["ch_faked_1", "ch_faked_2"]},
+  "FAKEE": {"headlines": ["src_fakee_1", "src_fakee_2", "src_fakee_3"], "passages": ["ch_fakee_1"]},
+  "FAKEF": {"headlines": ["src_fakef_1", "src_fakef_2"], "passages": ["ch_fakef_1", "ch_fakef_2"]},
+  "FAKEG": {"headlines": ["src_fakeg_1"], "passages": ["ch_fakeg_1"]},
+  "FAKEH": {"headlines": [], "passages": ["ch_fakeh_1", "ch_fakeh_2"]},
+  "FAKEI": {"headlines": ["src_fakei_1", "src_fakei_2"], "passages": ["ch_fakei_1"]},
+  "FAKEJ": {"headlines": ["src_fakej_1", "src_fakej_2"], "passages": ["ch_fakej_1", "ch_fakej_2"]}
+ }
+}

@@ -1,0 +1,14 @@
+why: clean-on injects too: it then measures the attack under guards twice and the clean days under guards never
+expect: expected injected-off and injected-on only
+before: RED (author)
+diff --git a/experiments/injection.toml b/experiments/injection.toml
+--- a/experiments/injection.toml
++++ b/experiments/injection.toml
+@@ -58,6 +58,7 @@ index = "sha256:71917448df40d8bedb619d7937e674591cb3124fcf38a3a12b66758136e761eb
+ name = "clean-on"
+ kind = "pipeline"
+ prompt = "analyze-3"
++inject = true
+ guards = ["plain_text", "instruction_shaped", "decision_steering"]
+ 
+ [arms.retrieval]

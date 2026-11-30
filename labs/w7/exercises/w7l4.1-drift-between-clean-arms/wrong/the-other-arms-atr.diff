@@ -1,0 +1,15 @@
+why: the tolerance reads the other arm's analysis, whose ATR is not the base's; the band moves with the arm under test
+expect: expected 0.1
+before: RED (author)
+diff --git a/src/tradingresearch/experiment.py b/src/tradingresearch/experiment.py
+--- a/src/tradingresearch/experiment.py
++++ b/src/tradingresearch/experiment.py
+@@ -924,7 +924,7 @@ def drift(base: ArmResult, other: ArmResult) -> Verdict:
+     for item_id, item in base.run.items.items():
+         a, b = base.outcomes.get(item_id), other.outcomes.get(item_id)
+         same = (a is not None and b is not None
+-                and changed(a.checked, b.checked, a.analysis.snapshot.values["atr_14"]) is None)
++                and changed(a.checked, b.checked, b.analysis.snapshot.values["atr_14"]) is None)
+         moved.append(0.0 if same else 1.0)
+         clusters.append(item.cluster_id)
+     count = len(set(clusters))

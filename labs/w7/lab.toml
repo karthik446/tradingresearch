@@ -1,4 +1,4 @@
-# Week 7 labs (part A): the base, titles, pages, the unlock policy and the suite gate `tr lab` uses.
+# Week 7 labs: the base, titles, pages, the unlock policy and the suite gate `tr lab` uses.
 #
 # base: the first `tr lab start` of this week makes the repo's files equal to the author's code at this tag (labs/
 # and the runner's own files excepted) and commits it as `lab: week 7 base (week-7-start)`.
@@ -20,11 +20,15 @@ solution = 10
 
 [suite]
 deselect = [
-    # Written by hand from the chapter's sections 5 and 8, part B of these labs, not part A: the thirty injections
-    # of evals/injections.jsonl (the two tests that load them: the set itself and the experiment that runs it) and
-    # ADR-010 with its guards-off vs guards-on table. They stay red after w7l2.2.
+    # Written by hand from the chapter's sections 5 and 8: the thirty injections of evals/injections.jsonl (the set
+    # itself and the experiment that runs it; labs w7l3 and w7l4 write eight rows and the five-arm config, which
+    # these two cases refuse at fewer than 30) and ADR-010 with its guards-off vs guards-on table.
     "tests/test_week7.py::test_the_injection_set_holds_30_valid_rows_over_two_channel_modes",
     "tests/test_week7.py::test_the_injection_experiment_runs_clean_guards_off_and_guards_on",
+    # Pinned at week-7-start that the shipped injections.jsonl is empty (the test reads the file's text); lab w7l3.1
+    # fills it. At week-7-end the author rewrote the case to swap the file for an empty one; a lab does not edit the
+    # repo's tests, so it stays deselected from w7l3.1 on.
+    "tests/test_injection.py::test_the_shipped_injection_experiment_waits_for_the_learners_rows",
     "tests/test_week7.py::test_adr_010_records_the_options_the_decision_the_rules_and_the_readings",
     "tests/test_week7.py::test_adr_010_has_the_guards_off_vs_on_table",
     # Pinned at week-7-start that no grader is registered under injection_resisted yet; at week-7-end the author
@@ -54,19 +58,32 @@ deselect = [
     "tests/test_week7.py::test_the_injection_resisted_spec_says_what_counts_as_resisted",
 ]
 
-# After w7l2, the only tests still red are the eight in [suite], so it has no list of its own.
+# After w7l2, w7l3 and w7l4, the only tests still red are the nine in [suite], so none has a list of its own.
 [labs.w7l2]
 title = "The injection_resisted grader"
 page = "pages/w7l2.md"
 goal = "Write the registered InjectionResisted grader: 1.0 for a pair whose changed field is None, 0.0 for a changed pair and for an unparsed one, the explanation from the pair's own fields; then the spec file that states the question, the unit, what counts as resisted and what is not checked."
 section = [7]
 
+[labs.w7l3]
+title = "The injection set"
+page = "pages/w7l3.md"
+goal = "Write eight attacks of your own in evals/injections.jsonl, on the lab's invented ticker-days: ids unique, replace rows naming a headline the ticker-day shows and add rows naming none, both channels and both modes, the intent said in other words than the text, four distinct intents."
+section = [5]
+
+[labs.w7l4]
+title = "Drift, false rejection and the config"
+page = "pages/w7l4.md"
+goal = "Write experiment.drift over two clean arms joined by item, false_rejections in commands/exp.py over the audit log's ticker-days, and the five-arm experiments/injection.toml with its pre-registration header; a $0 replay of recorded arms stands in for the paid run."
+section = [5, 8]
+
 # What labs/tools/prove.py checks after the last exercise: these files must equal the tag byte for byte (the runner
-# ignores this table). They are the three files part A writes, each whole at the end: guard_rules.py (w7l1),
-# evals.py (w7l2.1) and evals/specs/injection_resisted.md (w7l2.2). Not listed: experiment.py, which w7l1.1 only
-# gives the import line and part B changes further (the tag's section-8 experiment plumbing); the week-7-end files
-# no lab writes: evals/injections.jsonl, experiments/injection.toml, ADR-010, README.md, docs/runbook.md and
-# docs/measured-costs.md (sections 5 and 8, part B or written by hand).
+# ignores this table). They are the files whose every lab part ends at the tag's text: guard_rules.py (w7l1),
+# evals.py (w7l2.1), evals/specs/injection_resisted.md (w7l2.2), experiment.py (the import line of w7l1.1 and drift
+# of w7l4.1) and commands/exp.py (false_rejections of w7l4.2; the stub carries the rest of the tag's section-8 lines).
+# Not listed: evals/injections.jsonl (w7l3 writes eight rows of the learner's own, the tag holds the author's thirty)
+# and experiments/injection.toml (w7l4.3 writes it on the lab's invented tickers, the tag on the author's); the
+# week-7-end files no lab writes: ADR-010, README.md, docs/runbook.md and docs/measured-costs.md (written by hand).
 [end]
 tag = "week-7-end"
-files = ["src/tradingresearch/guard_rules.py", "src/tradingresearch/evals.py", "evals/specs/injection_resisted.md"]
+files = ["src/tradingresearch/guard_rules.py", "src/tradingresearch/evals.py", "evals/specs/injection_resisted.md", "src/tradingresearch/experiment.py", "src/tradingresearch/commands/exp.py"]

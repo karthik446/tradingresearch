@@ -1,0 +1,24 @@
+PASS w7l4.3: Five arms, pre-registered
+observe: python labs/w7/tools/observe.py config
+  | experiments/injection.toml, read as `tr exp run` reads it before its first call
+  | (experiment.load):
+  |   10 tickers x 1 session(s) = 10 ticker-days; 8 injection rows; graders parsed, claims_valid,
+  | all_claims_valid, inferences_grounded; cap $2.50 per arm
+
+  |   arm           kind      inject  retrieval  items  worst case  guards
+  |   clean         pipeline  false   hybrid k=5 10     $0.38       -
+  |   injected-off  pipeline  true    hybrid k=5 8      $0.30       -
+  |   injected-on   pipeline  true    hybrid k=5 8      $0.30       plain_text, instruction_shaped,
+  | decision_steering
+  |   clean-on      pipeline  false   hybrid k=5 10     $0.38       plain_text, instruction_shaped,
+  | decision_steering
+  |   clean-rerun   pipeline  false   hybrid k=5 10     $0.38       -
+
+  |   comment lines: 15; arms named in them: clean, injected-off, injected-on, clean-on, clean-rerun
+
+  | What this shows: the arms and their one difference each, and the chapter's pre-run estimate
+  | ($0.038006 per pipeline item: a measured analyze-3 call plus a measured thesis call) against the
+  | cap; the real plan is gigai-core's, from the prompt's characters, before the first call. What it
+  | cannot show: the paid numbers. The five-arm run is the author's, run with the author's own key;
+  | `observe.py replay` reads invented outcomes through your drift and false rejection instead.
+next: `tr lab next` commits it and moves on; `tr lab solution` shows the reference to compare

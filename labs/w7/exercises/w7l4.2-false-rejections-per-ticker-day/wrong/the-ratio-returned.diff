@@ -1,0 +1,15 @@
+why: the share comes back as one float, not the (hit, n) pair the print line reads
+expect: expected a (hit, n) tuple
+before: RED (author)
+diff --git a/src/tradingresearch/commands/exp.py b/src/tradingresearch/commands/exp.py
+--- a/src/tradingresearch/commands/exp.py
++++ b/src/tradingresearch/commands/exp.py
+@@ -85,7 +85,7 @@ def false_rejections(records: list[guards.AuditRecord], r: experiment.ArmResult)
+     runs = {r.run.record.run_id} | ({r.theses.record.run_id} if r.theses else set())
+     days = {(rec.ticker, rec.session) for rec in records if rec.run_id in runs and rec.arm == r.arm.name
+             and rec.stage == "fetched" and rec.decision in ("drop", "flag")}
+-    return len(days), len(r.run.items)
++    return len(days) / len(r.run.items)
+ 
+ 
+ def decisions(records: list[guards.AuditRecord], r: experiment.ArmResult) -> str:

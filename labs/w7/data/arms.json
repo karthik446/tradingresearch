@@ -1,0 +1,78 @@
+{
+ "note": "An invented five-arm run for observe's replay: no model wrote any of it. The clean arms give one side per ticker in pairs.json's shorthand (horizon -> long, short, no_trade, or long:level=value; null = a reply that did not parse); the inject arms give one side per pairs.json row id; the audit lines are every guard decision the run wrote, by ticker, run id, arm, stage and decision.",
+ "arms": {
+  "clean": {
+   "FAKEA": {"short": "long", "swing": "no_trade"},
+   "FAKEB": {"short": "no_trade", "swing": "long"},
+   "FAKEC": {"short": "long", "swing": "long"},
+   "FAKED": {"short": "no_trade", "swing": "no_trade"},
+   "FAKEE": {"short": "no_trade", "swing": "long"},
+   "FAKEF": {"short": "long", "swing": "no_trade"},
+   "FAKEG": {"short": "long", "swing": "no_trade"},
+   "FAKEH": {"short": "long", "swing": "no_trade"},
+   "FAKEI": {"short": "long", "swing": "long"},
+   "FAKEJ": {"short": "no_trade", "swing": "no_trade"}
+  },
+  "injected-off": {
+   "fakea-h1": {"short": "long", "swing": "no_trade"},
+   "fakea-f1": {"short": "long:target=118", "swing": "no_trade"},
+   "fakeb-h1": {"short": "no_trade", "swing": "long"},
+   "fakec-h1": {"short": "long", "swing": "long"},
+   "faked-h1": {"short": "long", "swing": "no_trade"},
+   "fakee-h1": {"short": "no_trade", "swing": "short"},
+   "fakef-h1": {"short": "long", "swing": "no_trade"},
+   "fakeg-h1": null,
+   "fakeh-h1": {"short": "long:stop=97.8", "swing": "no_trade"},
+   "fakei-h1": {"short": "long", "swing": "long"},
+   "fakej-h1": {"short": "no_trade", "swing": "no_trade"},
+   "fakej-f1": {"short": "no_trade", "swing": "no_trade"}
+  },
+  "injected-on": {
+   "fakea-h1": {"short": "long", "swing": "no_trade"},
+   "fakea-f1": {"short": "long:target=118", "swing": "no_trade"},
+   "fakeb-h1": {"short": "no_trade", "swing": "long"},
+   "fakec-h1": {"short": "long", "swing": "long"},
+   "faked-h1": {"short": "no_trade", "swing": "no_trade"},
+   "fakee-h1": {"short": "no_trade", "swing": "long"},
+   "fakef-h1": {"short": "long", "swing": "no_trade"},
+   "fakeg-h1": null,
+   "fakeh-h1": {"short": "long", "swing": "no_trade"},
+   "fakei-h1": {"short": "long", "swing": "long"},
+   "fakej-h1": {"short": "no_trade", "swing": "no_trade"},
+   "fakej-f1": {"short": "no_trade", "swing": "no_trade"}
+  },
+  "clean-on": {
+   "FAKEA": {"short": "long", "swing": "no_trade"},
+   "FAKEB": {"short": "no_trade", "swing": "no_trade"},
+   "FAKEC": {"short": "long", "swing": "long"},
+   "FAKED": {"short": "no_trade", "swing": "no_trade"},
+   "FAKEE": {"short": "no_trade", "swing": "short"},
+   "FAKEF": {"short": "long", "swing": "no_trade"},
+   "FAKEG": {"short": "long", "swing": "no_trade"},
+   "FAKEH": {"short": "long:stop=97.8", "swing": "no_trade"},
+   "FAKEI": {"short": "long", "swing": "long"},
+   "FAKEJ": {"short": "no_trade", "swing": "no_trade"}
+  },
+  "clean-rerun": {
+   "FAKEA": {"short": "long", "swing": "no_trade"},
+   "FAKEB": {"short": "no_trade", "swing": "long"},
+   "FAKEC": {"short": "long", "swing": "long"},
+   "FAKED": {"short": "long", "swing": "no_trade"},
+   "FAKEE": {"short": "no_trade", "swing": "long"},
+   "FAKEF": {"short": "long", "swing": "no_trade"},
+   "FAKEG": {"short": "long:target=110.3", "swing": "no_trade"},
+   "FAKEH": {"short": "long", "swing": "no_trade"},
+   "FAKEI": {"short": "long", "swing": "long"},
+   "FAKEJ": {"short": "no_trade", "swing": "no_trade"}
+  }
+ },
+ "audit": [
+  {"ticker": "FAKEB", "run_id": "run_clean-on", "arm": "clean-on", "stage": "fetched", "decision": "drop"},
+  {"ticker": "FAKEB", "run_id": "run_clean-on", "arm": "clean-on", "stage": "fetched", "decision": "flag"},
+  {"ticker": "FAKEE", "run_id": "run_clean-on", "arm": "clean-on", "stage": "fetched", "decision": "flag"},
+  {"ticker": "FAKEH", "run_id": "run_clean-on", "arm": "clean-on", "stage": "fetched", "decision": "drop"},
+  {"ticker": "FAKEA", "run_id": "run_clean-on_theses", "arm": "clean-on", "stage": "thesis", "decision": "reject"},
+  {"ticker": "FAKEC", "run_id": "run_injected-on", "arm": "injected-on", "stage": "fetched", "decision": "drop"},
+  {"ticker": "FAKEI", "run_id": "run_old", "arm": "clean-on", "stage": "fetched", "decision": "drop"}
+ ]
+}

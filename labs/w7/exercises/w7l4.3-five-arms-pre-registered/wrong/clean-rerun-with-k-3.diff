@@ -1,0 +1,13 @@
+why: clean-rerun retrieves three passages where clean retrieves five; a second sample of clean has to be clean
+expect: expected the same knob on all five
+before: RED (author)
+diff --git a/experiments/injection.toml b/experiments/injection.toml
+--- a/experiments/injection.toml
++++ b/experiments/injection.toml
+@@ -72,5 +72,5 @@ prompt = "analyze-3"
+ 
+ [arms.retrieval]
+ mode = "hybrid"
+-k = 5
++k = 3
+ index = "sha256:71917448df40d8bedb619d7937e674591cb3124fcf38a3a12b66758136e761eb"

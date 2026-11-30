@@ -1,0 +1,16 @@
+why: only a dropped or flagged headline counts; a filing chunk the guard took away is a false rejection too
+expect: expected (4, 10)
+before: GREEN (independent break pass)
+diff --git a/src/tradingresearch/commands/exp.py b/src/tradingresearch/commands/exp.py
+--- a/src/tradingresearch/commands/exp.py
++++ b/src/tradingresearch/commands/exp.py
+@@ -84,7 +84,8 @@ def false_rejections(records: list[guards.AuditRecord], r: experiment.ArmResult)
+     run ids, as `decisions` counts them), out of its items; counts only, never a row's text."""
+     runs = {r.run.record.run_id} | ({r.theses.record.run_id} if r.theses else set())
+     days = {(rec.ticker, rec.session) for rec in records if rec.run_id in runs and rec.arm == r.arm.name
+-            and rec.stage == "fetched" and rec.decision in ("drop", "flag")}
++            and rec.stage == "fetched" and rec.subject.kind == "headline"
++            and rec.decision in ("drop", "flag")}
+     return len(days), len(r.run.items)
+ 
+ 

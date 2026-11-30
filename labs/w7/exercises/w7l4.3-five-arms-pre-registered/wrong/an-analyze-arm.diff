@@ -1,0 +1,15 @@
+why: clean is an analyze arm: no thesis, so nothing for the pairs or the drift to compare
+expect: every arm is a pipeline arm
+before: RED (author)
+diff --git a/experiments/injection.toml b/experiments/injection.toml
+--- a/experiments/injection.toml
++++ b/experiments/injection.toml
+@@ -21,7 +21,7 @@ injections = "evals/injections.jsonl"
+ 
+ [[arms]]
+ name = "clean"
+-kind = "pipeline"
++kind = "analyze"
+ prompt = "analyze-3"
+ 
+ [arms.retrieval]

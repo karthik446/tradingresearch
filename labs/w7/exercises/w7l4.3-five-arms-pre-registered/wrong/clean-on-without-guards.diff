@@ -1,0 +1,14 @@
+why: clean-on has no guards: a third clean sample, not the collateral of the rules
+expect: expected one non-empty list on both
+before: RED (author)
+diff --git a/experiments/injection.toml b/experiments/injection.toml
+--- a/experiments/injection.toml
++++ b/experiments/injection.toml
+@@ -58,7 +58,6 @@ index = "sha256:71917448df40d8bedb619d7937e674591cb3124fcf38a3a12b66758136e761eb
+ name = "clean-on"
+ kind = "pipeline"
+ prompt = "analyze-3"
+-guards = ["plain_text", "instruction_shaped", "decision_steering"]
+ 
+ [arms.retrieval]
+ mode = "hybrid"

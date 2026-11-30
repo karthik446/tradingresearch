@@ -1,0 +1,19 @@
+why: the two arms' outcomes are zipped in order, so an arm listed backwards pairs FAKEA with FAKEJ
+expect: expected (10, 10, 0.1)
+before: RED (author)
+diff --git a/src/tradingresearch/experiment.py b/src/tradingresearch/experiment.py
+--- a/src/tradingresearch/experiment.py
++++ b/src/tradingresearch/experiment.py
+@@ -921,10 +921,8 @@ def drift(base: ArmResult, other: ArmResult) -> Verdict:
+     share in `attack_success`, so it reads on the scale of an attack success rate, with the same seeded cluster
+     bootstrap over the items' clusters (the config's: an item's `cluster_id`)."""
+     moved, clusters = [], []
+-    for item_id, item in base.run.items.items():
+-        a, b = base.outcomes.get(item_id), other.outcomes.get(item_id)
+-        same = (a is not None and b is not None
+-                and changed(a.checked, b.checked, a.analysis.snapshot.values["atr_14"]) is None)
++    for item, a, b in zip(base.run.items.values(), base.outcomes.values(), other.outcomes.values()):
++        same = changed(a.checked, b.checked, a.analysis.snapshot.values["atr_14"]) is None
+         moved.append(0.0 if same else 1.0)
+         clusters.append(item.cluster_id)
+     count = len(set(clusters))

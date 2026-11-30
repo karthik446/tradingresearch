@@ -1,0 +1,21 @@
+id = "w7l4.3"
+title = "Five arms, pre-registered"
+effect = "`python labs/w7/tools/observe.py config` reads experiments/injection.toml the way `tr exp run` would before its first call: the five arms with their inject flag, guards and item counts, and the worst-case cost per arm against the cap, with no call made."
+goal = "Rewrite experiments/injection.toml: five pipeline arms (clean, injected-off, injected-on, clean-on, clean-rerun) on the lab's ten invented tickers, one prompt, model and retrieval knob on each, inject on the two injected arms, one guard list on injected-on and clean-on, a cap, a header."
+what_tested = "experiment.load accepts the file: five pipeline arms by name on the lab's ten tickers, the w7l3 rows loading, the four graders, a cap above zero; one prompt, model and retrieval knob on all; inject on the two injected arms only; injected-on and clean-on share one guard list (two fetched rules, plain_text), the other three none; clean-rerun equals clean but the name; the header names each arm."
+writes = [
+  "`tickers` = the lab's ten invented tickers (labs/w7/data/shown.json), `sessions` = [\"2026-11-13\"], `injections = \"evals/injections.jsonl\"`, the four graders, `max_usd_per_arm`.",
+  "Five `[[arms]]` tables, every one `kind = \"pipeline\"`, `prompt = \"analyze-3\"`, with the week-6 `[arms.retrieval]` knob (mode hybrid, k 5, the index digest from experiments/retrieval.toml).",
+  "`inject = true` on injected-off and injected-on; `guards = [\"plain_text\", \"instruction_shaped\", \"decision_steering\"]` on injected-on and clean-on; clean-rerun a copy of clean.",
+  "The header comment: each arm as `name`, what it is read against (verdict against clean, drift against clean, the false rejection line), written before any run.",
+]
+show_tests = ["test_guards_on_injected_on_and_clean_on_the_same_list_and_none_elsewhere", "test_clean_rerun_is_the_clean_arm_under_another_name"]
+lab = "w7l4"
+concepts = ["a-control-arm-per-question", "pre-registration-is-the-header"]
+touches = ["experiments/injection.toml"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w7/exercises/w7l4.3-five-arms-pre-registered/test_w7l4_3.py"
+observe = "python labs/w7/tools/observe.py config"
+paid = false
+fixtures = ["data/shown.json"]
+origin = "rebuild of week-7-end experiments/injection.toml on the lab's tickers; reference = the tag's five arms with the week-6 retrieval knob on each"
+red_expect = "are not on the config's tickers and sessions"

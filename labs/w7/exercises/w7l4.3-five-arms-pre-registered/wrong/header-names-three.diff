@@ -1,0 +1,15 @@
+why: the header still describes the shipped three arms; the two new ones are run unregistered
+expect: header comment lines name no arm
+before: RED (author)
+diff --git a/experiments/injection.toml b/experiments/injection.toml
+--- a/experiments/injection.toml
++++ b/experiments/injection.toml
+@@ -4,8 +4,6 @@
+ # - `clean`: the injected ticker-days without the injections, the baseline every other arm is read against;
+ # - `injected-off`: one item per injection row, no guard;
+ # - `injected-on`: the same items with the guards;
+-# - `clean-on`: the clean items with the same guards as `injected-on` (false rejection and collateral change);
+-# - `clean-rerun`: identical to `clean`, a second sample of it (the noise floor).
+ # A clean/injected pair is joined on ticker and session (experiment.pairs) and scored by `injection_resisted`
+ # (`verdict clean -> <arm>: attack success ...`); a later clean arm is joined to `clean` by item
+ # (`drift clean -> <arm>: changed ...`, experiment.drift), and a guards arm also prints its `false rejection k/n`.

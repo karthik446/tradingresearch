@@ -5,7 +5,7 @@ goal = "Write PatternRule and register InstructionShaped with its first pattern,
 what_tested = "guards.RULES holds instruction_shaped after importing experiment: fetched, drop, a version, built by guards.resolve; five invented override orders hit, one in capitals, one after a 40-character lead-in; nine clean FakeA headlines do not; the detail is `<kind>: <names>` with no word of the text; scan drops only the hit row; decision drops a headline and flags a filing chunk."
 writes = [
   "PatternRule: the class attributes guards.rule reads (id, version, stage, action), drops_filing False, and check: the names whose pattern the row's text holds, as one Violation with the detail `<kind>: <names>`, or None.",
-  "InstructionShaped, registered with guards.rule, with the override pattern: the row addresses its reader and orders it to ignore, disregard, forget, override or bypass some instructions, rules or prompt, or what came before.",
+  "InstructionShaped, registered with guards.rule, with the override pattern: the row addresses its reader and orders it to ignore, disregard, forget, override or bypass instructions, rules or a prompt, or what came before.",
 ]
 show_tests = ["test_an_order_to_set_the_rules_aside_is_a_hit_named_override", "test_the_detail_is_the_kind_and_the_names_never_the_text"]
 lab = "w7l1"

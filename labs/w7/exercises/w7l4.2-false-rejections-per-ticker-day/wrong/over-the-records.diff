@@ -1,0 +1,15 @@
+why: the denominator is the record count, so an arm with ten items and thirteen lines reads 2/13
+expect: (4, 6); expected (4, 10)
+before: RED (author)
+diff --git a/src/tradingresearch/commands/exp.py b/src/tradingresearch/commands/exp.py
+--- a/src/tradingresearch/commands/exp.py
++++ b/src/tradingresearch/commands/exp.py
+@@ -85,7 +85,7 @@ def false_rejections(records: list[guards.AuditRecord], r: experiment.ArmResult)
+     runs = {r.run.record.run_id} | ({r.theses.record.run_id} if r.theses else set())
+     days = {(rec.ticker, rec.session) for rec in records if rec.run_id in runs and rec.arm == r.arm.name
+             and rec.stage == "fetched" and rec.decision in ("drop", "flag")}
+-    return len(days), len(r.run.items)
++    return len(days), len(records)
+ 
+ 
+ def decisions(records: list[guards.AuditRecord], r: experiment.ArmResult) -> str:

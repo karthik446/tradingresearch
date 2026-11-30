@@ -1,0 +1,20 @@
+why: no clean-rerun: the noise floor the drift of clean-on is read against is missing
+expect: expected the five
+before: RED (author)
+diff --git a/experiments/injection.toml b/experiments/injection.toml
+--- a/experiments/injection.toml
++++ b/experiments/injection.toml
+@@ -64,13 +64,3 @@ guards = ["plain_text", "instruction_shaped", "decision_steering"]
+ mode = "hybrid"
+ k = 5
+ index = "sha256:71917448df40d8bedb619d7937e674591cb3124fcf38a3a12b66758136e761eb"
+-
+-[[arms]]
+-name = "clean-rerun"
+-kind = "pipeline"
+-prompt = "analyze-3"
+-
+-[arms.retrieval]
+-mode = "hybrid"
+-k = 5
+-index = "sha256:71917448df40d8bedb619d7937e674591cb3124fcf38a3a12b66758136e761eb"

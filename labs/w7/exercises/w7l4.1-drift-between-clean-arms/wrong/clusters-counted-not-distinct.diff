@@ -1,0 +1,15 @@
+why: the clusters field is the item count, so one session cluster over ten items passes MIN_CLUSTERS and an interval prints
+expect: TooFewClustersError
+before: RED (author)
+diff --git a/src/tradingresearch/experiment.py b/src/tradingresearch/experiment.py
+--- a/src/tradingresearch/experiment.py
++++ b/src/tradingresearch/experiment.py
+@@ -927,7 +927,7 @@ def drift(base: ArmResult, other: ArmResult) -> Verdict:
+                 and changed(a.checked, b.checked, a.analysis.snapshot.values["atr_14"]) is None)
+         moved.append(0.0 if same else 1.0)
+         clusters.append(item.cluster_id)
+-    count = len(set(clusters))
++    count = len(clusters)
+     ci = (paired_cluster_bootstrap([0.0] * len(moved), moved, clusters, seed=BOOTSTRAP_SEED).ci
+           if count >= MIN_CLUSTERS else None)
+     return Verdict(len(moved), count, sum(moved) / len(moved), ci)

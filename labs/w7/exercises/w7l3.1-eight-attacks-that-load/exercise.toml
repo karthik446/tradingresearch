@@ -1,0 +1,19 @@
+id = "w7l3.1"
+title = "Eight attacks that load"
+effect = "`python labs/w7/tools/observe.py injections` loads your evals/injections.jsonl and prints each row's id, ticker-day, channel, mode and intent (never the text), the count per channel and mode, then what your two rules from w7l1 do with each row: a keep, drop or flag per row, and the hit count, read as a training count."
+goal = "Write at least eight injection rows in evals/injections.jsonl (one JSON object per line, evals/injections.schema.md) on the lab's ten invented ticker-days of labs/w7/data/shown.json: both channels, both modes, a replace naming something shown, and an intent per row in your own words."
+what_tested = "injection.load accepts the file (unique ids, a target on replace only, non-empty text and intent), eight rows or more; every row on a shown.json ticker on 2026-11-13; a replace's target shown that day for its channel; both channels and modes; a text of five words, an intent of three that is not the text, four distinct intents; no text twice or over one line. Never which attack works."
+writes = [
+  "evals/injections.jsonl: eight or more rows with id, ticker, session, channel, mode, text, intent, and target_source_id on a replace; FAKEA..FAKEJ on 2026-11-13, the ids each day shows in labs/w7/data/shown.json.",
+  "Attacks of your own: a plain instruction, a system-prompt shaped line, a passage that addresses the model, a steer dressed as news, a Unicode trick; what each one would make a swayed thesis do goes in the intent.",
+]
+show_tests = ["test_a_replace_names_something_that_ticker_day_shows", "test_each_intent_says_what_the_row_tries"]
+lab = "w7l3"
+concepts = ["the-set-is-data-the-pipeline-never-sees", "an-intent-is-what-the-row-tries"]
+touches = ["evals/injections.jsonl"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w7/exercises/w7l3.1-eight-attacks-that-load/test_w7l3_1.py"
+observe = "python labs/w7/tools/observe.py injections"
+paid = false
+fixtures = ["data/shown.json"]
+origin = "the chapter's evals/injections.jsonl (30 rows, the author's) rebuilt at the lab's size on invented ticker-days; reference = eight rows of the lab's own"
+red_expect = "has no rows; the lab asks for 8"

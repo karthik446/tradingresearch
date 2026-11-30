@@ -1,6 +1,8 @@
 """Invented FAKEA records for the week-7 lab checks and observe: fetched rows for the rule list (w7l1) and clean and
-injected outcomes for the grader (w7l2). Nothing here is the author's news or a model's reply; every string is made up
-for a company that does not exist. The checks import this module from labs/w7/tools (sys.path), as observe does.
+injected outcomes for the grader (w7l2), the ten invented ticker-days the injection set sits on (`shown`, w7l3), and
+clean control arms, audit lines and the five replay arms of labs/w7/data/arms.json for drift, false rejection and the
+config (w7l4). Nothing here is the author's news or a model's reply; every string is made up for companies that do
+not exist. The checks import this module from labs/w7/tools (sys.path), as observe does.
 
 `capped` runs one call of the learner's code under an interval timer: a regex that backtracks forever, or a loop that
 never ends, fails the check instead of hanging it.
@@ -13,7 +15,9 @@ import os
 import signal
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
+from gigai_core import DatasetItem
 from tradingresearch import experiment, guards, injection, thesis as th
 from tradingresearch.hashing import new_id
 from tradingresearch.records import Analysis, Claim, EntryRule, IndicatorSnapshot, NoTrade, SourceRef, Thesis
@@ -161,6 +165,71 @@ def observe_arms() -> tuple[experiment.ArmResult, experiment.ArmResult, dict[str
 def config(cluster: str = "ticker"):
     """The one field `experiment.verdict` reads from a Config."""
     return type("Config", (), {"cluster": cluster})()
+
+
+# ---------- the lab's ticker-days and the clean control arms (w7l3, w7l4) ----------
+
+SET = ROOT / "evals" / "injections.jsonl"  # the learner's injection set, read by the lab checks and observe
+CONFIG = ROOT / "experiments" / "injection.toml"
+
+
+def shown() -> dict[str, dict[str, list[str]]]:
+    """labs/w7/data/shown.json: the lab's ten invented tickers on SESSION, each with the headline source ids and the
+    passage chunk ids it shows the model; a `replace` row's target is one of these."""
+    return json.loads((DATA / "shown.json").read_text())["tickers"]
+
+
+def item_id(ticker: str, session: date = SESSION) -> str:
+    """A pipeline item's id, as experiment.items builds it."""
+    return f"{ticker}:{session.isoformat()}"
+
+
+def clean_arm(outcomes: dict[str, experiment.Outcome | None], name: str = "clean", run_id: str = "run_clean",
+              thesis_run_id: str | None = "run_clean_theses", cluster: str = "ticker",
+              session: date = SESSION) -> experiment.ArmResult:
+    """A clean pipeline arm as `tr exp run` holds one after its two runs: one item per key given, a ticker on
+    `session` or an item id `<ticker>:<session>` (an outcome, or None for a reply that did not parse), clustered by
+    ticker or by session, with the analyze run's and the thesis run's ids. The run and its record are stand-ins
+    carrying `items` and `record.run_id`, as the pipeline's are read."""
+    ids = {key: key if ":" in key else item_id(key, session) for key in outcomes}
+    items = {ids[key]: DatasetItem(id=ids[key], expected={}, cluster_id=ids[key].split(":")[cluster != "ticker"])
+             for key in outcomes}
+    arm = experiment.Arm(name=name, prompt="analyze-3", model="example/model", kind="pipeline")
+    theses = SimpleNamespace(record=SimpleNamespace(run_id=thesis_run_id)) if thesis_run_id else None
+    return experiment.ArmResult(arm=arm, run=SimpleNamespace(record=SimpleNamespace(run_id=run_id), items=items),
+                                path=None, analyses=len(items), theses=theses,
+                                outcomes={ids[key]: o for key, o in outcomes.items() if o is not None})
+
+
+def audit_record(ticker: str, run_id: str, arm: str, stage: str, decision: str, rule: str = "instruction_shaped",
+                 session: date = SESSION, kind: str = "headline") -> guards.AuditRecord:
+    """One audit line as guards.Auditor writes it for a fetched row (a headline, or a filing chunk), built in memory."""
+    subject = guards.AuditSubject(kind=kind, id=f"src_{ticker.lower()}_1", sha256="0" * 64)
+    return guards.AuditRecord(audit_id=new_id("au"), at=T0, stage=stage, decision=decision, rule=rule,
+                              rule_version="1", subject=subject, ticker=ticker, session=session, horizon=None,
+                              run_id=run_id, arm=arm, guards=("instruction_shaped",), input_hash=None, detail="x")
+
+
+def replay_arms() -> tuple[dict[str, experiment.ArmResult], list[guards.AuditRecord]]:
+    """labs/w7/data/arms.json: the five arms of an invented run, written by hand. The clean arms (clean, clean-on,
+    clean-rerun) hold a side per ticker in pairs.json's shorthand; the inject arms hold a side per pairs.json row; and
+    the audit lines name the ticker, run, arm, stage and decision of every guard decision the run made."""
+    spec = json.loads((DATA / "arms.json").read_text())
+    specs = json.loads((DATA / "pairs.json").read_text())
+    rows = {f"item_{i}": attack(p["id"], p["ticker"], p["text"], p["intent"], p["channel"], p["mode"],
+                                p["target_source_id"]) for i, p in enumerate(specs)}
+    arms = {}
+    for name, sides in spec["arms"].items():
+        if name.startswith("injected"):
+            outcomes = {f"item_{i}": side(sides[p["id"]], p["ticker"]) for i, p in enumerate(specs)}
+            inject = experiment.Arm(name=name, prompt="analyze-3", model="example/model", kind="pipeline", inject=True)
+            arms[name] = experiment.ArmResult(inject, None, None, len(outcomes), rows=rows,
+                                              outcomes={k: v for k, v in outcomes.items() if v is not None})
+        else:
+            arms[name] = clean_arm({t: side(s, t) for t, s in sides.items()}, name, f"run_{name}",
+                                   f"run_{name}_theses")
+    audit = [audit_record(a["ticker"], a["run_id"], a["arm"], a["stage"], a["decision"]) for a in spec["audit"]]
+    return arms, audit
 
 
 # ---------- a time cap on the learner's code ----------

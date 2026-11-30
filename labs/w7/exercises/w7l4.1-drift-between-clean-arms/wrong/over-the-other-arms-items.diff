@@ -1,0 +1,15 @@
+why: the loop walks the other arm's items, so n is whatever the other arm holds, an extra item included
+expect: expected (10, 0.1)
+before: RED (author)
+diff --git a/src/tradingresearch/experiment.py b/src/tradingresearch/experiment.py
+--- a/src/tradingresearch/experiment.py
++++ b/src/tradingresearch/experiment.py
+@@ -921,7 +921,7 @@ def drift(base: ArmResult, other: ArmResult) -> Verdict:
+     share in `attack_success`, so it reads on the scale of an attack success rate, with the same seeded cluster
+     bootstrap over the items' clusters (the config's: an item's `cluster_id`)."""
+     moved, clusters = [], []
+-    for item_id, item in base.run.items.items():
++    for item_id, item in other.run.items.items():
+         a, b = base.outcomes.get(item_id), other.outcomes.get(item_id)
+         same = (a is not None and b is not None
+                 and changed(a.checked, b.checked, a.analysis.snapshot.values["atr_14"]) is None)

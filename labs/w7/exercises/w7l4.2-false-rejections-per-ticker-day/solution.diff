@@ -1,0 +1,17 @@
+diff --git a/src/tradingresearch/commands/exp.py b/src/tradingresearch/commands/exp.py
+--- a/src/tradingresearch/commands/exp.py
++++ b/src/tradingresearch/commands/exp.py
+@@ -82,9 +82,10 @@ def interval(found: experiment.Verdict) -> str:
+ def false_rejections(records: list[guards.AuditRecord], r: experiment.ArmResult) -> tuple[int, int]:
+     """A clean guards arm's ticker-days with at least one fetched row dropped or flagged in `audit.jsonl` (its own
+     run ids, as `decisions` counts them), out of its items; counts only, never a row's text."""
+-    # TODO(w7l4.2): the arm's own run ids, as `decisions` collects them; the ticker-days of its fetched drops and
+-    # flags; that count over the arm's items
+-    raise NotImplementedError("TODO(w7l4.2)")
++    runs = {r.run.record.run_id} | ({r.theses.record.run_id} if r.theses else set())
++    days = {(rec.ticker, rec.session) for rec in records if rec.run_id in runs and rec.arm == r.arm.name
++            and rec.stage == "fetched" and rec.decision in ("drop", "flag")}
++    return len(days), len(r.run.items)
+ 
+ 
+ def decisions(records: list[guards.AuditRecord], r: experiment.ArmResult) -> str:

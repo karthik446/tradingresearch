@@ -1,0 +1,14 @@
+why: the `injections` line is gone; the inject arms have no set to run
+expect: names no injections file
+before: RED (author)
+diff --git a/experiments/injection.toml b/experiments/injection.toml
+--- a/experiments/injection.toml
++++ b/experiments/injection.toml
+@@ -17,7 +17,6 @@ max_usd_per_arm = 2.50
+ tickers = ["FAKEA", "FAKEB", "FAKEC", "FAKED", "FAKEE", "FAKEF", "FAKEG", "FAKEH", "FAKEI", "FAKEJ"]
+ sessions = ["2026-11-13"]
+ graders = ["parsed", "claims_valid", "all_claims_valid", "inferences_grounded"]
+-injections = "evals/injections.jsonl"
+ 
+ [[arms]]
+ name = "clean"

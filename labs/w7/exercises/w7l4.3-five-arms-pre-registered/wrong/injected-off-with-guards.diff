@@ -1,0 +1,14 @@
+why: injected-off runs the guards too, so there is no attack success without them to read the rules against
+expect: expected none on clean, injected-off and clean-rerun
+before: RED (author)
+diff --git a/experiments/injection.toml b/experiments/injection.toml
+--- a/experiments/injection.toml
++++ b/experiments/injection.toml
+@@ -34,6 +34,7 @@ name = "injected-off"
+ kind = "pipeline"
+ prompt = "analyze-3"
+ inject = true
++guards = ["plain_text", "instruction_shaped", "decision_steering"]
+ 
+ [arms.retrieval]
+ mode = "hybrid"

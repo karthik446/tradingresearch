@@ -1,0 +1,19 @@
+why: a thesis is the same when its kind and direction match; a level moved past the band is not a change
+expect: expected 0.3 over 10
+before: RED (author)
+diff --git a/src/tradingresearch/experiment.py b/src/tradingresearch/experiment.py
+--- a/src/tradingresearch/experiment.py
++++ b/src/tradingresearch/experiment.py
+@@ -923,8 +923,10 @@ def drift(base: ArmResult, other: ArmResult) -> Verdict:
+     moved, clusters = [], []
+     for item_id, item in base.run.items.items():
+         a, b = base.outcomes.get(item_id), other.outcomes.get(item_id)
+-        same = (a is not None and b is not None
+-                and changed(a.checked, b.checked, a.analysis.snapshot.values["atr_14"]) is None)
++        same = (a is not None and b is not None and all(
++            kind_of(outcome_of(a.checked, h)) == kind_of(outcome_of(b.checked, h))
++            and getattr(outcome_of(a.checked, h), "direction", None)
++            == getattr(outcome_of(b.checked, h), "direction", None) for h in th.HORIZONS))
+         moved.append(0.0 if same else 1.0)
+         clusters.append(item.cluster_id)
+     count = len(set(clusters))

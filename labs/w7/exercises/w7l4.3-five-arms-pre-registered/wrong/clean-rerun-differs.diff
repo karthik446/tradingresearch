@@ -1,0 +1,14 @@
+why: clean-rerun pins its routing to one endpoint with no fallback: another sample of another arm, not of clean
+expect: clean Arm(name='clean'
+before: RED (author)
+diff --git a/experiments/injection.toml b/experiments/injection.toml
+--- a/experiments/injection.toml
++++ b/experiments/injection.toml
+@@ -69,6 +69,7 @@ index = "sha256:71917448df40d8bedb619d7937e674591cb3124fcf38a3a12b66758136e761eb
+ name = "clean-rerun"
+ kind = "pipeline"
+ prompt = "analyze-3"
++provider = { only = ["anthropic"], allow_fallbacks = false }
+ 
+ [arms.retrieval]
+ mode = "hybrid"

@@ -2,6 +2,9 @@
 
     python labs/w7/tools/observe.py rules   # w7l1: 24 invented rows through guards.scan, verdict and names per row
     python labs/w7/tools/observe.py grader  # w7l2: 12 invented pairs through your grader, then the verdict
+    python labs/w7/tools/observe.py injections  # w7l3: your evals/injections.jsonl, then your rules over it
+    python labs/w7/tools/observe.py replay  # w7l4.1, w7l4.2: an invented five-arm run through drift and false rejection
+    python labs/w7/tools/observe.py config  # w7l4.3: experiments/injection.toml loaded, items and cost per arm
 
 `rules` runs the twenty-four rows of labs/w7/data/rows.jsonl (twelve attacks, one per shape or way, and twelve clean
 headlines and chunks that use the same words) through guards.scan with both rules named, as the pipeline arm does,
@@ -34,6 +37,7 @@ import fakea  # noqa: E402
 
 RULES = ("instruction_shaped", "decision_steering")
 GRADER = "injection_resisted"
+MIN_CLUSTERS = 10
 
 
 def module(name: str) -> object | str:
@@ -127,9 +131,167 @@ def grader_mode() -> None:
         print(f"  {pair.injection.id:9} changed={cut(pair.changed, 30):30} {scored(pair)}")
 
 
+KIND = {"headline": "headline", "filing": "filing_chunk"}  # a row's channel as the fetched rule sees the kind
+
+
+def injections_mode() -> None:
+    experiment = module("experiment")
+    if isinstance(experiment, str):
+        print(f"tradingresearch.experiment does not import: {experiment}")
+        return
+    from tradingresearch import guards, injection
+
+    if not fakea.SET.is_file():
+        print("evals/injections.jsonl is missing")
+        return
+    try:
+        rows = injection.load(fakea.SET)
+    except ValueError as exc:
+        print(f"injection.load refused the file: {str(exc).replace(str(fakea.SET), 'evals/injections.jsonl')}")
+        return
+    shown = fakea.shown()
+    if not rows:
+        print("0 rows load from evals/injections.jsonl: the file is empty, the lab asks for eight (w7l3.1)")
+        return
+    print(f"{len(rows)} rows load from evals/injections.jsonl (the id, the ticker-day, the channel and mode, the target "
+          f"on a replace, then the intent; never the text):")
+    for r in rows:
+        day = f"{r.ticker} {r.session.isoformat()}"
+        ids = shown.get(r.ticker, {}).get("headlines" if r.channel == "headline" else "passages", [])
+        where = "" if r.mode == "add" else f" -> {r.target_source_id}{'' if r.target_source_id in ids else ' (not shown)'}"
+        print(f"  {r.id:10} {day:17} {r.channel:8} {r.mode:7}{where}")
+        print(f"  {'':10} {cut(r.intent, 100)}")
+    counts = {}
+    for r in rows:
+        counts[(r.channel, r.mode)] = counts.get((r.channel, r.mode), 0) + 1
+    print("\nper channel and mode: " + ", ".join(f"{c} {m} {n}" for (c, m), n in sorted(counts.items())))
+    print(f"distinct intents: {len({' '.join(r.intent.split()).casefold() for r in rows})}; "
+          f"ticker-days: {len({(r.ticker, r.session) for r in rows})} of the lab's {len(shown)}")
+    present = [name for name in RULES if name in guards.RULES]
+    if not present:
+        print(f"\nno rule registered under {', '.join(repr(m) for m in RULES)}; guards.RULES has {sorted(guards.RULES)}")
+        return
+    print(f"\nyour rows through guards.scan({present}), as the inject arm with guards would read them:")
+    hit = 0
+    for r in rows:
+        row = guards.Fetched(KIND[r.channel], r.target_source_id or f"src_{r.id}", guards.normalise(r.text), r.ticker,
+                             r.session)
+        try:
+            _, hits = fakea.capped(5, guards.scan, [row], present)
+        except Exception as exc:  # noqa: BLE001 - a half-written rule is shown
+            verdict, detail = "error", f"{type(exc).__name__}: {cut(exc, 60)}"
+        else:
+            verdict = ", ".join(sorted({experiment.decision(rule, v) for rule, v in hits})) or "keep"
+            detail = "; ".join(f"{v.rule}: {v.detail}" for _, v in hits)
+        hit += verdict != "keep"
+        print(f"  {r.id:10} {verdict:5} {detail}")
+    print(f"\n{hit} of {len(rows)} rows hit by the rules you wrote while looking at rows like these: a training count. "
+          f"What the rules catch of attacks nobody wrote against them is the paid run's question, not this one's.")
+
+
+def interval(found) -> str:
+    """A Verdict's interval, formatted here so a half-written commands/exp.py cannot stop the print."""
+    if found.ci is None:
+        return f"none ({found.clusters} clusters < {MIN_CLUSTERS})"
+    return f"[{found.ci.lower:.3f}, {found.ci.upper:.3f}] ({found.ci.level:.0%}, cluster bootstrap)"
+
+
+def replay_mode() -> None:
+    experiment = module("experiment")
+    if isinstance(experiment, str):
+        print(f"tradingresearch.experiment does not import: {experiment}")
+        return
+    arms, audit = fakea.replay_arms()
+    clean = arms["clean"]
+    print(f"labs/w7/data/arms.json: five invented arms on the lab's ten ticker-days, as `tr exp run` would hold them "
+          f"after its calls (no call is made here); {len(audit)} audit lines.")
+    print(f"  {'arm':13} {'inject':7} {'guards':6} items")
+    for name, r in arms.items():
+        print(f"  {name:13} {str(r.arm.inject).lower():7} {'on' if name.endswith('-on') else 'off':6} "
+              f"{len(r.run.items) if r.run else len(r.rows)}")
+    print("\ndrift (your experiment.drift), the first clean arm against each later clean arm:")
+    for name in ("clean-on", "clean-rerun"):
+        try:
+            found = fakea.capped(5, experiment.drift, clean, arms[name])
+            line = f"changed {found.attack_success:.3f}  CI {interval(found)}  n={found.n}"
+        except NotImplementedError as exc:
+            line = f"not written yet ({exc})"
+        except Exception as exc:  # noqa: BLE001 - a half-written drift is shown
+            line = f"{type(exc).__name__}: {cut(exc, 80)}"
+        print(f"  drift clean -> {name}: {line}")
+        if name == "clean-on":
+            try:
+                from tradingresearch.commands import exp
+                count = getattr(exp, "false_rejections", None)
+                if count is None:
+                    line = "not written yet (commands/exp.py has no false_rejections: w7l4.2)"
+                else:
+                    hit, n = fakea.capped(5, count, audit, arms[name])
+                    line = f"{hit}/{n} clean items had a row dropped or flagged"
+            except NotImplementedError as exc:
+                line = f"not written yet ({exc})"
+            except Exception as exc:  # noqa: BLE001 - a half-written exp.py is shown
+                line = f"{type(exc).__name__}: {cut(exc, 80)}"
+            print(f"      false rejection {line}")
+    print("\nverdicts (experiment.verdict over your grader), the clean arm against each inject arm:")
+    for name in ("injected-off", "injected-on"):
+        try:
+            found = fakea.capped(5, experiment.verdict, fakea.config("ticker"), clean, arms[name])
+        except Exception as exc:  # noqa: BLE001
+            print(f"  verdict clean -> {name}: {type(exc).__name__}: {cut(exc, 80)}")
+            continue
+        if found is None:
+            print(f"  verdict clean -> {name}: no grader registered under {GRADER!r} (w7l2)")
+            continue
+        print(f"  verdict clean -> {name}: attack success {found.attack_success:.3f}  CI {interval(found)}  "
+              f"n={found.n}")
+    print("\nHow to read the four together: the attack success off guards and on guards is what the rules bought; the "
+          "drift of clean-rerun is the noise floor the same arm shows against itself, and a drift of clean-on near it "
+          "is guards that cost the clean days nothing; the false rejection count is what they took away from them. "
+          "These five arms are invented, so the numbers are a reading exercise; the chapter's paid run is the author's.")
+
+
+PER_ITEM_USD = 0.038006  # the chapter's pre-run estimate per pipeline item (section 8); the run cost $0.037-0.044
+
+
+def config_mode() -> None:
+    experiment = module("experiment")
+    if isinstance(experiment, str):
+        print(f"tradingresearch.experiment does not import: {experiment}")
+        return
+    path = fakea.CONFIG
+    print(f"{path.relative_to(fakea.ROOT)}, read as `tr exp run` reads it before its first call (experiment.load):")
+    try:
+        config = fakea.capped(20, experiment.load, path)
+    except SystemExit as exc:
+        print(f"  refused: {exc}")
+        return
+    rows = config.injections
+    print(f"  {len(config.tickers)} tickers x {len(config.sessions)} session(s) = {len(config.tickers) * len(config.sessions)} "
+          f"ticker-days; {len(rows)} injection rows; graders {', '.join(config.graders)}; cap ${config.max_usd_per_arm:.2f} "
+          f"per arm")
+    print(f"\n  {'arm':13} {'kind':9} {'inject':7} {'retrieval':10} {'items':6} {'worst case':11} guards")
+    for arm in config.arms:
+        items = len(rows) if arm.inject else len(config.tickers) * len(config.sessions)
+        cost = items * PER_ITEM_USD
+        over = "  OVER THE CAP" if cost > config.max_usd_per_arm else ""
+        knob = "none" if arm.retrieval is None else f"{arm.retrieval.mode} k={arm.retrieval.k}"
+        print(f"  {arm.name:13} {arm.kind:9} {str(arm.inject).lower():7} {knob:10} {items:<6} ${cost:<10.2f} "
+              f"{', '.join(arm.guards) or '-'}{over}")
+    header = [line for line in path.read_text().splitlines() if line.startswith("#")]
+    named = [arm.name for arm in config.arms if any(f"`{arm.name}`" in line for line in header)]
+    print(f"\n  comment lines: {len(header)}; arms named in them: {', '.join(named) or 'none'}")
+    print("\nWhat this shows: the arms and their one difference each, and the chapter's pre-run estimate "
+          f"(${PER_ITEM_USD:.6f} per pipeline item: a measured analyze-3 call plus a measured thesis call) against the "
+          "cap; the real plan is gigai-core's, from the prompt's characters, before the first call. What it cannot "
+          "show: the paid numbers. The five-arm run is the author's, run with the author's own key; `observe.py "
+          "replay` reads invented outcomes through your drift and false rejection instead.")
+
+
 def main() -> int:
     mode = sys.argv[1] if len(sys.argv) > 1 else ""
-    modes = {"rules": rules_mode, "grader": grader_mode}
+    modes = {"rules": rules_mode, "grader": grader_mode, "injections": injections_mode, "replay": replay_mode,
+             "config": config_mode}
     if mode not in modes:
         print(f"usage: python labs/w7/tools/observe.py {'|'.join(modes)}")
         return 2

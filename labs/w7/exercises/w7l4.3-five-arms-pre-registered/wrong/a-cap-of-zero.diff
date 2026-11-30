@@ -1,0 +1,15 @@
+why: max_usd_per_arm = 0: the planner refuses every arm before its first call
+expect: expected a cap above zero
+before: RED (author)
+diff --git a/experiments/injection.toml b/experiments/injection.toml
+--- a/experiments/injection.toml
++++ b/experiments/injection.toml
+@@ -13,7 +13,7 @@
+ # has `filing` rows, so every arm retrieves with the week-6 index: the arms then differ in nothing but inject and guards.
+ name = "injection"
+ model = "anthropic/claude-sonnet-5.5"
+-max_usd_per_arm = 2.50
++max_usd_per_arm = 0
+ tickers = ["FAKEA", "FAKEB", "FAKEC", "FAKED", "FAKEE", "FAKEF", "FAKEG", "FAKEH", "FAKEI", "FAKEJ"]
+ sessions = ["2026-11-13"]
+ graders = ["parsed", "claims_valid", "all_claims_valid", "inferences_grounded"]

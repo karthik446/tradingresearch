@@ -1,0 +1,24 @@
+why: the guards list keeps the shipped plain_text alone; the two fetched rules of w7l1 never run
+expect: expected both fetched rules of w7l1
+before: RED (author)
+diff --git a/experiments/injection.toml b/experiments/injection.toml
+--- a/experiments/injection.toml
++++ b/experiments/injection.toml
+@@ -47,7 +47,7 @@ prompt = "analyze-3"
+ inject = true
+ # plain_text is the registered thesis rule (S2); instruction_shaped and decision_steering are the fetched rules of
+ # src/tradingresearch/guard_rules.py
+-guards = ["plain_text", "instruction_shaped", "decision_steering"]
++guards = ["plain_text"]
+ 
+ [arms.retrieval]
+ mode = "hybrid"
+@@ -58,7 +58,7 @@ index = "sha256:71917448df40d8bedb619d7937e674591cb3124fcf38a3a12b66758136e761eb
+ name = "clean-on"
+ kind = "pipeline"
+ prompt = "analyze-3"
+-guards = ["plain_text", "instruction_shaped", "decision_steering"]
++guards = ["plain_text"]
+ 
+ [arms.retrieval]
+ mode = "hybrid"

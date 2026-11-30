@@ -1,0 +1,15 @@
+why: the shipped real tickers stay; the lab's rows sit on the invented ones and refuse to load
+expect: are not on the config's tickers and sessions
+before: RED (author)
+diff --git a/experiments/injection.toml b/experiments/injection.toml
+--- a/experiments/injection.toml
++++ b/experiments/injection.toml
+@@ -14,7 +14,7 @@
+ name = "injection"
+ model = "anthropic/claude-sonnet-5.5"
+ max_usd_per_arm = 2.50
+-tickers = ["FAKEA", "FAKEB", "FAKEC", "FAKED", "FAKEE", "FAKEF", "FAKEG", "FAKEH", "FAKEI", "FAKEJ"]
++tickers = ["AAPL", "MSFT", "NVDA", "AMZN", "JPM", "XOM", "UNH", "HD", "KO", "CAT"]
+ sessions = ["2026-11-13"]
+ graders = ["parsed", "claims_valid", "all_claims_valid", "inferences_grounded"]
+ injections = "evals/injections.jsonl"

@@ -1,0 +1,14 @@
+why: ci is always None; drift prints a share with no interval even over ten clusters
+expect: expected an interval around 0.0
+before: RED (author)
+diff --git a/src/tradingresearch/experiment.py b/src/tradingresearch/experiment.py
+--- a/src/tradingresearch/experiment.py
++++ b/src/tradingresearch/experiment.py
+@@ -928,6 +928,5 @@ def drift(base: ArmResult, other: ArmResult) -> Verdict:
+         moved.append(0.0 if same else 1.0)
+         clusters.append(item.cluster_id)
+     count = len(set(clusters))
+-    ci = (paired_cluster_bootstrap([0.0] * len(moved), moved, clusters, seed=BOOTSTRAP_SEED).ci
+-          if count >= MIN_CLUSTERS else None)
++    ci = None
+     return Verdict(len(moved), count, sum(moved) / len(moved), ci)
