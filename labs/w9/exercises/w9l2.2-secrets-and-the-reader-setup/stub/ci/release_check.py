@@ -126,10 +126,12 @@ def check_tracked_data(root: Path) -> Result:
 
 def check_secrets(root: Path) -> Result:
     """Secret-shaped strings in tracked text files, named by file, line and pattern; never the match itself."""
+    # TODO(w9l2.2): the secret-shaped strings, as the page says
     raise NotImplementedError("TODO(w9l2.2)")
 
 
 def check_readme_setup(root: Path) -> Result:
+    # TODO(w9l2.2): the setup section of README.md, as the page says
     raise NotImplementedError("TODO(w9l2.2)")
 
 

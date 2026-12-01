@@ -81,22 +81,27 @@ def sections(text: str) -> list[tuple[str, str]]:
 
 
 def check_license(root: Path) -> Result:
+    # TODO(w9l2.1): the LICENSE file, as the page says
     raise NotImplementedError("TODO(w9l2.1)")
 
 
 def check_readme_licences(root: Path) -> Result:
+    # TODO(w9l2.1): the three licences README.md names, as the page says
     raise NotImplementedError("TODO(w9l2.1)")
 
 
 def check_disclaimer(root: Path) -> Result:
+    # TODO(w9l2.1): the disclaimer paragraph, as the page says
     raise NotImplementedError("TODO(w9l2.1)")
 
 
 def check_gitignore(root: Path) -> Result:
+    # TODO(w9l2.1): the paths .gitignore must cover, as the page says
     raise NotImplementedError("TODO(w9l2.1)")
 
 
 def check_tracked_data(root: Path) -> Result:
+    # TODO(w9l2.1): the tracked private files, as the page says
     raise NotImplementedError("TODO(w9l2.1)")
 
 

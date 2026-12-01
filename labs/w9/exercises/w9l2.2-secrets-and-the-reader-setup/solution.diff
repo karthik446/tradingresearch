@@ -1,10 +1,11 @@
 diff --git a/ci/release_check.py b/ci/release_check.py
 --- a/ci/release_check.py
 +++ b/ci/release_check.py
-@@ -126,11 +126,35 @@
+@@ -126,13 +126,35 @@ def check_tracked_data(root: Path) -> Result:
  
  def check_secrets(root: Path) -> Result:
      """Secret-shaped strings in tracked text files, named by file, line and pattern; never the match itself."""
+-    # TODO(w9l2.2): the secret-shaped strings, as the page says
 -    raise NotImplementedError("TODO(w9l2.2)")
 +    hits, scanned = [], 0
 +    for rel in filter(None, _git(root, "ls-files", "-z").split("\0")):
@@ -23,6 +24,7 @@ diff --git a/ci/release_check.py b/ci/release_check.py
  
  
  def check_readme_setup(root: Path) -> Result:
+-    # TODO(w9l2.2): the setup section of README.md, as the page says
 -    raise NotImplementedError("TODO(w9l2.2)")
 +    text = _readme(root)
 +    if text is None:
