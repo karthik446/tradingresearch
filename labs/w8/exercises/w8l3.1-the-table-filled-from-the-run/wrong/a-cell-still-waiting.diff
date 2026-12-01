@@ -1,6 +1,6 @@
 why: the cached arm's thesis-changed cell left at `awaiting experiment` after the run: a wait beside measured numbers reads as a number nobody looked up
 expect: thesis-changed cell 'awaiting experiment'
-before: RED (W8B1Writer)
+before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
 index d00cd39..574b5e7 100644
 --- a/docs/adr/ADR-011-model-routing.md

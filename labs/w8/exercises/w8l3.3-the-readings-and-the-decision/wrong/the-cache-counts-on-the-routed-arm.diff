@@ -1,5 +1,5 @@
 why: the right cache write and read counts written as the routed arm's analyze run: the routed arm has no breakpoint and no cache tokens
-expect: the cache counts stand beside `routed`'s name, not `cached`'s
+expect: the cache counts stand beside `routed`, not `cached`'s
 before: GREEN (reviewer)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
 index 432c98c..b9b8d64 100644

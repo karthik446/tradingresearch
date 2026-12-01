@@ -23,7 +23,10 @@ COUNT = re.compile(r"(?<![\w.-])(\d+)\s*(?:of|/|out of|in|over)\s*(\d+)")
 PASS = re.compile(r"\b(?:pass(?:es|ed)?|holds|met|clears?|cleared|satisfied)\b", re.IGNORECASE)
 FAIL = re.compile(r"(?<!not )\b(?:fails?|failed)\b|\b(?:cannot|can not|does not (?!fail)|not shown|not met|not pass)", re.IGNORECASE)
 PROOF = re.compile(r"\b(?:proof|proves?|proved|proven)\b", re.IGNORECASE)
-NEGATED = re.compile(r"\b(?:not|no|nothing|none|nobody|neither|nor|cannot|never)\b", re.IGNORECASE)
+DENIES = re.compile(r"\b(?:not|no|never|cannot)\b|n't\b|\bneither\s+(?:a\s+)?$|\b(?:nothing|none|nobody)\b(?:\W+\w+){0,3}\W*$",
+                    re.IGNORECASE)
+PROVES_NOTHING = re.compile(r"\s+(?:nothing|little|none)\b", re.IGNORECASE)
+NOT_ASIDE = re.compile(r",\s*not\s+[^,]{1,40},", re.IGNORECASE)
 PSI_WORDS = re.compile(r"ψ|\bpsi\b|discordan|disagree", re.IGNORECASE)
 LOWER = re.compile(r"lower bound|lower end|low end|lower limit|bottom of", re.IGNORECASE)
 
@@ -59,6 +62,8 @@ def must(ok: bool, message: str) -> None:
 def result(text: str) -> str:
     """The **Result...** paragraph, whitespace collapsed; it stands after the pre-registration and before **Decision.**"""
     paragraph = fakea.paragraph(text, "**Result")
+    if paragraph is not None:
+        paragraph = re.sub(r"^[^*\n]{0,80}?\*\*\s*", "", paragraph, count=1)
     must(paragraph is not None, "no **Result...** paragraph; the rule applied by hand goes after the routing table, before **Decision.**")
     must("**Decision." in text, "no **Decision.** label; the Result stands before it")
     must(text.index("**Result") < text.index("**Decision."), "the **Result...** paragraph stands after **Decision.**; the decision is read off the result, so the result comes first")
@@ -145,16 +150,36 @@ def check_psi_and_the_noise_floor(text: str, cfg: experiment.Config, run: fakea.
          "the same-model pair read under the same rule as the noise floor")
 
 
+def called_proof(sentence: str) -> bool:
+    """A proof word no negation governs: not / no / never / cannot / n't earlier in its own clause (a `, not noise,` aside
+    before it set apart), `neither` right before it, nothing / none / nobody at most three words before it, or `nothing` /
+    `little` / `none` right after it. A negation in another clause, or after the word, denies nothing."""
+    for found in PROOF.finditer(sentence):
+        starts = [b.end() for b in fakea.CLAUSE_BREAK.finditer(sentence, 0, found.start())]
+        before = NOT_ASIDE.sub(" ", sentence[max(starts, default=0):found.start()])
+        if not (DENIES.search(before) or PROVES_NOTHING.match(sentence, found.end())):
+            return True
+    return False
+
+
+def denied_proof(sentence: str) -> bool:
+    return PROOF.search(sentence) is not None and not called_proof(sentence)
+
+
 def check_not_a_proof(text: str, cfg: experiment.Config, run: fakea.Replay) -> None:
     """A pass with psi above plan, or with the same-model pair failing the same rule, is named and not called a proof."""
     sentences, m = fakea.sentences(result(text)), margin(text)
     for s in sentences:
-        must(not (PROOF.search(s) and not NEGATED.search(s)), f"a sentence calls the pass a proof: {s!r}; one run at this n with its noise floor is evidence, not proof")
+        must(not called_proof(s), f"a sentence calls the pass a proof: {s!r}; one run at this n with its noise floor is "
+             "evidence, not proof (a proof word counts as denied only when not / no / never / cannot stands before it in "
+             "its own clause, outside a `, not noise,` aside, nothing / none stands within three words before it, or nothing / "
+             "little follows it: "
+             "`nothing more is needed` later in the sentence denies nothing)")
     routed, cached, plan = run.metric("routed"), run.metric("cached"), planned_psi(text)
     psi = (routed.mcnemar.b + routed.mcnemar.c) / routed.items
     weak = (plan is not None and psi > plan + 1e-9) or cached.ci.lower < -m - 1e-9
     if routed.ci.lower >= -m - 1e-9 and weak:
-        must(any(PASS.search(s) and (PROOF.search(s) and NEGATED.search(s) or re.search(r"\bcannot\b", s, re.IGNORECASE)) for s in sentences),
+        must(any(PASS.search(s) and (denied_proof(s) or re.search(r"\bcannot\b", s, re.IGNORECASE)) for s in sentences),
              "the pass is reported but no sentence names it beside `not a proof` or `cannot`: psi above the planned share, or a same-model "
              "pair that fails the same rule, makes a pass weak evidence, and the record says so in one sentence")
 

@@ -1,6 +1,6 @@
 why: a fallback count of 0 with the path called untested, where the run's record shows calls the fallback served
 expect: fallback count of `routed`'s analyze calls as `k of N`
-before: RED (W8B2Writer)
+before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
 index 432c98c..447c630 100644
 --- a/docs/adr/ADR-011-model-routing.md

@@ -1,6 +1,6 @@
 why: the status moved to accepted on a pass whose same-model pair fails under the same rule and whose share is above plan
 expect: **Status:** reads 'accepted'
-before: RED (W8B2Writer)
+before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
 index 432c98c..a6f740a 100644
 --- a/docs/adr/ADR-011-model-routing.md

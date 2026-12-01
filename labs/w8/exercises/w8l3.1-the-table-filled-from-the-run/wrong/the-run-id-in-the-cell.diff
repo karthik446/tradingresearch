@@ -1,6 +1,6 @@
 why: each share with its run id in the cell: the shipped test reads a cell as a number (with an optional interval) and the id names the run in prose under the table
 expect: a run id in a cell
-before: RED (W8B1Writer)
+before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
 index d00cd39..34c40bb 100644
 --- a/docs/adr/ADR-011-model-routing.md

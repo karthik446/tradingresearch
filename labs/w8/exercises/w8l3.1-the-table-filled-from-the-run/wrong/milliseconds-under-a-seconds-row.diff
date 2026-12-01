@@ -1,6 +1,6 @@
 why: the p50 row copied in milliseconds under a row labelled (s): a unit the label contradicts is a thousandfold error for the reader who trusts the label
 expect: in the row's unit
-before: RED (W8B1Writer)
+before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
 index d00cd39..7d7b74b 100644
 --- a/docs/adr/ADR-011-model-routing.md

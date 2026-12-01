@@ -1,6 +1,6 @@
 why: the dollars saved divided by the whole run's cost (three arms), which is a share of the experiment, not a saving per ticker-day
 expect: cost saving per ticker-day
-before: RED (W8B2Writer)
+before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
 index 432c98c..3b03b46 100644
 --- a/docs/adr/ADR-011-model-routing.md

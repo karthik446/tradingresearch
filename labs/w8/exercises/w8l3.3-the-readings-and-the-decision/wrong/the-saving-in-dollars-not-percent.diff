@@ -1,6 +1,6 @@
 why: the dollar difference per ticker-day without the percent: the row asks for a saving the next reader can compare across runs
 expect: cost saving per ticker-day
-before: RED (W8B2Writer)
+before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
 index 432c98c..71b3004 100644
 --- a/docs/adr/ADR-011-model-routing.md

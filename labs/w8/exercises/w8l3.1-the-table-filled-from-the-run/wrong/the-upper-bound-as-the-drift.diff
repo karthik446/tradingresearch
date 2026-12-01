@@ -1,6 +1,6 @@
 why: the routed arm's thesis-changed cell holds the drift line's upper bound: the cell is the changed share, the interval's end is how far it might reach
 expect: routed's thesis-changed cell
-before: RED (W8B1Writer)
+before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
 index d00cd39..b101c71 100644
 --- a/docs/adr/ADR-011-model-routing.md

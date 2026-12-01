@@ -31,11 +31,18 @@ MOST = re.compile(r"\b(?:most|larger|largest|bigger|bulk|majority|lion's share)\
 CACHE = re.compile(r"\bcach", re.IGNORECASE)
 FALLBACK = re.compile(r"fallback|fell back|falls back|served by|resolved", re.IGNORECASE)
 UNTESTED = re.compile(r"not tested|untested|did not run|never ran|never fired|did not fire", re.IGNORECASE)
-ADOPT = re.compile(r"\b(?:adopt(?:s|ed)?|switch(?:es|ed)?|route(?:s|d)?|move(?:s|d)?)\b", re.IGNORECASE)
-NEGATION = re.compile(r"\b(?:not|no|nothing|never|neither|nor)\b", re.IGNORECASE)
-CONDITION = re.compile(r"\b(?:only|after|until|unless|before|if|when|once|provided|second (?:run|experiment|sample)|again|"
-                       r"another run|rerun|re-run)\b", re.IGNORECASE)
-NOW = re.compile(r"\b(?:now|immediately|at once|today|right away|straight away|from now on)\b", re.IGNORECASE)
+ADOPT = re.compile(r"\b(?:adopt(?:s|ed|ing)?|switch(?:es|ed|ing)?|mov(?:e|es|ed|ing)|replac(?:e|es|ed|ing)|ship(?:s|ped|ping)?)\b"
+                   r"|\brout(?:e|es|ed|ing)\b(?![./-])(?=.*\bto\b)"
+                   r"|\b(?:use[sd]?|using|go(?:es)? with|went with)\s+(?:\w+\s+){0,2}?(?:haiku|the cheaper model|the route)\b",
+                   re.IGNORECASE)
+NEGATED = re.compile(r"\b(?:not|never|cannot)\b|n't\b|\b(?:no|nothing|none|neither|nor)\b[^,]{0,30}$", re.IGNORECASE)
+CONDITION = re.compile(r"\b(?:only|after|until|unless|before|if|when|once|provided|whether|pending|wait(?:s|ed|ing)?)\b"
+                       r"|\b(?:for|on) (?:a|another|the) (?:second |new |next |larger )?(?:run|experiment|sample)\b",
+                       re.IGNORECASE)
+NOW = re.compile(r"(?<!for )(?<!not )\bnow\b|\b(?:immediately|at once|today|tomorrow|right away|straight away|as of|effective|"
+                 r"from this)\b", re.IGNORECASE)
+WRITE_WORD = re.compile(r"\bwr(?:ote|ites?|itten|iting)\b", re.IGNORECASE)
+READ_WORD = re.compile(r"\bread(?:s|ing)?\b", re.IGNORECASE)
 AGAIN = re.compile(r"\bagain\b|second run|another run|rerun|re-run|repeat|further run|second sample", re.IGNORECASE)
 KEEPS = re.compile(r"stays|stay|unchanged|keeps|kept|nothing|no change|not change|remains|untouched", re.IGNORECASE)
 STATUS = re.compile(r"\*\*Status:\*\*\s*`?(\w+)")
@@ -163,6 +170,15 @@ def step_before(sentence: str, at: int) -> str | None:
     return max(before)[1] if before else nearest(sentence, at, steps())
 
 
+def step_in_clause(sentence: str, at: int) -> str | None:
+    """`step_before` inside the clause that holds position `at`: a step named in an earlier clause (or a bullet the
+    sentence split ran into) is not the one the count belongs to."""
+    breaks = list(fakea.CLAUSE_BREAK.finditer(sentence))
+    start = max((m.end() for m in breaks if m.end() <= at), default=0)
+    end = min((m.start() for m in breaks if m.start() >= at), default=len(sentence))
+    return step_before(sentence[start:end], at - start)
+
+
 def check_the_cache(text: str, cfg: experiment.Config, run: fakea.Replay) -> None:
     """The cache tokens the cached arm's analyze run wrote once and read, both counts, tied to the analyze step."""
     sentences, cached = fakea.sentences(after_the_run(text)), run.names["cached"]
@@ -172,18 +188,26 @@ def check_the_cache(text: str, cfg: experiment.Config, run: fakea.Replay) -> Non
     must(found, f"no sentence gives both the cache-write and the cache-read token counts of `{cached}`'s analyze run (its "
          "`tr usage --by step --run` row, the `cache write` and `cache read` columns, as whole tokens); the `tokens in` column, "
          "or a write multiplied by the calls, is not the cache reading")
-    patterns, base = names(cfg), run.names["baseline"]
+    # Every arm name counts, the baseline's too; an arm named like a word (`cached`) is that word, not the arm, before `tokens`.
+    patterns = {name: re.compile(pattern.pattern + r"(?!\s+tokens?\b)", re.IGNORECASE) for name, pattern in names(cfg).items()}
+
+    def at(s: str, count: int) -> int | None:
+        return next((m.start() for m in NUMBER.finditer(s) if float(m.group().replace(",", "")) == count), None)
 
     def owner(s: str, count: int) -> str | None:
-        return next((nearest(s, m.start(), patterns, base) for m in NUMBER.finditer(s)
-                     if float(m.group().replace(",", "")) == count), None)
+        return nearest(s, at(s, count), patterns)
 
     named = [s for s in found if owner(s, write) == cached and owner(s, read) == cached]
     other = next((o for o in (owner(found[0], write), owner(found[0], read)) if o != cached), None)
-    must(named, f"the cache counts stand beside `{other or 'no arm'}`'s name, not `{cached}`'s: {found[0]!r}; the counts are "
-         "that arm's analyze run's, and the arm name nearest each count (the baseline's excluded) says whose cache they are")
-    tied = [s for s in named if all(step_before(s, m.start()) in (None, "analyze")
-                                    for m in NUMBER.finditer(s) if float(m.group().replace(",", "")) == read)]
+    must(named, f"the cache counts {f'stand beside `{other}`' if other else 'name no arm'}, not `{cached}`'s: {found[0]!r}; "
+         "the counts are that arm's analyze run's, and the arm name nearest each count says whose cache they are (an arm "
+         "name followed by `tokens` is read as the word, not the arm)")
+    roles = {"write": WRITE_WORD, "read": READ_WORD}
+    swapped = [s for s in named if nearest(s, at(s, write), roles) == "read" and nearest(s, at(s, read), roles) == "write"]
+    must(len(swapped) < len(named), f"the cache counts are swapped: {swapped[0] if swapped else ''!r}; the count nearest the "
+         "read word is the cache-write count and the one nearest the write word is the cache-read count. The write is the "
+         "prefix stored once, on the first call; the read is that prefix served from the cache on every call after it")
+    tied = [s for s in named if s not in swapped and step_before(s, at(s, read)) in (None, "analyze")]
     must(tied, f"the cache reading is tied to the wrong step: the step named before the cache-read count is not analyze; "
          f"`{cached}`'s analyze run is the one with cache tokens on it, and its thesis run shows none")
 
@@ -198,12 +222,17 @@ def check_the_fallback(text: str, cfg: experiment.Config, run: fakea.Replay) -> 
     must(counted, f"no sentence gives the fallback count of `{routed}`'s analyze calls as `k of N` beside a fallback word (k calls "
          "served by the fallback model, of the N analyze calls of the arm, read off each call's served model: observe prints "
          "the count per model); 0 where the run shows fallbacks, or N over both steps' calls, is not the count")
-    found = [s for s, ms in counted if any(nearest(s, m.start(), patterns, base) == routed for m in ms)]
-    must(found, f"the fallback count stands beside `{nearest(counted[0][0], counted[0][1][0].start(), patterns, base) or 'no arm'}`'s "
-         f"name, not `{routed}`'s: {counted[0][0]!r}; the fallback served `{routed}`'s analyze calls, and the arm name nearest "
-         f"the count (the baseline's excluded: it names the fallback model) is the arm whose calls they were")
+    found = [(s, ms) for s, ms in counted if any(nearest(s, m.start(), patterns, base) == routed for m in ms)]
+    who = nearest(counted[0][0], counted[0][1][0].start(), patterns, base)
+    must(found, f"the fallback count {f'stands beside `{who}`' if who else 'names no arm'}, not `{routed}`'s: "
+         f"{counted[0][0]!r}; the fallback served `{routed}`'s analyze calls, and the arm name nearest the count (the "
+         f"baseline's excluded: it names the fallback model) is the arm whose calls they were")
+    tied = [s for s, ms in found if any(step_in_clause(s, m.start()) in (None, "analyze") for m in ms)]
+    must(tied, f"the fallback count is tied to the {step_in_clause(found[0][0], found[0][1][0].start())} step: {found[0][0]!r}; "
+         f"the route and its fallback wrap `{routed}`'s analyze calls (the thesis step runs on one model), and the step "
+         "named before the count in its clause, or nearest it there when none is, says whose calls they were")
     if k == 0:
-        must(any(UNTESTED.search(s) for s in found), "the run shows no fallback, and no sentence says the fallback path was not "
+        must(any(UNTESTED.search(s) for s in tied), "the run shows no fallback, and no sentence says the fallback path was not "
              "tested; a path that never ran is untested, and the record says so beside the count")
 
 
@@ -226,10 +255,11 @@ def check_the_decision(text: str, cfg: experiment.Config, run: fakea.Replay) -> 
          f"**Decision.** still waits for the run: {decision!r}; the run is in, and the decision it supports goes here")
     sentences = fakea.sentences(decision)
     if not cleared:
-        adopting = [s for s in sentences if adopts(s)]
+        adopting = [s for s in sentences if adopts(s, [arm.name for arm in cfg.arms])]
         must(not adopting, f"the decision adopts what the evidence does not support: {adopting[0] if adopting else ''!r}; "
-             "a pass beside a failing noise floor or a share above plan supports a second run, not a switch (a negation stands "
-             "within three words before the adopt word, or a condition word stands in the sentence and no now-word does)")
+             "a pass beside a failing noise floor or a share above plan supports a second run, not a switch (in each clause, "
+             "an adopt / switch / move / replace / ship / route-to word adopts unless a negation governs it, or a condition "
+             "word stands in that clause and no now-word does; an arm's name is not the verb)")
         must(any(AGAIN.search(s) for s in sentences), "no sentence of **Decision.** recommends a second run; the evidence is weak "
              "(the noise floor or the share above plan), and the decision it supports is to run again, sized for the share this "
              "run measured")
@@ -238,14 +268,34 @@ def check_the_decision(text: str, cfg: experiment.Config, run: fakea.Replay) -> 
          "the record says whether they move (here they do not)")
 
 
-def adopts(sentence: str) -> bool:
-    """An adopt word not negated within the three words before it, with a now-word or without a condition word."""
-    for m in ADOPT.finditer(sentence):
-        if NEGATION.search(" ".join(sentence[:m.start()].split()[-3:])):
-            continue
-        if NOW.search(sentence) or not CONDITION.search(sentence):
-            return True
+def without_arms(sentence: str, arms: list[str]) -> str:
+    """The sentence with the config's arm names cut out, backticked or before 's / arm / pair / run / column: the arm
+    `routed` is a name, not the verb."""
+    for name in arms:
+        sentence = re.sub(rf"`{re.escape(name)}`(?:'s)?|(?<![\w/.-]){re.escape(name)}(?:'s)?(?=\s+(?:arms?|pairs?|runs?|columns?)\b)",
+                          "", sentence, flags=re.IGNORECASE)
+    return sentence
+
+
+def adopts(sentence: str, arms: list[str]) -> bool:
+    """Per clause, an adopt word that no negation governs (not / never / cannot / n't earlier in the clause, or no / nothing /
+    none / neither / nor shortly before it, with no comma between), with a now-word in its clause or no condition word
+    there. A question adopts nothing."""
+    if sentence.rstrip().endswith("?"):
+        return False
+    for clause in fakea.CLAUSE_BREAK.split(without_arms(sentence, arms)):
+        for m in ADOPT.finditer(clause):
+            if NEGATED.search(clause[:m.start()]):
+                continue
+            if NOW.search(clause) or not CONDITION.search(clause):
+                return True
     return False
+
+
+def rebinds(source: str) -> list[str]:
+    """Assignments in daily.py to a module's `DEFAULT_MODEL` (`an.DEFAULT_MODEL = ...`): the default moved from the caller."""
+    return [ast.unparse(t) for node in ast.walk(ast.parse(source)) if isinstance(node, ast.Assign) for t in node.targets
+            if isinstance(t, ast.Attribute) and t.attr == "DEFAULT_MODEL"]
 
 
 def models_passed(source: str) -> tuple[set[str], list[str]]:
@@ -274,7 +324,11 @@ def models_passed(source: str) -> tuple[set[str], list[str]]:
 def check_tr_daily(run: fakea.Replay) -> None:
     """`tr daily` runs the DEFAULT_MODEL of analyze and of thesis as `week-8-start` shipped them, the models the baseline
     arm ran, through the call sites `commands/daily.py` shipped; a decision to run again moves none of the three."""
-    baseline = run.arms["baseline"]
+    baseline, source = run.arms["baseline"], DAILY.read_text()
+    moved = rebinds(source)
+    must(not moved, f"src/tradingresearch/commands/daily.py rebinds {moved[0] if moved else ''}: `tr daily` moves its model "
+         "from the call site while analyze.py and thesis.py still ship theirs; a decision to run again leaves daily.py's "
+         "models as `week-8-start` shipped them")
     for module, shipped, ran in (("analyze", an.DEFAULT_MODEL, baseline.analyze_model),
                                  ("thesis", th.DEFAULT_MODEL, baseline.thesis_model)):
         must(shipped == START_MODELS[module], f"src/tradingresearch/{module}.py DEFAULT_MODEL is {shipped!r}, not the value "
@@ -283,7 +337,7 @@ def check_tr_daily(run: fakea.Replay) -> None:
         must(ran == START_MODELS[module], f"the baseline arm `{baseline.name}` runs the {module} step on {ran!r}, not the model "
              f"`tr daily` ships for it; the baseline is the live loop's model, so a `tr daily` that keeps `{baseline.name}` "
              "keeps the model the baseline arm ran")
-    defaults, literals = models_passed(DAILY.read_text())
+    defaults, literals = models_passed(source)
     must(not literals, f"src/tradingresearch/commands/daily.py passes a model of its own: {literals[0] if literals else ''}; `tr daily` ran on "
          "analyze.DEFAULT_MODEL and thesis.DEFAULT_MODEL at `week-8-start`, and a decision to run again leaves the call sites "
          "as they were")

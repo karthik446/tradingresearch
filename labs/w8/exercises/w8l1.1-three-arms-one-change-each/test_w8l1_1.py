@@ -7,6 +7,7 @@ table; a header comment above the arms that names each arm and, beside each arm 
 changes. Two readings: the loaded Config, and the raw file (the header comment).
 """
 
+import re
 import sys
 from dataclasses import replace
 from pathlib import Path
@@ -20,6 +21,11 @@ from tradingresearch import experiment  # noqa: E402
 from tradingresearch.providers import anthropic  # noqa: E402
 
 TTLS = tuple(anthropic.CACHE_WRITE)
+# a TTL written bare or in words; one after `not`, `than`, `instead of` ... (`not the 5-minute default`) is a contrast
+TTL_WORDS = {"5m": re.compile(r"(?<![\"`\w-])5m(?![\"`\w])|\b(?:5|five)[- ]minutes?\b"),
+             "1h": re.compile(r"(?<![\"`\w-])1h(?![\"`\w])|\b(?:1|one)[- ]hours?\b|\b(?:60|sixty)[- ]minutes?\b")}
+CONTRAST = re.compile(r"\b(?:not|no|never|than|vs|versus|against|unlike|instead\s+of|rather\s+than)\b"
+                      r"(?:\W+\w+){0,2}\W*\Z")
 
 
 def loaded() -> experiment.Config:
@@ -83,6 +89,14 @@ def rate(model: str, kind: str) -> float:
     return rates(model)[kind]
 
 
+def wire(model: str) -> str:
+    """The id the API is sent (`claude-haiku-5-5` for `anthropic/claude-haiku-5.5`): two spellings, one model."""
+    try:
+        return anthropic.wire_model(model)
+    except anthropic.WrongProvider:
+        return model
+
+
 def test_a_routed_arm_moves_the_analyze_step_and_keeps_the_thesis():
     base, rest = arms()
     routed = [arm for arm in rest if changes(base, arm) == ["route"]]
@@ -102,10 +116,11 @@ def test_a_routed_arm_moves_the_analyze_step_and_keeps_the_thesis():
         f"in and ${rate(base.model, 'output'):g}/M out" for arm in priced) + (
         "; expected a cheaper model on the analyze step: the question is whether the cheap model can write the "
         "analysis, and an arm routed to a dearer one measures the opposite experiment")
-    circular = [arm for arm in moved if arm.route.fallback and arm.route.fallback == arm.analyze_model]
+    circular = [arm for arm in moved if arm.route.fallback and wire(arm.route.fallback) == wire(arm.analyze_model)]
     assert not circular, (
         f"routed arm(s) {[arm.name for arm in circular]} fall back to the model the analyze step already runs on; a "
-        f"fallback is the model that takes over when that one's retries are spent, so the same id is no fallback; "
+        f"fallback is the model that takes over when that one's retries are spent, so the same model under another "
+        f"spelling (`claude-haiku-5-5` for `claude-haiku-5.5`) is no fallback; "
         f"expected the baseline model (or no `fallback` key)")
 
 
@@ -150,28 +165,37 @@ def test_the_header_names_each_arm_beside_its_one_change():
         f"baseline as what the others are read against")
     unsaid, stale = [], []
     for arm in rest:
+        others = [re.compile(rf"(?<![\w/.-]){re.escape(other)}(?![\w/-])") for other in names if other != arm.name]
         block = []
         for i, line in enumerate(header):
             if arm.name not in line:
                 continue
-            block += header[max(i - 1, 0):i + 2]
-            for later in header[i + 2:]:  # and the lines that follow, until another arm's name starts the next entry
-                if any(other in later for other in names if other != arm.name):
+            # the line before (unless it is another arm's entry), the line itself and the lines that follow, until
+            # another arm's name starts the next entry
+            block += [header[i - 1]] if i and not any(other.search(header[i - 1]) for other in others) else []
+            block.append(line)
+            for later in header[i + 1:]:
+                if any(other.search(later) for other in others):
                     break
                 block.append(later)
         beside = " ".join(block).lower()
+        for name in sorted(names, key=len, reverse=True):  # an arm's name is no word for its change (`cached`)
+            beside = re.sub(rf"(?<![\w/.-]){re.escape(name.lower())}(?![\w/-])", " ", beside)
+        quoted = [ttl for ttl in TTLS if f'"{ttl}"' in beside or f"`{ttl}`" in beside]
+        worded = [ttl for ttl, form in TTL_WORDS.items() if ttl in TTLS
+                  for m in form.finditer(beside) if not CONTRAST.search(beside[:m.start()])]
         said = {"route": ("analyze", arm.route.analyze or ""), "cache": ("cache", arm.cache or "")}
         words = said.get((changes(base, arm) or ["route"])[0])
-        if not any(word and word.lower() in beside for word in words):
+        if not (any(word and word.lower() in beside for word in words) or (arm.cache and arm.cache in worded)):
             unsaid.append(arm.name)
-        named = [ttl for ttl in TTLS if f'"{ttl}"' in beside or f"`{ttl}`" in beside]
-        if arm.cache and named and arm.cache not in named:
-            stale.append(f"`{arm.name}` has cache = {arm.cache!r}, the header says {named}")
+        if arm.cache and ((quoted and arm.cache not in quoted) or any(ttl != arm.cache for ttl in worded)):
+            stale.append(f"`{arm.name}` has cache = {arm.cache!r}, the header says {sorted(set(quoted + worded))}")
     assert not unsaid, (
         f"the header names {unsaid} with no word for its one change on that line, the one before it or the lines "
-        f"after it up to the next arm's; expected the analyze model (or `analyze`) beside a routed arm, the TTL (or "
-        f"`cache`) beside a cached arm")
+        f"after it up to the next arm's (the arm's own name is not that word); expected the analyze model (or "
+        f"`analyze`) beside a routed arm, the TTL (or `cache`) beside a cached arm")
     assert not stale, (
-        f"the header's TTL is not the arm's: {'; '.join(stale)}; expected the header to say the TTL the arm has, or "
-        f"none (a reader trusts the header)")
+        f"the header's TTL is not the arm's: {'; '.join(stale)}; expected the header to say the TTL the arm has, "
+        f"quoted, bare (`5m`) or in words (`5-minute`), or none (a reader trusts the header, and a TTL edited in "
+        f"quotes but left in words still says the old one)")
     assert "TODO(w8l1.1)" not in text, "the TODO(w8l1.1) marker is still in the file"

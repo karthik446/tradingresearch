@@ -1,0 +1,16 @@
+why: the fallback is the routed model again, spelt the way the API receives it (`5-5` for `5.5`): one model under two ids, so nothing falls back
+expect: fall back to the model the analyze step already runs on
+before: GREEN (reviewer)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+index 9df80a2..806f61f 100644
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -26,7 +26,7 @@ prompt = "analyze-3"
+ name = "routed"
+ kind = "pipeline"
+ prompt = "analyze-3"
+-route = { analyze = "anthropic/claude-haiku-5.5", fallback = "anthropic/claude-sonnet-5.5" }
++route = { analyze = "anthropic/claude-haiku-5.5", fallback = "anthropic/claude-haiku-5-5" }
+ 
+ [[arms]]
+ name = "cached"

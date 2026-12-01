@@ -1,6 +1,6 @@
 why: the baseline's $ cell is the `total` line of `tr usage --by arm` over 40 items: the total is every arm's spend, the row wants the one arm's
 expect: sonnet's $ per ticker-day cell
-before: RED (W8B1Writer)
+before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
 index d00cd39..077ca58 100644
 --- a/docs/adr/ADR-011-model-routing.md

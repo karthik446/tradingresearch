@@ -52,7 +52,12 @@ def test_the_routing_table_has_a_column_per_arm_and_waits_for_the_run():
     matches = fakea.tables_with(text, set(names))
     assert matches, f"no table with a column per arm {names}; expected the routing comparison table, one column each"
     base = names[0]
-    for header, body in matches:
+    for header, body in fakea.tables_with(text, set(names), any_of=True):  # a draft with some arm columns is one too
+        missing = [name for name in names if name not in header[1:]]
+        assert not missing, (
+            f"a table with the arm column(s) {[column for column in header[1:] if column in names]} has none for "
+            f"{missing}; every table with an arm's column is read as a routing table, so a draft that keeps only "
+            f"some arms is one; expected one column per arm, every cell waiting for the run")
         extra = [column for column in header[1:] if column not in names]
         assert not extra, (f"the routing table has columns {extra} that are no arm of experiments/routing.toml "
                            f"{names}; expected one column per arm and no other")

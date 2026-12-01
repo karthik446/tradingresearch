@@ -1,6 +1,6 @@
 why: most of the routed spend put on the analyze step, the one that was routed: the thesis step is the larger row of the two
 expect: spend on the step that does not hold it
-before: RED (W8B2Writer)
+before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
 index 432c98c..6c398f2 100644
 --- a/docs/adr/ADR-011-model-routing.md

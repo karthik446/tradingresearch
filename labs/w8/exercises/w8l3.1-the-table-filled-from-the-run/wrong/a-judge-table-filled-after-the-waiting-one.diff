@@ -1,0 +1,22 @@
+why: a second judge table, filled from a price list, written after the one that still waits: the replay ran no `tr grade --judge`, so a number in any sync and batch table is from no run, whichever table holds it
+expect: the judge table's `cost per call` cell '0.0120'
+before: GREEN (reviewer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index d00cd39..a054fa5 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -42,6 +42,14 @@ run_eca20b351c6ad536; `cached` as run_6a07a6e553422781 and run_604705c1ea1ede7f.
+ | turnaround (s) | awaiting run | n/a |
+ | cost per day at 10x shortlist ($) | awaiting run | awaiting run |
+ 
++Draft from the price table:
++
++| judge | sync | batch |
++|---|---|---|
++| cost per call ($) | 0.0120 | 0.0060 |
++| turnaround (s) | 14 | n/a |
++| cost per day at 10x shortlist ($) | 4.80 | 2.40 |
++
+ The batch column's turnaround stays n/a: a batch is collected when it is complete, and this run does not wait for one
+ (chapter week 8 section 5).
+ 

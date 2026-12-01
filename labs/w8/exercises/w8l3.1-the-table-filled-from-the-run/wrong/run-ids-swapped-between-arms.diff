@@ -1,6 +1,6 @@
 why: the routed arm's run ids written after the cached arm's name and the cached arm's after the routed's: the id is the way a reader finds the run a number came from, and under the wrong name it finds the wrong run
 expect: follows cached, not routed
-before: RED (W8B1Writer)
+before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
 index d00cd39..f34780b 100644
 --- a/docs/adr/ADR-011-model-routing.md

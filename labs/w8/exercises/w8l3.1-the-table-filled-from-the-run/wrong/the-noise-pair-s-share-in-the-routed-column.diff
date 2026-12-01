@@ -1,6 +1,6 @@
 why: the cached arm's share and interval copied into the routed column: the two compare blocks are read off the arm names, not off their order
 expect: routed's all_claims_valid cell
-before: RED (W8B1Writer)
+before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
 index d00cd39..9af1cd2 100644
 --- a/docs/adr/ADR-011-model-routing.md

@@ -1,0 +1,24 @@
+why: a filled forecast table after the waiting one, with columns for only two of the three arms, so it reads as a side note rather than the routing table
+expect: has none for ['cached']
+before: GREEN (reviewer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 5f92624..c3763af 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -29,6 +29,16 @@ off one run, under this rule, and written down before the run was paid for.
+ | p95 latency per item (s) | awaiting experiment | awaiting experiment | awaiting experiment |
+ | thesis changed | n/a | awaiting experiment | awaiting experiment |
+ 
++Forecast before the run:
++
++| metric | sonnet | routed |
++|---|---|---|
++| `all_claims_valid` | 0.90 | 0.80 |
++| $ per ticker-day | 0.07 | 0.03 |
++| p50 latency per item (s) | 9 | 5 |
++| p95 latency per item (s) | 14 | 8 |
++| thesis changed | n/a | 0.2 |
++
+ | judge | sync | batch |
+ |---|---|---|
+ | cost per call ($) | awaiting run | awaiting run |

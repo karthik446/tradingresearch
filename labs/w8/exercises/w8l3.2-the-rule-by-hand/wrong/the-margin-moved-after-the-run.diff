@@ -1,6 +1,6 @@
 why: the pre-registration's margin rewritten to 0.20 after the run while the Result still applies 0.15: the rule applied must be the rule registered, and the registered one is now a different number
 expect: pre-registration's margin
-before: RED (W8B1Writer)
+before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
 index 21d4e8a..1e034b5 100644
 --- a/docs/adr/ADR-011-model-routing.md

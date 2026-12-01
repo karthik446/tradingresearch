@@ -1,6 +1,6 @@
 why: the same-model pair left out of the Result: without the cached pair's share and bound the reader cannot tell the routed effect from the noise between two runs of one model
 expect: `cached`
-before: RED (W8B1Writer)
+before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
 index 21d4e8a..7402ef1 100644
 --- a/docs/adr/ADR-011-model-routing.md

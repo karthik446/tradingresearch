@@ -239,11 +239,21 @@ def table(text: str, columns: set[str]) -> tuple[list[str], list[list[str]]] | N
     return None
 
 
-def tables_with(text: str, columns: set[str]) -> list[tuple[list[str], list[list[str]]]]:
-    """Every table whose header holds every name in `columns`, as `table` returns the first (a draft table after the
-    waiting one is a table too)."""
-    return [([bare(c) for c in found[0]], found[1:]) for found in tables(text)
-            if found and columns <= {bare(c) for c in found[0]}]
+def heading(cell: str) -> str:
+    """A header cell as a name: bare, a parenthesised note dropped (`sonnet (baseline)` is `sonnet`)."""
+    return bare(re.sub(r"\s*\([^)]*\)", "", cell))
+
+
+def tables_with(text: str, columns: set[str], any_of: bool = False) -> list[tuple[list[str], list[list[str]]]]:
+    """Every table whose header holds every name in `columns` (with `any_of`, one or more of them after its first
+    column), header cells read by `heading`: a draft table after the waiting one is a table too, and so is one that
+    keeps only some of the names or writes `sonnet (baseline)`."""
+    out = []
+    for found in tables(text):
+        header = [heading(c) for c in found[0]] if found else []
+        if header and (columns <= set(header) or (any_of and columns & set(header[1:]))):
+            out.append((header, found[1:]))
+    return out
 
 
 def row(body: list[list[str]], name: str) -> list[str] | None:

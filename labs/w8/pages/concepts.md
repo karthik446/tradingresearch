@@ -139,8 +139,8 @@ The Result already said what the run showed: a pass under the registered rule, a
 and a same-model pair that fails the same rule. A decision reads those three together. A pass beside a failing
 noise floor is not evidence that the cheaper model is as good, so nothing is adopted on it: the status stays
 `proposed`, the Decision paragraph names a second run sized for the share this run measured (6.19ψ/m² at that
-share, the same arms and the same rule, written down before it is paid for), every sentence that mentions
-adopting or routing carries its condition, and one sentence says what `tr daily` does, which is nothing: its two
+share, the same arms and the same rule, written down before it is paid for), every clause that mentions
+adopting or routing carries its condition in that clause, and one sentence says what `tr daily` does, which is nothing: its two
 default models and its call sites are the ones `week-8-start` shipped, the models the baseline arm ran. The source
 files are not part of the decision, and a record that says they stay while the code moves is caught by the check
 that compares the two `DEFAULT_MODEL` values and `commands/daily.py`'s call sites with the start state's (chapter

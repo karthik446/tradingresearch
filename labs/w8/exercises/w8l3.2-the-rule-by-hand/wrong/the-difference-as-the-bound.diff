@@ -1,6 +1,6 @@
 why: the diff of the compare block quoted as the bound the rule applied: the rule reads the interval's lower end, the point estimate is what the interval is around
 expect: lower bound
-before: RED (W8B1Writer)
+before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
 index 21d4e8a..28b224e 100644
 --- a/docs/adr/ADR-011-model-routing.md

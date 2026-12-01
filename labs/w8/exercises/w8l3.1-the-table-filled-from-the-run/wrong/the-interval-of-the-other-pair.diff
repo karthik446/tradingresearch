@@ -1,6 +1,6 @@
 why: the routed arm's share with the cached pair's interval beside it: an interval belongs to one comparison, and a share with another pair's bounds misreports the rule's input
 expect: routed's interval
-before: RED (W8B1Writer)
+before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
 index d00cd39..cd43613 100644
 --- a/docs/adr/ADR-011-model-routing.md

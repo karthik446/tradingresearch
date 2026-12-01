@@ -1,6 +1,6 @@
 why: the pass reported with its psi above plan and the noise floor below the line, and no sentence saying the pass is not a proof: the reader takes the first sentence as the verdict
 expect: not a proof
-before: RED (W8B1Writer)
+before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
 index 21d4e8a..a6647f9 100644
 --- a/docs/adr/ADR-011-model-routing.md

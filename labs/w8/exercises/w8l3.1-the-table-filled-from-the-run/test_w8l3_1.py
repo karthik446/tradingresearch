@@ -89,7 +89,7 @@ def check_shares(text: str, cfg: experiment.Config, run: fakea.Replay) -> None:
              f"{name}'s {fakea.GRADER} cell {found!r} is not that arm's share as the arm line of `tr exp run` prints it")
         if "[" in found:
             ci = run.metric(role).ci if role != "baseline" else None
-            bounds = [b[0] for b in map(value, found.partition("[")[2].split(",")) if b is not None]
+            bounds = [b[0] for b in map(value, re.split(r",|;|\bto\b", found.partition("[")[2])) if b is not None]
             truth = (ci.lower, ci.upper) if ci else ()
             must(len(bounds) == 2 and all(abs(a - b) <= 0.0005 for a, b in zip(bounds, truth, strict=False)),
                  f"{name}'s interval {found!r} is not the compare block's CI of that arm against the baseline")
@@ -137,18 +137,24 @@ def check_run_ids(text: str, cfg: experiment.Config, run: fakea.Replay) -> None:
             must(last == name, f"{name}'s {step} run id {run_id} follows {last or 'no arm name'}, not {name}")
 
 
+def waits(cell: str) -> bool:
+    """A judge cell still waiting or n/a, with backticks, bold or italics around it (`fakea.bare` keeps the underscores)."""
+    return cell.lower().strip("`*_ ") in (fakea.AWAITING_RUN, "n/a")
+
+
 def check_judge_table(text: str) -> None:
-    """The judge table is not this run's: `tr grade --judge` has not run, so its cells still wait or stay n/a."""
-    found = fakea.table(text, {"sync", "batch"})
-    must(found is not None, "no table with a `sync` and a `batch` column; the judge table of w8l2.2 stays in the record")
-    _, body = found
-    for row in fakea.JUDGE_ROWS:
-        cells = fakea.row(body, row)
-        must(cells is not None, f"the judge table has no `{row}` row; it stays as w8l2.2 left it")
-        for found in cells[1:]:
-            must(fakea.bare(found) in (fakea.AWAITING_RUN, "n/a"),
-                 f"the judge table's `{row}` cell {found!r}: the replay ran no `tr grade --judge`, "
-                 f"so a number there is from no run; the cell stays `{fakea.AWAITING_RUN}` (or n/a)")
+    """The judge table is not this run's: `tr grade --judge` has not run, so every judge table's cells wait or are n/a."""
+    tables = fakea.tables_with(text, {"sync", "batch"})
+    must(bool(tables), "no table with a `sync` and a `batch` column; the judge table of w8l2.2 stays in the record")
+    for _, body in tables:
+        for row in fakea.JUDGE_ROWS:
+            cells = fakea.row(body, row)
+            must(cells is not None, f"the judge table has no `{row}` row; it stays as w8l2.2 left it")
+            for found in cells[1:]:
+                must(waits(found),
+                     f"the judge table's `{row}` cell {found!r}: the replay ran no `tr grade --judge`, so a number "
+                     f"there is from no run, in this table or in any other with a `sync` and a `batch` column; "
+                     f"the cell stays `{fakea.AWAITING_RUN}` (or n/a)")
 
 
 @pytest.mark.lab

@@ -154,9 +154,10 @@ def adr_mode() -> None:
             print(f"no {what} table with the columns {sorted(columns)}")
             continue
         header, body = matches[0]
+        read = fakea.tables_with(text, columns, any_of=what == "routing")  # a routing check reads a partial table too
         print(f"the {what} table: columns {header}, {len(body)} rows"
-              + (f" (and {len(matches) - 1} more table(s) with these columns: the check reads every one)"
-                 if len(matches) > 1 else ""))
+              + (f" (and {len(read) - 1} more table(s) with {'one or more of ' if what == 'routing' else ''}these "
+                 f"columns: the check reads every one)" if len(read) > 1 else ""))
         for name in rows:
             cells = fakea.row(body, name)
             print(f"  row {name:<32}{'MISSING' if cells is None else ' | '.join(cells[1:])}")

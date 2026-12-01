@@ -1,6 +1,6 @@
 why: the decision says tr daily keeps its models, and analyze.py's DEFAULT_MODEL is moved to Haiku anyway: the record and the code disagree
 expect: DEFAULT_MODEL is 'anthropic/claude-haiku-5.5', not the value `week-8-start` ships
-before: RED (W8B2Writer)
+before: RED (author)
 diff --git a/src/tradingresearch/analyze.py b/src/tradingresearch/analyze.py
 index 526f2b3..3e864ae 100644
 --- a/src/tradingresearch/analyze.py

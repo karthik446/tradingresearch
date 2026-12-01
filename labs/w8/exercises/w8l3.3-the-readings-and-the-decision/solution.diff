@@ -21,12 +21,12 @@ index 21d4e8a..432c98c 100644
 +**Decision.** Run the experiment again before anything moves: the routed pair passes the rule, but at ψ 0.175 the
 +40 items do not cover the discordant share this run measured, and the same-model pair fails under the same rule,
 +so the pass is not evidence that Haiku is as good as `sonnet` on the analyze step. The second run is sized for
-+ψ 0.20 at margin 0.15 (6.19ψ/m² is 55 items, so 60 items per arm: fifteen tickers over the same four sessions),
++ψ 0.20 at margin 0.15 (6.19ψ/m² is 55 items, so 56 items per arm: fourteen tickers over the same four sessions),
 +with the same three arms, the same prompt and the same rule, written down here before it is paid for. Nothing is
 +adopted on this run: `tr daily` keeps `sonnet` on both steps, unchanged from `week-8-start`.
 +
 +**Consequences.** `experiments/routing.toml` and this record are committed as the run's pre-registration and its
-+reading; a second config, `experiments/routing-2.toml`, with fifteen tickers, is the next experiment, and the cells
++reading; a second config, `experiments/routing-2.toml`, with fourteen tickers, is the next experiment, and the cells
 +of its table await it. The cost saving the routed arm showed, 33% per ticker-day, is the upper bound of what a
 +route on the analyze step can save under this prompt: the thesis step holds 69% of the routed spend, and the next
 +saving, if there is one, is there. The cache's 2880-token write is paid once per arm and read 39 times; at a

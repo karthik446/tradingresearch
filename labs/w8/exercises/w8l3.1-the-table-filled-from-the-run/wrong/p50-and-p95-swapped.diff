@@ -1,6 +1,6 @@
 why: the routed arm's p50 and p95 read off each other's rows: the median is not the tail, and a reader sizing a timeout off the p50 would be a second short every twentieth item
 expect: routed's p50 cell
-before: RED (W8B1Writer)
+before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
 index d00cd39..a901084 100644
 --- a/docs/adr/ADR-011-model-routing.md
