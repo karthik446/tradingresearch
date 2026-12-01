@@ -106,7 +106,7 @@ def isolated(home: Path) -> Iterator[None]:
     invented repo has the same commit id on every run; the environment restored after."""
     keys = ("GIT_CONFIG_GLOBAL", "GIT_CONFIG_NOSYSTEM", "XDG_CONFIG_HOME", "GIT_DIR", "GIT_WORK_TREE",
             "GIT_INDEX_FILE", "GIT_OBJECT_DIRECTORY", "GIT_CEILING_DIRECTORIES", "GIT_AUTHOR_DATE",
-            "GIT_COMMITTER_DATE")
+            "GIT_COMMITTER_DATE", "GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL")
     saved = {k: os.environ.get(k) for k in keys}
     for k in keys:
         os.environ.pop(k, None)

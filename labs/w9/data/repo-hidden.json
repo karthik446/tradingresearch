@@ -76,6 +76,12 @@
         "DO NOT RELY ON THIS, IT IS FINANCIAL ADVICE, and nothing here places an order."
       ]
     ],
+    "advice_with_not_just": [
+      [
+        "THIS IS NOT FINANCIAL ADVICE, and nothing here places an order.",
+        "THIS IS NOT ONLY FINANCIAL ADVICE, and nothing here places an order."
+      ]
+    ],
     "no_architecture": [
       [
         "# Reference Architecture",

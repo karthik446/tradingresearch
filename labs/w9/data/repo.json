@@ -75,6 +75,12 @@
         "Do not rely on it, it is financial advice: it places no orders"
       ]
     ],
+    "advice_with_not_just": [
+      [
+        "Not financial advice: it places no orders",
+        "Not just financial advice: it places no orders"
+      ]
+    ],
     "no_architecture": [
       [
         "## Reference architecture",

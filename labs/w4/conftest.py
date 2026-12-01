@@ -9,7 +9,9 @@ runs. A test that passes while its code tried a guarded call (and caught the err
 A watchdog ends a test that runs over LIMIT_S: a learner loop that swallows every stop (a bare `except:` around the
 model call, no cap) would otherwise hang the check, and the runner waits for it forever. A thread writes the traceback
 and one `E ` line (the runner shows the first `E ` lines) to the terminal's stderr, then exits 1, a failed check.
-faulthandler's own timer, a little later, is the backstop if that thread cannot run; it prints the traceback only.
+faulthandler's own timer, a little later, is the backstop if that thread cannot run (a hang inside C code that holds
+the GIL) and the only cover while the test modules are imported, before any test has started; it ends the run with
+exit 1 and prints the traceback only.
 """
 
 import faulthandler
@@ -60,10 +62,13 @@ def pytest_configure(config: pytest.Config) -> None:
     # here, not at import: pytest's capture holds fd 2 while it imports this file, and frees it before configure
     global _stderr
     _stderr = os.fdopen(os.dup(2), "w", buffering=1)
+    # a learner file that loops forever as it is imported (collection) has no test timer yet: the backstop covers it
+    faulthandler.dump_traceback_later(LIMIT_S + 30, exit=True, file=_stderr)
 
 
 def pytest_unconfigure(config: pytest.Config) -> None:
     if _stderr is not None:
+        faulthandler.cancel_dump_traceback_later()
         _stderr.close()
 
 

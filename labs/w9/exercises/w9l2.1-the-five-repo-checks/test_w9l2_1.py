@@ -134,7 +134,9 @@ DISCLAIMERS = {"no_disclaimer": "README.md with no paragraph saying `not financi
                "advice_with_not_elsewhere": "README.md whose disclaimer says `financial advice`, a `not` later in "
                                             "the paragraph",
                "advice_with_not_before": "README.md whose disclaimer says `financial advice`, a `not` earlier in "
-                                         "the paragraph"}
+                                         "the paragraph",
+               "advice_with_not_just": "README.md whose disclaimer says `financial advice`, with the `not` just before "
+                                       "the phrase (`not just financial advice`)"}
 
 
 @pytest.mark.parametrize("edit", DISCLAIMERS)
