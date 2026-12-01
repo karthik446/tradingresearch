@@ -1,18 +1,16 @@
-why: the saving read against the cached arm instead of the baseline: the two cheaper arms compared with each other, which no row of the table asked for
-expect: cost saving per ticker-day
+why: the saving read against the cached arm instead of the baseline: the two cheaper arms compared with each other
+expect: [readings] `saving_pct` is 12.3, not
 before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
-index 432c98c..fc9f249 100644
+index 7db65a3..05b7a31 100644
 --- a/docs/adr/ADR-011-model-routing.md
 +++ b/docs/adr/ADR-011-model-routing.md
-@@ -53,8 +53,8 @@ same-model `cached` pair, which differs from `sonnet` only by a cache, disagrees
- lower bound is -0.325, below -0.15: read under the same rule, a second sample of the baseline fails against itself.
- The noise floor is larger than the routed effect, and a pass at this n says little about the cheaper model.
+@@ -92,7 +92,7 @@ fallback model `sonnet`, read off each call's served model in the run's record;
  
--**The rest of the run, off the usage tables.** Cost: `routed` ran at $0.0215 per ticker-day against `sonnet`'s
--$0.0320 (`tr usage --by arm`, the `cost` column over 40 items), 33% less; the saving is on the analyze step alone,
-+**The rest of the run, off the usage tables.** Cost: `routed` ran at $0.0215 per ticker-day against `cached`'s
-+$0.0245 (`tr usage --by arm`, the `cost` column over 40 items), 12% less; the saving is on the analyze step alone,
- and `tr usage --by step --run` on `routed`'s two runs puts most of the arm's spend on the thesis step, $0.596055 of
- $0.859107 (69%), which Haiku never touched. Latency: `routed`'s p95 on the analyze step is the slowest of the three
- arms, the fallback's second call added to the first; its p50 is the fastest. Cache: `cached`'s analyze run wrote
+ ```toml
+ [readings]
+-saving_pct = 32.9
++saving_pct = 12.3
+ heaviest_step = "thesis"
+ heaviest_step_cost_usd = 0.596055
+ cache_write_tokens = 2880

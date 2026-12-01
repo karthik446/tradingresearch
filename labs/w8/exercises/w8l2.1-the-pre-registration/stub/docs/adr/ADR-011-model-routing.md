@@ -1,8 +1,8 @@
 # ADR-011: the analyze step's model, read off a routing experiment (lab)
 
-<!-- TODO(w8l2.1): write the **Pre-registration.** paragraph in its slot below, before **Decision.**, and leave the
-decision awaiting the run (chapter week 8 section 8). The record's labels, options and readings link are here;
-the rule, the margin, the item count, the cap and the sizing are yours. -->
+<!-- TODO(w8l2.1): write the **Pre-registration.** paragraph in its slot below, before **Decision.**, with its typed
+fields, and leave the decision awaiting the run (chapter week 8 section 8). The record's labels, options and readings
+link are here; the metric, the rule, the margin, the item count, the cap and the sizing are yours. -->
 
 **Status:** proposed
 
@@ -17,8 +17,12 @@ holds the three arms that would measure them, on the lab's ten invented tickers 
   as the fallback when Haiku's retries are spent.
 - `cached`: the baseline with a 5-minute cache breakpoint on the system prompt (`cache = "5m"`).
 
-<!-- TODO(w8l2.1): **Pre-registration.** here: the metric, the rule, the margin, the items, the cap, the sizing,
-and what a pass is and is not. -->
+<!-- TODO(w8l2.1): **Pre-registration.** here: a sentence or two for the reader, then the graded fields as a TOML
+table in a fenced ```toml block: [preregistration] with metric (a grader's name), rule (a rule class of the shipped
+gate: MinLowerBound, NoWorseThan or HeldOutShare), margin (a number), items_per_arm (a whole number),
+max_usd_per_arm (a number), psi_planned (a number) and a_pass_is ("recommendation" or "proof"). Under **Decision.**,
+a second ```toml block: [decision] with status, one of "awaiting_run", "adopt", "hold" or "second_run". The words
+are for the reader; the fields are what is checked. -->
 
 <!-- TODO(w8l2.2): the routing comparison table (one column per arm, one row per reading) and the judge sync/batch
 table here, every cell awaiting the run; then the readings each number will come from, each a `tr ...` command. -->

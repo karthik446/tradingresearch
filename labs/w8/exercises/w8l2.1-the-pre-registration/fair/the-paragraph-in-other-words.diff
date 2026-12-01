@@ -1,0 +1,21 @@
+why: the paragraph under the fields rewritten short in other words: the words are for the reader and are not graded, the fields are unchanged
+expect: green
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -27,13 +27,8 @@
+ a_pass_is = "recommendation"
+ ```
+ 
+-The metric is `all_claims_valid`, scored by the config's graders on every item. The rule is
+-`NoWorseThan("all_claims_valid", margin=0.15, bound="ci_lower")` for `routed` against `sonnet` and for `cached`
+-against `sonnet`, over 40 items per arm (10 tickers x 4 sessions), under a cap of $3.03 per arm, the smallest whole
+-cent that clears every arm's pre-flight floor. The test is sized for a discordant-pair rate ψ ≤ 0.14 (6.19ψ/m² items
+-at m = 0.15 is at most 40); a larger ψ the run cannot settle, and that is a finding too. A pass is not a proof that
+-the arm is as good: it is a recommendation that the config's model can leave the analyze step on these items, read
+-off one run, under this rule, and written down before the run was paid for.
++Routed and cached are each read against sonnet on every ticker-day of the config, under the rule and the cap above,
++and the run is paid for only after this is written down.
+ 
+ <!-- TODO(w8l2.2): the routing comparison table (one column per arm, one row per reading) and the judge sync/batch
+ table here, every cell awaiting the run; then the readings each number will come from, each a `tr ...` command. -->

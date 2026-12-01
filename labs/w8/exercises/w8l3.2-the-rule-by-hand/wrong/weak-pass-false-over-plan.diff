@@ -1,0 +1,16 @@
+why: the pass called clean while the routed share is above psi_planned and the same-model pair fails the same rule
+expect: `weak_pass` is false, which this evidence does not give
+before: NEW (fields)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 7d15254..0eec98b 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -74,7 +74,7 @@ routed_discordant = 7
+ cached_discordant = 8
+ cached_lower_bound = -0.325
+ noise_floor = "fails"
+-weak_pass = true
++weak_pass = false
+ a_pass_is = "recommendation"
+ ```
+ 

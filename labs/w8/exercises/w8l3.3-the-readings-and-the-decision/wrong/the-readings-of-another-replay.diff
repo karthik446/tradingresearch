@@ -1,0 +1,31 @@
+why: another replay's split cost and fallback count written in, with its call: values copied from a run that is not this one
+expect: [readings] `heaviest_step_cost_usd` is not the cost of
+before: NEW
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 7db65a3..9c77c8d 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -94,10 +94,10 @@ fallback model `sonnet`, read off each call's served model in the run's record;
+ [readings]
+ saving_pct = 32.9
+ heaviest_step = "thesis"
+-heaviest_step_cost_usd = 0.596055
++heaviest_step_cost_usd = 0.588774
+ cache_write_tokens = 2880
+ cache_read_tokens = 112320
+-fallback_calls = 3
++fallback_calls = 5
+ fallback_of = 40
+ ```
+ 
+@@ -110,8 +110,8 @@ adopted on this run: `tr daily` keeps `sonnet` on both steps, unchanged from `we
+ 
+ ```toml
+ [decision]
+-status = "second_run"
+-second_run_items = 56
++status = "hold"
++second_run_items = 0
+ tr_daily = "unchanged"
+ ```
+ 

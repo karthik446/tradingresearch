@@ -1,13 +1,13 @@
 id = "w8l1.1"
 title = "Three arms, one change each"
 effect = "`python labs/w8/tools/observe.py plan` reads experiments/routing.toml the way `tr exp run` would before its first call: each arm's step models, fallback and cache beside the baseline, the one thing it changes, and the pre-flight at the probe cap of $0.01 with every arm's floor, with no call made."
-goal = "Write the arms of experiments/routing.toml on the lab's invented ticker-days: a plain baseline first, a routed arm that moves only the analyze step to a cheaper model, a cached arm that adds only a cache TTL; one prompt on all; a header that names each arm beside its one change."
-what_tested = "experiment.load accepts it: three or more pipeline arms, the first with no route and no cache; each other arm the baseline with exactly one of route or cache changed; a routed arm moves the analyze model and keeps the thesis model; a cached arm adds a TTL, nothing else; one prompt pair on all; all_claims_valid graded; every model priced; the header names each arm and its change; no TODO(w8l1.1)."
+goal = "Write the arms of experiments/routing.toml on the lab's invented ticker-days: a plain baseline first, a routed arm that moves only the analyze step to a cheaper model, a cached arm that adds only a cache TTL; one prompt on all. The header comment is for the next reader and is not graded."
+what_tested = "experiment.load accepts it: three or more pipeline arms, the first plain; each other arm the baseline with exactly one of route or cache changed; a routed arm moves the analyze model to a cheaper one, keeps the thesis model and falls back to the baseline or none; a cached arm adds a TTL only; one prompt pair; all_claims_valid graded; every model priced; no TODO(w8l1.1). The header is not read."
 writes = [
   "Three `[[arms]]` tables, every one a pipeline arm on the same analyze prompt: the baseline first, with no `route` and no `cache`.",
-  "The routed arm: a `route` table whose `analyze` is a cheaper Anthropic model, the thesis left on the config's model (no `thesis` key, or the baseline model); a `fallback` is optional and must be priced too.",
+  "The routed arm: a `route` table whose `analyze` is a cheaper Anthropic model, the thesis left on the config's model (no `thesis` key, or the baseline model); a `fallback`, if any, is the baseline model.",
   "The cached arm: the baseline plus a `cache` TTL (5 minutes or 1 hour), nothing else.",
-  "The header comment: each arm's name beside its one change (the analyze model or `analyze`, the TTL or `cache`), the baseline as what the others are read against; the `TODO(w8l1.1)` lines gone, `TODO(w8l1.2)` kept.",
+  "The `TODO(w8l1.1)` lines gone, `TODO(w8l1.2)` kept. The header comment is yours to rewrite for the next reader; it is not graded, the arms are.",
 ]
 show_tests = ["test_every_other_arm_changes_one_thing_against_the_baseline", "test_a_routed_arm_moves_the_analyze_step_and_keeps_the_thesis"]
 lab = "w8l1"

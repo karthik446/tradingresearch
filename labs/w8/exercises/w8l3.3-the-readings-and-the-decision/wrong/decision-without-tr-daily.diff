@@ -1,0 +1,15 @@
+why: the tr_daily key left out of the decision
+expect: [decision] has no `tr_daily`
+before: NEW
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 7db65a3..4908a6c 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -112,7 +112,6 @@ adopted on this run: `tr daily` keeps `sonnet` on both steps, unchanged from `we
+ [decision]
+ status = "second_run"
+ second_run_items = 56
+-tr_daily = "unchanged"
+ ```
+ 
+ **Consequences.** `experiments/routing.toml` and this record are committed as the run's pre-registration and its

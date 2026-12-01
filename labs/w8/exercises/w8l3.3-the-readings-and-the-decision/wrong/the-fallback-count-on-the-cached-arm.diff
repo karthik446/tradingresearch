@@ -1,16 +1,16 @@
-why: the right fallback count, 3 of 40, written beside the cached arm's name: the cached arm has no route and no fallback
-expect: the fallback count stands beside `cached`, not `routed`'s
+why: the fallback count of the cached arm, which has no route and no fallback: none of its calls were served by another model
+expect: [readings] `fallback_calls` is 0
 before: GREEN (reviewer)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
-index 432c98c..f16a454 100644
+index 7db65a3..d788032 100644
 --- a/docs/adr/ADR-011-model-routing.md
 +++ b/docs/adr/ADR-011-model-routing.md
-@@ -59,7 +59,7 @@ and `tr usage --by step --run` on `routed`'s two runs puts most of the arm's spe
- $0.859107 (69%), which Haiku never touched. Latency: `routed`'s p95 on the analyze step is the slowest of the three
- arms, the fallback's second call added to the first; its p50 is the fastest. Cache: `cached`'s analyze run wrote
- its 2880-token prefix to the cache once and read 112320 cached tokens over the other 39 calls. Its thesis run shows
--no cache tokens, as the thesis prompt has no breakpoint. Fallback: 3 of 40 `routed` analyze calls were served by the
-+no cache tokens, as the thesis prompt has no breakpoint. Fallback: 3 of 40 `cached` analyze calls were served by the
- fallback model `sonnet`, read off each call's served model in the run's record; the path ran, so it is tested.
+@@ -97,7 +97,7 @@ heaviest_step = "thesis"
+ heaviest_step_cost_usd = 0.596055
+ cache_write_tokens = 2880
+ cache_read_tokens = 112320
+-fallback_calls = 3
++fallback_calls = 0
+ fallback_of = 40
+ ```
  
- **Decision.** Run the experiment again before anything moves: the routed pair passes the rule, but at ψ 0.175 the

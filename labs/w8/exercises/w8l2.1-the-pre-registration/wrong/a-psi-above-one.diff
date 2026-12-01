@@ -1,0 +1,20 @@
+why: margin 0.45 and psi_planned 1.2: the items at that margin cover 1.31, but a discordant rate is a share of the items and cannot pass 1
+expect: so it is at most 1
+before: GREEN (reviewer)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 830af4a..38573c8 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -20,10 +20,10 @@ paragraph under them says the same for a reader.
+ [preregistration]
+ metric = "all_claims_valid"
+ rule = "NoWorseThan"
+-margin = 0.15
++margin = 0.45
+ items_per_arm = 40
+ max_usd_per_arm = 3.03
+-psi_planned = 0.14
++psi_planned = 1.2
+ a_pass_is = "recommendation"
+ ```
+ 

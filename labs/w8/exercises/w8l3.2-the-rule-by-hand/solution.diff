@@ -1,8 +1,8 @@
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
-index d00cd39..21d4e8a 100644
+index c4ef1c8..7d15254 100644
 --- a/docs/adr/ADR-011-model-routing.md
 +++ b/docs/adr/ADR-011-model-routing.md
-@@ -45,6 +45,14 @@ run_eca20b351c6ad536; `cached` as run_6a07a6e553422781 and run_604705c1ea1ede7f.
+@@ -56,6 +56,28 @@ run_eca20b351c6ad536; `cached` as run_6a07a6e553422781 and run_604705c1ea1ede7f.
  The batch column's turnaround stays n/a: a batch is collected when it is complete, and this run does not wait for one
  (chapter week 8 section 5).
  
@@ -14,6 +14,20 @@ index d00cd39..21d4e8a 100644
 +lower bound is -0.325, below -0.15: read under the same rule, a second sample of the baseline fails against itself.
 +The noise floor is larger than the routed effect, and a pass at this n says little about the cheaper model.
 +
++```toml
++[result]
++routed_lower_bound = -0.075
++margin = 0.15
++outcome = "passes"
++items = 40
++routed_discordant = 7
++cached_discordant = 8
++cached_lower_bound = -0.325
++noise_floor = "fails"
++weak_pass = true
++a_pass_is = "recommendation"
++```
++
  **Decision.** Awaiting the run.
  
- **Consequences.** None yet: the arms, the cap and the rule are committed before the run; what the run changes is
+ ```toml

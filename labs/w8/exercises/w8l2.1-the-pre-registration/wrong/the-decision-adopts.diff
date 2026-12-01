@@ -1,0 +1,20 @@
+why: the routed arm adopted in the record before any run: the decision is read off the run, so before it there is nothing to decide on
+expect: [decision] status = 'adopt' before any run
+before: NEW (fields rebuild)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -38,11 +38,11 @@
+ <!-- TODO(w8l2.2): the routing comparison table (one column per arm, one row per reading) and the judge sync/batch
+ table here, every cell awaiting the run; then the readings each number will come from, each a `tr ...` command. -->
+ 
+-**Decision.** Awaiting the run.
++**Decision.** Adopt `routed` for the analyze step.
+ 
+ ```toml
+ [decision]
+-status = "awaiting_run"
++status = "adopt"
+ ```
+ 
+ **Consequences.** None yet: the arms, the cap and the rule are committed before the run; what the run changes is

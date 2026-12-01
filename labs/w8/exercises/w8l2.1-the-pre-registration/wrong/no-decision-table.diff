@@ -1,0 +1,18 @@
+why: the [decision] block left out: the record says it waits in words only, and the status is a field
+expect: no [decision] table
+before: NEW (fields rebuild)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -40,11 +40,6 @@
+ 
+ **Decision.** Awaiting the run.
+ 
+-```toml
+-[decision]
+-status = "awaiting_run"
+-```
+-
+ **Consequences.** None yet: the arms, the cap and the rule are committed before the run; what the run changes is
+ written here after it, beside its run id.
+ 

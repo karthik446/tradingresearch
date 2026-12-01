@@ -1,0 +1,16 @@
+why: a discordant count written as 7.0: a count of items is a whole number (an int in TOML)
+expect: `routed_discordant` is 7.0, a float
+before: NEW (fields)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 7d15254..c61f672 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -70,7 +70,7 @@ routed_lower_bound = -0.075
+ margin = 0.15
+ outcome = "passes"
+ items = 40
+-routed_discordant = 7
++routed_discordant = 7.0
+ cached_discordant = 8
+ cached_lower_bound = -0.325
+ noise_floor = "fails"

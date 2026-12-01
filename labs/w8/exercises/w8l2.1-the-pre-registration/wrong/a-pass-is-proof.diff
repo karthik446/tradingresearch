@@ -1,0 +1,15 @@
+why: a pass recorded as a proof: one run's resample on these items recommends, a second sample can still fail
+expect: a_pass_is = 'proof'
+before: NEW (fields rebuild)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -24,7 +24,7 @@
+ items_per_arm = 40
+ max_usd_per_arm = 3.03
+ psi_planned = 0.14
+-a_pass_is = "recommendation"
++a_pass_is = "proof"
+ ```
+ 
+ The metric is `all_claims_valid`, scored by the config's graders on every item. The rule is

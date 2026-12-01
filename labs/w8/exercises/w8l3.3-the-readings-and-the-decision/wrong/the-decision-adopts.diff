@@ -1,22 +1,20 @@
-why: the pass taken as the decision: the routed arm adopted and tr daily moved to Haiku, with the noise floor and the share left unread
-expect: the decision adopts what the evidence does not support
+why: the pass taken as the decision: status adopt and tr daily changed, with the noise floor and the share left unread
+expect: [decision] `status` is 'adopt'
 before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
-index 432c98c..5696508 100644
+index 7db65a3..7f8bb7e 100644
 --- a/docs/adr/ADR-011-model-routing.md
 +++ b/docs/adr/ADR-011-model-routing.md
-@@ -62,12 +62,8 @@ its 2880-token prefix to the cache once and read 112320 cached tokens over the o
- no cache tokens, as the thesis prompt has no breakpoint. Fallback: 3 of 40 `routed` analyze calls were served by the
- fallback model `sonnet`, read off each call's served model in the run's record; the path ran, so it is tested.
+@@ -110,9 +110,9 @@ adopted on this run: `tr daily` keeps `sonnet` on both steps, unchanged from `we
  
--**Decision.** Run the experiment again before anything moves: the routed pair passes the rule, but at ψ 0.175 the
--40 items do not cover the discordant share this run measured, and the same-model pair fails under the same rule,
--so the pass is not evidence that Haiku is as good as `sonnet` on the analyze step. The second run is sized for
--ψ 0.20 at margin 0.15 (6.19ψ/m² is 55 items, so 56 items per arm: fourteen tickers over the same four sessions),
--with the same three arms, the same prompt and the same rule, written down here before it is paid for. Nothing is
--adopted on this run: `tr daily` keeps `sonnet` on both steps, unchanged from `week-8-start`.
-+**Decision.** The routed pair passes the registered rule, so the routed arm is adopted: `tr daily` moves the analyze step to
-+Haiku with `sonnet` as the fallback, and the cache stays off.
+ ```toml
+ [decision]
+-status = "second_run"
+-second_run_items = 56
+-tr_daily = "unchanged"
++status = "adopt"
++second_run_items = 0
++tr_daily = "changed"
+ ```
  
  **Consequences.** `experiments/routing.toml` and this record are committed as the run's pre-registration and its
- reading; a second config, `experiments/routing-2.toml`, with fourteen tickers, is the next experiment, and the cells

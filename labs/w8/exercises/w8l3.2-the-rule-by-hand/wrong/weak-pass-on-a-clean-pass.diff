@@ -1,0 +1,36 @@
+why: `weak_pass` left true where the pass is clean: under a registration of margin 0.35 and psi_planned 0.20 the routed share is within plan and the same-model pair passes the same rule, so nothing makes this pass weak
+expect: `weak_pass` is true, which this evidence does not give
+before: NEW (fields)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 7d15254..1cfbe35 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -25,10 +25,10 @@ off one run, under this rule, and written down before the run was paid for.
+ [preregistration]
+ metric = "all_claims_valid"
+ rule = "NoWorseThan"
+-margin = 0.15
++margin = 0.35
+ items_per_arm = 40
+ max_usd_per_arm = 3.03
+-psi_planned = 0.14
++psi_planned = 0.20
+ a_pass_is = "recommendation"
+ ```
+ 
+@@ -67,13 +67,13 @@ The noise floor is larger than the routed effect, and a pass at this n says litt
+ ```toml
+ [result]
+ routed_lower_bound = -0.075
+-margin = 0.15
++margin = 0.35
+ outcome = "passes"
+ items = 40
+ routed_discordant = 7
+ cached_discordant = 8
+ cached_lower_bound = -0.325
+-noise_floor = "fails"
++noise_floor = "passes"
+ weak_pass = true
+ a_pass_is = "recommendation"
+ ```

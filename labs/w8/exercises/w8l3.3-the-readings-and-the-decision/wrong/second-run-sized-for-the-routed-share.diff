@@ -1,0 +1,16 @@
+why: the second run sized for the routed pair's discordant share alone, the smaller of the two the run measured
+expect: [decision] `second_run_items` is 49, fewer
+before: NEW
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 7db65a3..5e4e74f 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -111,7 +111,7 @@ adopted on this run: `tr daily` keeps `sonnet` on both steps, unchanged from `we
+ ```toml
+ [decision]
+ status = "second_run"
+-second_run_items = 56
++second_run_items = 49
+ tr_daily = "unchanged"
+ ```
+ 

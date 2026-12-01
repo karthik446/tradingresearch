@@ -1,0 +1,14 @@
+why: the rule's bound added as a key of [preregistration]: the table takes the keys its schema names and no others
+expect: has a key `bound` the record does not take
+before: NEW (fields rebuild)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -20,6 +20,7 @@
+ [preregistration]
+ metric = "all_claims_valid"
+ rule = "NoWorseThan"
++bound = "ci_lower"
+ margin = 0.15
+ items_per_arm = 40
+ max_usd_per_arm = 3.03

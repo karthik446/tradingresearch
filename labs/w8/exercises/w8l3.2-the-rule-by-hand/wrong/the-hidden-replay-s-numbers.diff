@@ -1,0 +1,30 @@
+why: the table of another run (the values of the hidden replay): every value is read off this run's compare blocks and per-item scores
+expect: `routed_lower_bound` is not the lower end
+before: NEW (fields)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 7d15254..c349055 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -66,15 +66,15 @@ The noise floor is larger than the routed effect, and a pass at this n says litt
+ 
+ ```toml
+ [result]
+-routed_lower_bound = -0.075
++routed_lower_bound = -0.25
+ margin = 0.15
+-outcome = "passes"
++outcome = "fails"
+ items = 40
+-routed_discordant = 7
+-cached_discordant = 8
+-cached_lower_bound = -0.325
+-noise_floor = "fails"
+-weak_pass = true
++routed_discordant = 5
++cached_discordant = 4
++cached_lower_bound = -0.075
++noise_floor = "passes"
++weak_pass = false
+ a_pass_is = "recommendation"
+ ```
+ 

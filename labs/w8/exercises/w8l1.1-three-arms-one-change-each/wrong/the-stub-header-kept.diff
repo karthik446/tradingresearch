@@ -1,5 +1,5 @@
-why: the arms written, the stub's header left: no arm is named above the tables
-expect: name no arm
+why: the arms written, the stub's header left as it was: its TODO(w8l1.1) lines are still in the file
+expect: the TODO(w8l1.1) marker is still in the file
 before: RED (author)
 diff --git a/experiments/routing.toml b/experiments/routing.toml
 --- a/experiments/routing.toml
@@ -16,8 +16,8 @@ diff --git a/experiments/routing.toml b/experiments/routing.toml
 -#   cached   the baseline with a 5-minute cache breakpoint on the system prompt (cache = "5m"): the same tokens,
 -#            priced as one cache write and then cache reads
 +# TODO(w8l1.1): write the [[arms]] tables under the keys below: a plain baseline first, then a routed arm and a cached
-+# arm that each change one thing against it (chapter week 8 sections 2, 3 and 7); then rewrite this header so it
-+# names each arm beside the one thing it changes, the baseline as what the others are read against.
++# arm that each change one thing against it (chapter week 8 sections 2, 3 and 7). Then rewrite this header for the
++# next reader, in your own words: it is a comment, not graded; the arms are what the check reads. Take these lines out.
 +# Week 8: the routing experiment on the lab's ten invented tickers and four sessions (labs/w8/data), forty
 +# ticker-days per arm, pipeline arms (analyze, then a thesis in memory) on one prompt. The keys are set; the arms are
 +# yours. Nothing here is a real ticker or a real day's news.

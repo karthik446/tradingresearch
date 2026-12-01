@@ -1,0 +1,21 @@
+why: the Decision says `It is too early to switch` with no second-run wording; the field is second_run and the paragraph is not graded
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 7db65a3..c64d087 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -101,12 +101,9 @@ fallback_calls = 3
+ fallback_of = 40
+ ```
+ 
+-**Decision.** Run the experiment again before anything moves: the routed pair passes the rule, but at ψ 0.175 the
+-40 items do not cover the discordant share this run measured, and the same-model pair fails under the same rule,
+-so the pass is not evidence that Haiku is as good as `sonnet` on the analyze step. The second run is sized for
+-ψ 0.20 at margin 0.15 (6.19ψ/m² is 55 items, so 56 items per arm: fourteen tickers over the same four sessions),
+-with the same three arms, the same prompt and the same rule, written down here before it is paid for. Nothing is
+-adopted on this run: `tr daily` keeps `sonnet` on both steps, unchanged from `week-8-start`.
++**Decision.** It is too early to switch. The routed pair passes the registered rule on this run, and that is all it
++does: the same-model pair fails the same rule, so the pass sits inside the noise. Fourteen tickers over the same
++four sessions settle it.
+ 
+ ```toml
+ [decision]

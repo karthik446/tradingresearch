@@ -1,0 +1,14 @@
+why: the saving rounded to a whole percent, within the point the check allows
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 7db65a3..60fdf3b 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -92,7 +92,7 @@ fallback model `sonnet`, read off each call's served model in the run's record;
+ 
+ ```toml
+ [readings]
+-saving_pct = 32.9
++saving_pct = 33
+ heaviest_step = "thesis"
+ heaviest_step_cost_usd = 0.596055
+ cache_write_tokens = 2880

@@ -1,0 +1,16 @@
+why: the same-model pair said to pass the rule while its lower bound is below minus the margin
+expect: `noise_floor` is 'passes', which the registered rule does not give
+before: NEW (fields)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 7d15254..a59d0ba 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -73,7 +73,7 @@ items = 40
+ routed_discordant = 7
+ cached_discordant = 8
+ cached_lower_bound = -0.325
+-noise_floor = "fails"
++noise_floor = "passes"
+ weak_pass = true
+ a_pass_is = "recommendation"
+ ```

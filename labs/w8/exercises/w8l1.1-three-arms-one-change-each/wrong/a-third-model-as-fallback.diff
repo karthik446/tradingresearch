@@ -1,0 +1,16 @@
+why: the routed arm falls back to Opus, a third model: when Haiku's retries are spent the dearer model writes those analyses, so the arm no longer compares Haiku with the baseline alone
+expect: a third model, neither the analyze step's nor the baseline's
+before: GREEN (reviewer)
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+index 9df80a2..aa2c11c 100644
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -26,7 +26,7 @@ prompt = "analyze-3"
+ name = "routed"
+ kind = "pipeline"
+ prompt = "analyze-3"
+-route = { analyze = "anthropic/claude-haiku-5.5", fallback = "anthropic/claude-sonnet-5.5" }
++route = { analyze = "anthropic/claude-haiku-5.5", fallback = "anthropic/claude-opus-5.5" }
+ 
+ [[arms]]
+ name = "cached"

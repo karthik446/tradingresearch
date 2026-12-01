@@ -1,0 +1,47 @@
+why: a margin of 0.05, so the routed pair fails the rule: the call holds and plans no items
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 7db65a3..ed42de4 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -20,10 +20,10 @@ paragraph under them says the same for a reader.
+ [preregistration]
+ metric = "all_claims_valid"
+ rule = "NoWorseThan"
+-margin = 0.15
++margin = 0.05
+ items_per_arm = 40
+ max_usd_per_arm = 3.03
+-psi_planned = 0.14
++psi_planned = 0.01
+ a_pass_is = "recommendation"
+ ```
+ 
+@@ -70,14 +70,14 @@ The noise floor is larger than the routed effect, and a pass at this n says littl
+ ```toml
+ [result]
+ routed_lower_bound = -0.075
+-margin = 0.15
+-outcome = "passes"
++margin = 0.05
++outcome = "fails"
+ items = 40
+ routed_discordant = 7
+ cached_discordant = 8
+ cached_lower_bound = -0.325
+ noise_floor = "fails"
+-weak_pass = true
++weak_pass = false
+ a_pass_is = "recommendation"
+ ```
+ 
+@@ -110,8 +110,8 @@ adopted on this run: `tr daily` keeps `sonnet` on both steps, unchanged from `we
+ 
+ ```toml
+ [decision]
+-status = "second_run"
+-second_run_items = 56
++status = "hold"
++second_run_items = 0
+ tr_daily = "unchanged"
+ ```
+ 

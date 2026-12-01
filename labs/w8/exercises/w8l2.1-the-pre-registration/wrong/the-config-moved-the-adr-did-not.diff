@@ -1,5 +1,5 @@
-why: a session dropped from the config and the cap re-read, the ADR left saying 40 items: the pre-registration no longer describes the run it was written for
-expect: the config's items per arm
+why: a session dropped from the config and the cap re-read, the ADR left at 40 items: the pre-registration no longer describes the run it was written for
+expect: x 3 sessions = 30 items per arm
 before: RED (finisher's break pass)
 diff --git a/experiments/routing.toml b/experiments/routing.toml
 --- a/experiments/routing.toml

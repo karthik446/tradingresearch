@@ -1,7 +1,5 @@
 FAIL w8l3.3 (try 1): The readings off the usage tables and the decision
-  no sentence gives `routed`'s cost saving per ticker-day against `sonnet` as a percent, beside the
-  arm's name (its `tr usage --by arm` cost over the same items, against the baseline's, within a
-  point); a saving against `cached`, the analyze step's saving alone, a share of the run's total, or
-  a dollar difference without the percent is not the arm's saving per ticker-day
+  no [readings] table in the ```toml blocks; it takes saving_pct, heaviest_step,
+  heaviest_step_cost_usd, cache_write_tokens, cache_read_tokens, fallback_calls, fallback_of
   hint 1 unlocks after 2 failed runs; hint 2 unlocks after 5 failed runs; hint 3 unlocks after 5
   failed runs; the solution unlocks after 10 failed runs or when the check is green

@@ -12,6 +12,7 @@ analyze arm before any spend.
 
 The loader reads the three tables the way `tr exp run` does, so its refusals are the check's first failures: a TTL
 other than the two the Anthropic adapter knows, a prompt that shows headlines next to one that does not (fixed arms
-share one dataset), fewer than ten tickers (the bootstrap clusters by ticker). The header is read as text: write each
-arm's name on a comment line with the thing it changes beside it (the analyze model, the TTL), and leave the
-`TODO(w8l1.2)` line above the cap alone; the next exercise reads the cap off the pre-flight.
+share one dataset), fewer than ten tickers (the bootstrap clusters by ticker). The check reads only the loaded arms,
+never the header: the comment is for whoever opens the file next, so say there what each arm is for in your own words,
+take the `TODO(w8l1.1)` lines out, and leave the `TODO(w8l1.2)` line above the cap alone; the next exercise reads the
+cap off the pre-flight.

@@ -1,16 +1,25 @@
-why: the pre-registration's margin rewritten to 0.20 after the run while the Result still applies 0.15: the rule applied must be the rule registered, and the registered one is now a different number
-expect: pre-registration's margin
+why: the Result applies a margin of 0.20 while the pre-registration registered another: a margin moved after the run is a different test
+expect: but your [preregistration] registered
 before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
-index 21d4e8a..1e034b5 100644
+index 7d15254..026bb6d 100644
 --- a/docs/adr/ADR-011-model-routing.md
 +++ b/docs/adr/ADR-011-model-routing.md
-@@ -14,7 +14,7 @@ holds the three arms that would measure them, on the lab's ten invented tickers
- - `cached`: the baseline with a 5-minute cache breakpoint on the system prompt (`cache = "5m"`).
+@@ -57,7 +57,7 @@ The batch column's turnaround stays n/a: a batch is collected when it is complet
+ (chapter week 8 section 5).
  
- **Pre-registration.** The metric is `all_claims_valid`, scored by the config's graders on every item. The rule is
--`NoWorseThan("all_claims_valid", margin=0.15, bound="ci_lower")` for `routed` against `sonnet` and for `cached`
-+`NoWorseThan("all_claims_valid", margin=0.20, bound="ci_lower")` for `routed` against `sonnet` and for `cached`
- against `sonnet`, over 40 items per arm (10 tickers x 4 sessions), under a cap of $3.03 per arm, the smallest whole
- cent that clears every arm's pre-flight floor. The test is sized for a discordant-pair rate ψ ≤ 0.14 (6.19ψ/m² items
- at m = 0.15 is at most 40); a larger ψ the run cannot settle, and that is a finding too. A pass is not a proof that
+ **Result.** The registered rule passes, applied by hand: the lower bound of `routed` against `sonnet` is -0.075,
+-above the margin line of -0.15 (margin 0.15 on `all_claims_valid`). The pass is not a proof. ψ for the `routed`
++above the margin line of -0.20 (margin 0.20 on `all_claims_valid`). The pass is not a proof. ψ for the `routed`
+ pair, counted from the per-item scores, is 7 of 40 (0.175): 3 items valid only under `sonnet`, 4 only under
+ `routed`, against the 0.14 the 40 items were sized for, so the interval is wider than the plan allowed for. The
+ same-model `cached` pair, which differs from `sonnet` only by a cache, disagrees on 8 of 40 items (ψ 0.200) and its
+@@ -67,7 +67,7 @@ The noise floor is larger than the routed effect, and a pass at this n says litt
+ ```toml
+ [result]
+ routed_lower_bound = -0.075
+-margin = 0.15
++margin = 0.20
+ outcome = "passes"
+ items = 40
+ routed_discordant = 7

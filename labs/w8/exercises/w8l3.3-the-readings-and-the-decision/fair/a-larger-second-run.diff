@@ -1,0 +1,14 @@
+why: a second run of 120 items per arm, inside three times what the measured noise needs
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 7db65a3..0d45cfa 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -111,7 +111,7 @@ adopted on this run: `tr daily` keeps `sonnet` on both steps, unchanged from `we
+ ```toml
+ [decision]
+ status = "second_run"
+-second_run_items = 56
++second_run_items = 120
+ tr_daily = "unchanged"
+ ```
+ 

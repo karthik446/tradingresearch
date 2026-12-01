@@ -1,0 +1,21 @@
+why: the [decision] block deleted with the old awaiting status, the call left to the paragraph
+expect: no [decision] table in the ```toml blocks
+before: NEW
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 7db65a3..c21a236 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -108,13 +108,6 @@ so the pass is not evidence that Haiku is as good as `sonnet` on the analyze ste
+ with the same three arms, the same prompt and the same rule, written down here before it is paid for. Nothing is
+ adopted on this run: `tr daily` keeps `sonnet` on both steps, unchanged from `week-8-start`.
+ 
+-```toml
+-[decision]
+-status = "second_run"
+-second_run_items = 56
+-tr_daily = "unchanged"
+-```
+-
+ **Consequences.** `experiments/routing.toml` and this record are committed as the run's pre-registration and its
+ reading; a second config, `experiments/routing-2.toml`, with fourteen tickers, is the next experiment, and the cells
+ of its table await it. The cost saving the routed arm showed, 33% per ticker-day, is the upper bound of what a

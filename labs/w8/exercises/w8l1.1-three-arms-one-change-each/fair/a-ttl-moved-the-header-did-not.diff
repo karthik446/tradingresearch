@@ -1,0 +1,11 @@
+why: the cached arm moved to the 1-hour TTL while the header still says 5-minute: the arm is the claim and loads, the stale comment is not read
+expect: green
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -32,4 +32,4 @@ route = { analyze = "anthropic/claude-haiku-5.5", fallback = "anthropic/claude-s
+ name = "cached"
+ kind = "pipeline"
+ prompt = "analyze-3"
+-cache = "5m"
++cache = "1h"

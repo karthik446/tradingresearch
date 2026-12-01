@@ -1,0 +1,24 @@
+why: the [preregistration] fence carries an info string (```toml title="prereg") and the [decision] fence is written ```TOML: both are code fences with the language toml
+expect: green
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 830af4a..8d473be 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -16,7 +16,7 @@ holds the three arms that would measure them, on the lab's ten invented tickers
+ **Pre-registration.** Written down before the run is paid for: the fields are what the record commits to, and the
+ paragraph under them says the same for a reader.
+ 
+-```toml
++```toml title="prereg"
+ [preregistration]
+ metric = "all_claims_valid"
+ rule = "NoWorseThan"
+@@ -40,7 +40,7 @@ table here, every cell awaiting the run; then the readings each number will come
+ 
+ **Decision.** Awaiting the run.
+ 
+-```toml
++```TOML
+ [decision]
+ status = "awaiting_run"
+ ```

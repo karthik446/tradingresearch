@@ -1,5 +1,5 @@
 why: the cap nudged to $3.10 in the config (still within the pre-flight's slack) and the ADR left at $3.03: the pre-registration names a cap the run does not have
-expect: expected max_usd_per_arm
+expect: but experiments/routing.toml caps each arm at 3.1
 before: RED (finisher's break pass)
 diff --git a/experiments/routing.toml b/experiments/routing.toml
 --- a/experiments/routing.toml

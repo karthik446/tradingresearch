@@ -1,0 +1,16 @@
+why: the right step, but the cost read off the baseline's thesis run, one row up in the same table
+expect: [readings] `heaviest_step_cost_usd` is not the cost of
+before: NEW
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 7db65a3..0758d44 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -94,7 +94,7 @@ fallback model `sonnet`, read off each call's served model in the run's record;
+ [readings]
+ saving_pct = 32.9
+ heaviest_step = "thesis"
+-heaviest_step_cost_usd = 0.596055
++heaviest_step_cost_usd = 0.597387
+ cache_write_tokens = 2880
+ cache_read_tokens = 112320
+ fallback_calls = 3

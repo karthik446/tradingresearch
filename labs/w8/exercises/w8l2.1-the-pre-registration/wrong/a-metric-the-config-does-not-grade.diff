@@ -1,0 +1,15 @@
+why: a metric named that no grader of the config scores: the rule would have nothing to read
+expect: is not among the config's graders
+before: NEW (fields rebuild)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -18,7 +18,7 @@
+ 
+ ```toml
+ [preregistration]
+-metric = "all_claims_valid"
++metric = "accuracy"
+ rule = "NoWorseThan"
+ margin = 0.15
+ items_per_arm = 40

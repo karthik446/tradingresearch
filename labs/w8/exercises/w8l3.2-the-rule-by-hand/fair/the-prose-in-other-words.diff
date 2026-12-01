@@ -1,0 +1,25 @@
+why: the whole paragraph in other words, with no number in it: the explanation is for the reader, the fields are the result
+expect: green
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 7d15254..5037ee0 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -56,13 +56,11 @@ run_eca20b351c6ad536; `cached` as run_6a07a6e553422781 and run_604705c1ea1ede7f.
+ The batch column's turnaround stays n/a: a batch is collected when it is complete, and this run does not wait for one
+ (chapter week 8 section 5).
+ 
+-**Result.** The registered rule passes, applied by hand: the lower bound of `routed` against `sonnet` is -0.075,
+-above the margin line of -0.15 (margin 0.15 on `all_claims_valid`). The pass is not a proof. ψ for the `routed`
+-pair, counted from the per-item scores, is 7 of 40 (0.175): 3 items valid only under `sonnet`, 4 only under
+-`routed`, against the 0.14 the 40 items were sized for, so the interval is wider than the plan allowed for. The
+-same-model `cached` pair, which differs from `sonnet` only by a cache, disagrees on 8 of 40 items (ψ 0.200) and its
+-lower bound is -0.325, below -0.15: read under the same rule, a second sample of the baseline fails against itself.
+-The noise floor is larger than the routed effect, and a pass at this n says little about the cheaper model.
++**Result.** Read by hand off the compare blocks, the routed arm stays inside the margin we registered, so the
++rule we wrote down says yes. That yes is thin. The routed pair disagrees on more items than the run was sized
++for, and the cached arm, which only adds a cache to the baseline, lands below the same line on its own: the
++noise of one run is as large as the effect. Too early to switch on this run alone; it recommends, it settles
++nothing.
+ 
+ ```toml
+ [result]

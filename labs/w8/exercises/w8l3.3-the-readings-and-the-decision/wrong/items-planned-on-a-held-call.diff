@@ -1,0 +1,25 @@
+why: the routed pair fails at a margin of 0.05 and the call is hold, with the second run's items still written
+expect: [decision] `second_run_items` is 56 with status 'hold'
+before: NEW
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 7db65a3..bdc5bf5 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -20,7 +20,7 @@ paragraph under them says the same for a reader.
+ [preregistration]
+ metric = "all_claims_valid"
+ rule = "NoWorseThan"
+-margin = 0.15
++margin = 0.05
+ items_per_arm = 40
+ max_usd_per_arm = 3.03
+ psi_planned = 0.14
+@@ -110,7 +110,7 @@ adopted on this run: `tr daily` keeps `sonnet` on both steps, unchanged from `we
+ 
+ ```toml
+ [decision]
+-status = "second_run"
++status = "hold"
+ second_run_items = 56
+ tr_daily = "unchanged"
+ ```

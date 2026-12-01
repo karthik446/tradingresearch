@@ -1,6 +1,6 @@
 # TODO(w8l1.1): write the [[arms]] tables under the keys below: a plain baseline first, then a routed arm and a cached
-# arm that each change one thing against it (chapter week 8 sections 2, 3 and 7); then rewrite this header so it
-# names each arm beside the one thing it changes, the baseline as what the others are read against.
+# arm that each change one thing against it (chapter week 8 sections 2, 3 and 7). Then rewrite this header for the
+# next reader, in your own words: it is a comment, not graded; the arms are what the check reads. Take these lines out.
 # Week 8: the routing experiment on the lab's ten invented tickers and four sessions (labs/w8/data), forty
 # ticker-days per arm, pipeline arms (analyze, then a thesis in memory) on one prompt. The keys are set; the arms are
 # yours. Nothing here is a real ticker or a real day's news.

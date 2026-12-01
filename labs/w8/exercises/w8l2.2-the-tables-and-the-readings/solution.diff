@@ -1,7 +1,7 @@
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
 --- a/docs/adr/ADR-011-model-routing.md
 +++ b/docs/adr/ADR-011-model-routing.md
-@@ -21,12 +21,32 @@
+@@ -35,8 +35,22 @@
  the arm is as good: it is a recommendation that the config's model can leave the analyze step on these items, read
  off one run, under this rule, and written down before the run was paid for.
  
@@ -26,6 +26,7 @@ diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.
  
  **Decision.** Awaiting the run.
  
+@@ -48,4 +62,10 @@
  **Consequences.** None yet: the arms, the cap and the rule are committed before the run; what the run changes is
  written here after it, beside its run id.
  

@@ -2,7 +2,7 @@ why: the status moved to accepted on a pass whose same-model pair fails under th
 expect: **Status:** reads 'accepted'
 before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
-index 432c98c..a6f740a 100644
+index 7db65a3..7798f69 100644
 --- a/docs/adr/ADR-011-model-routing.md
 +++ b/docs/adr/ADR-011-model-routing.md
 @@ -1,6 +1,6 @@

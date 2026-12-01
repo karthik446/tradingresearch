@@ -1,16 +1,15 @@
-why: the paragraph written and the TODO(w8l2.1) comment left in the file: a marker that says the work is still to do, on a record that is handed over as done
+why: the paragraph and its fields written and the TODO(w8l2.1) comment left in the file: a marker that says the work is still to do, on a record that is handed over as done
 expect: a TODO(w8l2.1) comment is still in the file
 before: GREEN (finisher's break pass)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
-index c720ba2..f3c8cb3 100644
 --- a/docs/adr/ADR-011-model-routing.md
 +++ b/docs/adr/ADR-011-model-routing.md
 @@ -1,5 +1,9 @@
  # ADR-011: the analyze step's model, read off a routing experiment (lab)
  
-+<!-- TODO(w8l2.1): write the **Pre-registration.** paragraph in its slot below, before **Decision.**, and leave the
-+decision awaiting the run (chapter week 8 section 8). The record's labels, options and readings link are here;
-+the rule, the margin, the item count, the cap and the sizing are yours. -->
++<!-- TODO(w8l2.1): write the **Pre-registration.** paragraph in its slot below, before **Decision.**, with its typed
++fields, and leave the decision awaiting the run (chapter week 8 section 8). The record's labels, options and readings
++link are here; the metric, the rule, the margin, the item count, the cap and the sizing are yours. -->
 +
  **Status:** proposed
  

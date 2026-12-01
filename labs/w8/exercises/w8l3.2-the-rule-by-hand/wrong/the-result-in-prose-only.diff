@@ -1,0 +1,28 @@
+why: the Result written as prose with no table: the explanation is for the reader, the graded result is the `[result]` table
+expect: no [result] table in the ```toml blocks
+before: NEW (fields)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 7d15254..e09f537 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -64,20 +64,6 @@ same-model `cached` pair, which differs from `sonnet` only by a cache, disagrees
+ lower bound is -0.325, below -0.15: read under the same rule, a second sample of the baseline fails against itself.
+ The noise floor is larger than the routed effect, and a pass at this n says little about the cheaper model.
+ 
+-```toml
+-[result]
+-routed_lower_bound = -0.075
+-margin = 0.15
+-outcome = "passes"
+-items = 40
+-routed_discordant = 7
+-cached_discordant = 8
+-cached_lower_bound = -0.325
+-noise_floor = "fails"
+-weak_pass = true
+-a_pass_is = "recommendation"
+-```
+-
+ **Decision.** Awaiting the run.
+ 
+ ```toml

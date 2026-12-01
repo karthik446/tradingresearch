@@ -1,0 +1,65 @@
+why: the Result paragraph and its table moved below the Decision: the decision is read off the result
+expect: the **Result...** paragraph stands after **Decision.**
+before: NEW
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 7db65a3..78cd1c8 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -59,28 +59,6 @@ run_eca20b351c6ad536; `cached` as run_6a07a6e553422781 and run_604705c1ea1ede7f.
+ The batch column's turnaround stays n/a: a batch is collected when it is complete, and this run does not wait for one
+ (chapter week 8 section 5).
+ 
+-**Result.** The registered rule passes, applied by hand: the lower bound of `routed` against `sonnet` is -0.075,
+-above the margin line of -0.15 (margin 0.15 on `all_claims_valid`). The pass is not a proof. ψ for the `routed`
+-pair, counted from the per-item scores, is 7 of 40 (0.175): 3 items valid only under `sonnet`, 4 only under
+-`routed`, against the 0.14 the 40 items were sized for, so the interval is wider than the plan allowed for. The
+-same-model `cached` pair, which differs from `sonnet` only by a cache, disagrees on 8 of 40 items (ψ 0.200) and its
+-lower bound is -0.325, below -0.15: read under the same rule, a second sample of the baseline fails against itself.
+-The noise floor is larger than the routed effect, and a pass at this n says little about the cheaper model.
+-
+-```toml
+-[result]
+-routed_lower_bound = -0.075
+-margin = 0.15
+-outcome = "passes"
+-items = 40
+-routed_discordant = 7
+-cached_discordant = 8
+-cached_lower_bound = -0.325
+-noise_floor = "fails"
+-weak_pass = true
+-a_pass_is = "recommendation"
+-```
+-
+ **The rest of the run, off the usage tables.** Cost: `routed` ran at $0.0215 per ticker-day against `sonnet`'s
+ $0.0320 (`tr usage --by arm`, the `cost` column over 40 items), 33% less; the saving is on the analyze step alone,
+ and `tr usage --by step --run` on `routed`'s two runs puts most of the arm's spend on the thesis step, $0.596055 of
+@@ -115,6 +93,28 @@ second_run_items = 56
+ tr_daily = "unchanged"
+ ```
+ 
++**Result.** The registered rule passes, applied by hand: the lower bound of `routed` against `sonnet` is -0.075,
++above the margin line of -0.15 (margin 0.15 on `all_claims_valid`). The pass is not a proof. ψ for the `routed`
++pair, counted from the per-item scores, is 7 of 40 (0.175): 3 items valid only under `sonnet`, 4 only under
++`routed`, against the 0.14 the 40 items were sized for, so the interval is wider than the plan allowed for. The
++same-model `cached` pair, which differs from `sonnet` only by a cache, disagrees on 8 of 40 items (ψ 0.200) and its
++lower bound is -0.325, below -0.15: read under the same rule, a second sample of the baseline fails against itself.
++The noise floor is larger than the routed effect, and a pass at this n says little about the cheaper model.
++
++```toml
++[result]
++routed_lower_bound = -0.075
++margin = 0.15
++outcome = "passes"
++items = 40
++routed_discordant = 7
++cached_discordant = 8
++cached_lower_bound = -0.325
++noise_floor = "fails"
++weak_pass = true
++a_pass_is = "recommendation"
++```
++
+ **Consequences.** `experiments/routing.toml` and this record are committed as the run's pre-registration and its
+ reading; a second config, `experiments/routing-2.toml`, with fourteen tickers, is the next experiment, and the cells
+ of its table await it. The cost saving the routed arm showed, 33% per ticker-day, is the upper bound of what a

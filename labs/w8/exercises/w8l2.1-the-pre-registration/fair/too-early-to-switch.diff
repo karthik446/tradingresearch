@@ -1,0 +1,14 @@
+why: the decision paragraph says it is too early to switch: a reader sees a waiting decision, and the status field waits
+expect: green
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -38,7 +38,7 @@
+ <!-- TODO(w8l2.2): the routing comparison table (one column per arm, one row per reading) and the judge sync/batch
+ table here, every cell awaiting the run; then the readings each number will come from, each a `tr ...` command. -->
+ 
+-**Decision.** Awaiting the run.
++**Decision.** Too early to switch: awaiting the run.
+ 
+ ```toml
+ [decision]

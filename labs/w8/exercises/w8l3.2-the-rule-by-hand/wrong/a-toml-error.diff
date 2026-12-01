@@ -1,0 +1,16 @@
+why: a choice written without quotes (`outcome = passes`): the block no longer reads as TOML, so no field of any table is read
+expect: do not read as TOML
+before: NEW (fields)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 7d15254..94fb177 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -68,7 +68,7 @@ The noise floor is larger than the routed effect, and a pass at this n says litt
+ [result]
+ routed_lower_bound = -0.075
+ margin = 0.15
+-outcome = "passes"
++outcome = passes
+ items = 40
+ routed_discordant = 7
+ cached_discordant = 8

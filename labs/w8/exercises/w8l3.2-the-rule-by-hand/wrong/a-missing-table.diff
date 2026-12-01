@@ -1,0 +1,16 @@
+why: the table named `[results]`: the check reads `[result]`, and a table under another name holds no result
+expect: no [result] table in the ```toml blocks
+before: NEW (fields)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+index 7d15254..aa03d43 100644
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -65,7 +65,7 @@ lower bound is -0.325, below -0.15: read under the same rule, a second sample of
+ The noise floor is larger than the routed effect, and a pass at this n says little about the cheaper model.
+ 
+ ```toml
+-[result]
++[results]
+ routed_lower_bound = -0.075
+ margin = 0.15
+ outcome = "passes"

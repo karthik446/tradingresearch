@@ -180,14 +180,7 @@ LABELS = ("**Status:**", "**Options considered.**", "**Pre-registration", "**Dec
 ROUTING_ROWS = ("all_claims_valid", "$ per ticker-day", "p50", "p95", "thesis changed")
 JUDGE_ROWS = ("cost per call", "turnaround", "cost per day at 10x shortlist")
 AWAITING, AWAITING_RUN = "awaiting experiment", "awaiting run"
-NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
 TR_MENTION = re.compile(r"`(tr\s[^`]*)`")
-# the discordant-pair rate a pre-registration says it is sized for: `ψ ≤ 0.14`, `psi <= 0.14`, `ψ up to 14%`,
-# `ψ of up to 14 percent`, `ψ no higher than 0.14`, `discordant-pair rate (ψ) at most 0.14`, ...
-PSI = re.compile(r"(?:ψ|\bpsi\b|discordant(?:-pair)?\s+rate(?:\s*\(ψ\))?)\s*(?:(?:≤|<=|<|=|up to|of|at most|at|"
-                 r"below|under|no (?:more|higher|larger|greater) than)\s*)+(\d*\.?\d+)\s*(%|percent|per cent)?",
-                 re.IGNORECASE)
-MARGIN = re.compile(r"\bmargin\b\s*(?:=|of|is|at|:)?\s*(\d*\.?\d+)", re.IGNORECASE)
 CLAUSE_BREAK = re.compile(r"[;:]|,\s*(?:but|and|while|yet|though|whereas)\b|\s(?:but|while|whereas|yet)\s",
                           re.IGNORECASE)
 
@@ -204,10 +197,6 @@ def paragraph(text: str, label: str) -> str | None:
         return None
     body = re.split(r"\n\*\*", text.split(label, 1)[1], maxsplit=1)[0]
     return " ".join(body.split())
-
-
-def numbers(text: str) -> list[float]:
-    return [float(n.replace(",", "")) for n in NUMBER.findall(text)]
 
 
 def sentences(text: str) -> list[str]:

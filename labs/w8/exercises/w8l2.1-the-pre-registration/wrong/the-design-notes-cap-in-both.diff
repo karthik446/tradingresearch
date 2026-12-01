@@ -1,0 +1,27 @@
+why: the design note's $3.00 written into the config and the record alike: they agree, and the pre-flight refuses the run
+expect: is refused by the shipped pre-flight
+before: NEW (fields rebuild)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -22,7 +22,7 @@
+ rule = "NoWorseThan"
+ margin = 0.15
+ items_per_arm = 40
+-max_usd_per_arm = 3.03
++max_usd_per_arm = 3.00
+ psi_planned = 0.14
+ a_pass_is = "recommendation"
+ ```
+diff --git a/experiments/routing.toml b/experiments/routing.toml
+--- a/experiments/routing.toml
++++ b/experiments/routing.toml
+@@ -13,7 +13,7 @@
+ # The cap, read off the pre-flight at the probe cap of $0.01: the refusal names every arm's floor and the smallest
+ # whole cent that clears it, and the largest floor is the cached arm's, so the cap is that cent. A ceiling the run
+ # stays under, not a forecast of what it spends.
+-max_usd_per_arm = 3.03
++max_usd_per_arm = 3.00
+ tickers = ["FAKEA", "FAKEB", "FAKEC", "FAKED", "FAKEE", "FAKEF", "FAKEG", "FAKEH", "FAKEI", "FAKEJ"]
+ sessions = ["2026-11-10", "2026-11-11", "2026-11-12", "2026-11-13"]
+ graders = ["parsed", "claims_valid", "all_claims_valid", "inferences_grounded"]

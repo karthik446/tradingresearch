@@ -1,11 +1,11 @@
-why: the pass called a proof that Haiku can take the analyze step: psi is above the plan and the same-model pair fails the same rule, so this run shows a pass and not a proof
-expect: calls the pass a proof
+why: the pass called a proof in the field: one run under one rule on 40 items recommends the arm at most (the field decides, not the wording)
+expect: `a_pass_is` is 'proof'
 before: RED (author)
 diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
-index 21d4e8a..21c0262 100644
+index 7d15254..4b52862 100644
 --- a/docs/adr/ADR-011-model-routing.md
 +++ b/docs/adr/ADR-011-model-routing.md
-@@ -46,7 +46,7 @@ The batch column's turnaround stays n/a: a batch is collected when it is complet
+@@ -57,7 +57,7 @@ The batch column's turnaround stays n/a: a batch is collected when it is complet
  (chapter week 8 section 5).
  
  **Result.** The registered rule passes, applied by hand: the lower bound of `routed` against `sonnet` is -0.075,
@@ -14,3 +14,12 @@ index 21d4e8a..21c0262 100644
  pair, counted from the per-item scores, is 7 of 40 (0.175): 3 items valid only under `sonnet`, 4 only under
  `routed`, against the 0.14 the 40 items were sized for, so the interval is wider than the plan allowed for. The
  same-model `cached` pair, which differs from `sonnet` only by a cache, disagrees on 8 of 40 items (ψ 0.200) and its
+@@ -75,7 +75,7 @@ cached_discordant = 8
+ cached_lower_bound = -0.325
+ noise_floor = "fails"
+ weak_pass = true
+-a_pass_is = "recommendation"
++a_pass_is = "proof"
+ ```
+ 
+ **Decision.** Awaiting the run.

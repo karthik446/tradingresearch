@@ -1,41 +1,43 @@
-"""w8l3.2 the rule by hand: a `**Result...**` paragraph in docs/adr/ADR-011-*.md, between the routing table and
-`**Decision.**`, whose first sentence applies the registered rule by hand (the routed pair's lower bound against the
-margin the pre-registration wrote, and the outcome that comparison gives); then the discordant share psi of the
-routed pair and of the same-model pair, each tied to its arm, and the same-model pair's lower bound; and, when psi
-is above the planned share or the same-model pair fails the same rule, the pass named and not called a proof. The
-numbers are read against the lab's replay through the shipped comparison; the same paragraph must fail against a
-second replay. No call is made.
+"""w8l3.2 the rule by hand, as typed fields: a ```toml `[result]` table in docs/adr/ADR-011-*.md (labs/w8/tools/fields.py
+reads it) and a `**Result...**` paragraph between the pre-registration and `**Decision.**`. Each value is read against
+the lab's replay through the shipped comparison and the shipped gate (labs/w8/tools/derive.py): the routed pair's lower
+bound, the margin your `[preregistration]` registered, the outcome of the registered rule, the items, the discordant
+counts of both pairs, the same-model pair's bound and its outcome under the same rule, whether the pass is weak, and
+what a pass is. The paragraph's words are written for the reader and are not graded; the call and the evidence are the
+fields. The same table must fail against a second replay. No call is made.
 """
 
-import re
 import sys
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
+import derive  # noqa: E402
 import fakea  # noqa: E402
+import fields  # noqa: E402
 
 from tradingresearch import experiment  # noqa: E402
 
-NUMBER = re.compile(r"(?<![\w.-])-?\d+(?:\.\d+)?")
-COUNT = re.compile(r"(?<![\w.-])(\d+)\s*(?:of|/|out of|in|over)\s*(\d+)")
-PASS = re.compile(r"\b(?:pass(?:es|ed)?|holds|met|clears?|cleared|satisfied)\b", re.IGNORECASE)
-FAIL = re.compile(r"(?<!not )\b(?:fails?|failed)\b|\b(?:cannot|can not|does not (?!fail)|not shown|not met|not pass)", re.IGNORECASE)
-PROOF = re.compile(r"\b(?:proof|proves?|proved|proven)\b", re.IGNORECASE)
-DENIES = re.compile(r"\b(?:not|no|never|cannot)\b|n't\b|\bneither\s+(?:a\s+)?$|\b(?:nothing|none|nobody)\b(?:\W+\w+){0,3}\W*$",
-                    re.IGNORECASE)
-PROVES_NOTHING = re.compile(r"\s+(?:nothing|little|none)\b", re.IGNORECASE)
-NOT_ASIDE = re.compile(r",\s*not\s+[^,]{1,40},", re.IGNORECASE)
-PSI_WORDS = re.compile(r"ψ|\bpsi\b|discordan|disagree", re.IGNORECASE)
-LOWER = re.compile(r"lower bound|lower end|low end|lower limit|bottom of", re.IGNORECASE)
+SCHEMA = {
+    "routed_lower_bound": fields.FLOAT,
+    "margin": fields.FLOAT,
+    "outcome": ("passes", "fails"),
+    "items": fields.INT,
+    "routed_discordant": fields.INT,
+    "cached_discordant": fields.INT,
+    "cached_lower_bound": fields.FLOAT,
+    "noise_floor": ("passes", "fails"),
+    "weak_pass": fields.BOOL,
+    "a_pass_is": ("recommendation", "proof"),
+}
 
 
 def record() -> str:
     text = fakea.adr_text()
     if text is None:
         pytest.fail("no docs/adr/ADR-011-*.md; expected the model-routing ADR, named ADR-011-<slug>.md")
-    return text.replace("−", "-")
+    return text
 
 
 def config() -> experiment.Config:
@@ -59,150 +61,140 @@ def must(ok: bool, message: str) -> None:
         raise AssertionError(message)
 
 
-def result(text: str) -> str:
-    """The **Result...** paragraph, whitespace collapsed; it stands after the pre-registration and before **Decision.**"""
-    paragraph = fakea.paragraph(text, "**Result")
-    if paragraph is not None:
-        paragraph = re.sub(r"^[^*\n]{0,80}?\*\*\s*", "", paragraph, count=1)
-    must(paragraph is not None, "no **Result...** paragraph; the rule applied by hand goes after the routing table, before **Decision.**")
+def check_order(text: str) -> None:
+    """The **Result...** label after the pre-registration and before **Decision.**, as the shipped test reads labels."""
+    must("**Result" in text, "no **Result...** paragraph; the rule applied by hand goes after the routing table, before **Decision.**")
     must("**Decision." in text, "no **Decision.** label; the Result stands before it")
-    must(text.index("**Result") < text.index("**Decision."), "the **Result...** paragraph stands after **Decision.**; the decision is read off the result, so the result comes first")
+    must(text.index("**Result") < text.index("**Decision."), "the **Result...** paragraph stands after **Decision.**; the "
+         "decision is read off the result, so the result comes first")
     must("**Pre-registration" in text and text.index("**Pre-registration") < text.index("**Result"),
          "the **Result...** paragraph stands before the pre-registration; the rule is registered first, then applied")
-    return paragraph
 
 
-def margin(text: str) -> float:
-    prereg = fakea.paragraph(text, "**Pre-registration") or ""
-    found = fakea.MARGIN.search(prereg)
-    must(found is not None, "the pre-registration names no margin; the rule is applied against the margin it registered")
-    return float(found.group(1))
-
-
-def planned_psi(text: str) -> float | None:
-    found = fakea.PSI.search(fakea.paragraph(text, "**Pre-registration") or "")
-    return float(found.group(1)) / (100 if found.group(2) else 1) if found else None
-
-
-def numbers(sentence: str) -> list[float]:
-    return [float(n) for n in NUMBER.findall(sentence)]
-
-
-def near(values: list[float], truth: float, within: float = 0.0005) -> bool:
-    return any(abs(v - truth) <= within + 1e-9 for v in values)
-
-
-def names(cfg: experiment.Config) -> dict[str, re.Pattern]:
-    """The arm names as words (a model name like claude-sonnet-5.5 does not count as the arm `sonnet`)."""
-    return {arm.name: re.compile(rf"(?<![\w/.-]){re.escape(arm.name)}(?![\w/.-])", re.IGNORECASE) for arm in cfg.arms}
-
-
-def nearest_arm(sentence: str, at: int, patterns: dict[str, re.Pattern], skip: str) -> str | None:
-    """The arm name (other than `skip`, the baseline) closest to position `at` in the sentence."""
-    hits = [(min(abs(m.start() - at), abs(m.end() - at)), name) for name, pattern in patterns.items() if name != skip
-            for m in pattern.finditer(sentence)]
-    return min(hits)[1] if hits else None
-
-
-def share_of(sentence: str, count: int, n: int) -> list[int]:
-    """Positions in the sentence where the discordant share `count` of `n` is written, as a count, share or percent."""
-    found = [m.start() for m in COUNT.finditer(sentence) if int(m.group(1)) == count and int(m.group(2)) == n]
-    for m in NUMBER.finditer(sentence):
-        value, decimals = float(m.group()), len(m.group().partition(".")[2])
-        tail = sentence[m.end():].lstrip()
-        if tail.startswith("%"):
-            value, decimals = value / 100, decimals + 2
-        if decimals >= 2 and abs(value - count / n) <= 0.5 * 10 ** -decimals + 1e-9:
-            found.append(m.start())
+def tables(text: str) -> dict:
+    """Every ```toml block of the record, each read on its own and the tables gathered; the [result] table checked
+    against its schema."""
+    found, why = fields.read(text)
+    must(why is None, f"{why}; the Result's fields go in a ```toml block holding a [result] table")
+    problems = fields.check("result", found.get("result"), SCHEMA)
+    must(not problems, "; ".join(problems))
     return found
 
 
-def check_the_rule(text: str, cfg: experiment.Config, run: fakea.Replay) -> None:
-    """The opening of **Result** (the first sentence, or the first two when the bound is in the second): the routed
-    pair's lower bound, the registered margin, and the outcome they give."""
-    sentences = fakea.sentences(result(text))
-    m, metric = margin(text), run.metric("routed")
-    first = " ".join(sentences[:1 if near(numbers(sentences[0]), metric.ci.lower) else 2])
-    found = numbers(first)
-    must(near(found, metric.ci.lower), f"the first sentence of **Result** (or the first two) does not quote the lower bound of "
-         f"`{run.names['routed']}` against `{run.names['baseline']}` (the CI of the compare block, three decimals); it reads: {first!r}")
-    must(near(found, m) or near(found, -m), f"the opening of **Result** does not name your pre-registration's margin ({m:g}); it reads: {first!r}")
-    passes = metric.ci.lower >= -m - 1e-9
-    stated_pass, stated_fail = bool(PASS.search(first)) and not FAIL.search(first), bool(FAIL.search(first))
-    must(stated_pass or stated_fail, f"the opening of **Result** states no outcome (passes, or fails / cannot show); it reads: {first!r}")
-    must(stated_pass == passes, "the opening's outcome contradicts the bound it quotes against your margin: the rule passes when "
-         f"the lower bound is above -margin and fails when it is below; it reads: {first!r}")
+def registered(found: dict) -> tuple[float, float]:
+    """The margin and the planned discordant share your [preregistration] wrote (lab w8l2.1)."""
+    prereg = found.get("preregistration")
+    values = [prereg.get(key) if isinstance(prereg, dict) else None for key in ("margin", "psi_planned")]
+    must(all(isinstance(v, int | float) and not isinstance(v, bool) for v in values),
+         "the [preregistration] table has no `margin` and `psi_planned` numbers (lab w8l2.1): the rule applied here is "
+         "the rule registered there, with its margin and the discordant share the items were sized for")
+    return float(values[0]), float(values[1])
 
 
-def check_psi_and_the_noise_floor(text: str, cfg: experiment.Config, run: fakea.Replay) -> None:
-    """psi for the routed and the same-model pair, each tied to its arm by name, and the same-model pair's lower bound."""
-    sentences, patterns, base = fakea.sentences(result(text)), names(cfg), run.names["baseline"]
-    for role in ("routed", "cached"):
-        name, metric = run.names[role], run.metric(role)
-        discordant = metric.mcnemar.b + metric.mcnemar.c
-        tied = [s for s in sentences if PSI_WORDS.search(s)
-                and any(nearest_arm(s, at, patterns, base) == name for at in share_of(s, discordant, metric.items))]
-        must(tied, f"no sentence ties `{name}` to its discordant share (the items whose {fakea.GRADER} differs between "
-             f"`{name}` and `{base}`, over the items: a share, a percent or `k of n`, beside the arm's name)")
-    cached, lower = run.names["cached"], run.metric("cached").ci.lower
-    must(any(patterns[cached].search(s) and LOWER.search(s) and near(numbers(s), lower) for s in sentences),
-         f"no sentence names the `{cached}` pair's lower bound (the CI of its compare block against `{base}`, three decimals), "
-         "the same-model pair read under the same rule as the noise floor")
+def near(value: float, truth: float) -> bool:
+    return abs(value - truth) <= derive.WITHIN + derive.EPS
 
 
-def called_proof(sentence: str) -> bool:
-    """A proof word no negation governs: not / no / never / cannot / n't earlier in its own clause (a `, not noise,` aside
-    before it set apart), `neither` right before it, nothing / none / nobody at most three words before it, or `nothing` /
-    `little` / `none` right after it. A negation in another clause, or after the word, denies nothing."""
-    for found in PROOF.finditer(sentence):
-        starts = [b.end() for b in fakea.CLAUSE_BREAK.finditer(sentence, 0, found.start())]
-        before = NOT_ASIDE.sub(" ", sentence[max(starts, default=0):found.start()])
-        if not (DENIES.search(before) or PROVES_NOTHING.match(sentence, found.end())):
-            return True
-    return False
+def check_the_rule(found: dict, run: fakea.Replay) -> None:
+    """The routed pair's lower bound, the registered margin, and the outcome the registered rule gives."""
+    r, (margin, plan) = found["result"], registered(found)
+    want = derive.result(run, margin, plan)
+    routed, base, cached = run.names["routed"], run.names["baseline"], run.names["cached"]
+    must(near(r["routed_lower_bound"], want["routed_lower_bound"]),
+         f"[result] `routed_lower_bound` is not the lower end of the interval of `{routed}` against `{base}`: it is the "
+         f"first number of that compare block's `CI [lower, upper]`, with its sign, to 0.0005; not its `diff`, not its "
+         f"upper end, not the `{cached}` pair's (a block `diff -0.010  CI [-0.090, +0.070]` gives -0.090)")
+    must(abs(r["margin"] - margin) <= derive.EPS,
+         f"[result] `margin` is {r['margin']:g}, but your [preregistration] registered {margin:g}: the rule is applied "
+         "with the margin written before the run; a margin changed after the run makes it a different test")
+    must(r["outcome"] == want["outcome"],
+         f"[result] `outcome` is {r['outcome']!r}, which the registered rule does not give for this bound: NoWorseThan "
+         "with bound=\"ci_lower\" passes when the routed pair's lower bound is at or above minus the margin and fails "
+         "when it is below (at a margin of 0.10, a bound of -0.08 passes and -0.12 fails)")
 
 
-def denied_proof(sentence: str) -> bool:
-    return PROOF.search(sentence) is not None and not called_proof(sentence)
+def check_counts_and_the_noise_floor(found: dict, run: fakea.Replay) -> None:
+    """The items, the discordant count of each pair (counted by hand), and the same-model pair under the same rule."""
+    r, (margin, plan) = found["result"], registered(found)
+    want = derive.result(run, margin, plan)
+    base, cached = run.names["baseline"], run.names["cached"]
+    must(r["items"] == want["items"],
+         f"[result] `items` is {r['items']}, not the items per arm of the replay: the ticker-days each arm scored (the "
+         "item count of a compare block); not the calls of both steps, not two arms' items together, not the clusters")
+    for key, role in (("routed_discordant", "routed"), ("cached_discordant", "cached")):
+        name = run.names[role]
+        must(r[key] == want[key],
+             f"[result] `{key}` is {r[key]}, not the number of items whose `{fakea.GRADER}` differs between `{name}` and "
+             f"`{base}`: in observe's per-item columns, count the rows where the two columns disagree (1 against 0, or "
+             f"0 against 1); not the rows where `{name}` is 0, not the other pair's count (rows 1 1, 1 0, 0 1, 0 0 hold "
+             "2 discordant items)")
+    must(near(r["cached_lower_bound"], want["cached_lower_bound"]),
+         f"[result] `cached_lower_bound` is not the lower end of the interval of `{cached}` against `{base}`: the "
+         "same-model pair is the noise floor, read under the same rule, so it is the first number of its compare "
+         "block's `CI [lower, upper]`, with its sign, to 0.0005; not its upper end, not its `diff` (a block "
+         "`CI [-0.200, +0.050]` gives -0.200)")
+    must(r["noise_floor"] == want["noise_floor"],
+         f"[result] `noise_floor` is {r['noise_floor']!r}, which the registered rule does not give for the `{cached}` "
+         "pair: the same rule (the lower bound at or above minus the margin) applied to the same-model pair; a second "
+         "sample of the baseline that fails it says the run's noise alone can sink an arm")
 
 
-def check_not_a_proof(text: str, cfg: experiment.Config, run: fakea.Replay) -> None:
-    """A pass with psi above plan, or with the same-model pair failing the same rule, is named and not called a proof."""
-    sentences, m = fakea.sentences(result(text)), margin(text)
-    for s in sentences:
-        must(not called_proof(s), f"a sentence calls the pass a proof: {s!r}; one run at this n with its noise floor is "
-             "evidence, not proof (a proof word counts as denied only when not / no / never / cannot stands before it in "
-             "its own clause, outside a `, not noise,` aside, nothing / none stands within three words before it, or nothing / "
-             "little follows it: "
-             "`nothing more is needed` later in the sentence denies nothing)")
-    routed, cached, plan = run.metric("routed"), run.metric("cached"), planned_psi(text)
-    psi = (routed.mcnemar.b + routed.mcnemar.c) / routed.items
-    weak = (plan is not None and psi > plan + 1e-9) or cached.ci.lower < -m - 1e-9
-    if routed.ci.lower >= -m - 1e-9 and weak:
-        must(any(PASS.search(s) and (denied_proof(s) or re.search(r"\bcannot\b", s, re.IGNORECASE)) for s in sentences),
-             "the pass is reported but no sentence names it beside `not a proof` or `cannot`: psi above the planned share, or a same-model "
-             "pair that fails the same rule, makes a pass weak evidence, and the record says so in one sentence")
-
-
-@pytest.mark.lab
-def test_the_first_sentence_applies_the_rule_by_hand():
-    check_the_rule(record(), config(), replay(config()))
-
-
-@pytest.mark.lab
-def test_psi_for_both_pairs_and_the_noise_floor_s_bound():
-    check_psi_and_the_noise_floor(record(), config(), replay(config()))
+def check_what_the_pass_is(found: dict, run: fakea.Replay) -> None:
+    """Whether the pass is weak, and what a pass is: a recommendation."""
+    r, (margin, plan) = found["result"], registered(found)
+    want = derive.result(run, margin, plan)
+    must(r["weak_pass"] == want["weak_pass"],
+         f"[result] `weak_pass` is {str(r['weak_pass']).lower()}, which this evidence does not give: a pass is weak when "
+         "the routed pair's discordant share (its discordant items over the items) is above the `psi_planned` your "
+         "pre-registration sized the items for, or when the same-model pair fails the same rule; a clean pass has "
+         "neither, and a fail is never a weak pass (9 discordant of 40 is 0.225, above a plan of 0.14: weak)")
+    must(r["a_pass_is"] == "recommendation",
+         f"[result] `a_pass_is` is {r['a_pass_is']!r}: a pass under one registered rule on one run of this size "
+         "recommends the arm and proves nothing; another sample of the same arms can land on the other side of the "
+         "margin, which is what the same-model pair measures")
 
 
 @pytest.mark.lab
-def test_the_pass_is_not_called_a_proof():
-    check_not_a_proof(record(), config(), replay(config()))
+def test_the_result_stands_between_the_pre_registration_and_the_decision():
+    check_order(record())
 
 
 @pytest.mark.lab
-def test_the_paragraph_is_this_run_s_not_any_run_s():
-    """A second replay (labs/w8/data/replay-hidden.json): the same bound and shares must not pass against another run."""
-    text, cfg = record(), config()
-    for check in (check_the_rule, check_psi_and_the_noise_floor):
-        with pytest.raises(AssertionError):
-            check(text, cfg, replay(cfg, hidden=True))
+def test_the_result_table_has_every_key_and_type():
+    found = tables(record())
+    registered(found)
+
+
+@pytest.mark.lab
+def test_the_registered_rule_applied_to_the_routed_pair():
+    check_the_rule(tables(record()), replay(config()))
+
+
+@pytest.mark.lab
+def test_the_discordant_counts_and_the_noise_floor():
+    check_counts_and_the_noise_floor(tables(record()), replay(config()))
+
+
+@pytest.mark.lab
+def test_a_weak_pass_is_named_and_a_pass_is_a_recommendation():
+    check_what_the_pass_is(tables(record()), replay(config()))
+
+
+@pytest.mark.lab
+def test_the_table_is_this_run_s_not_any_run_s():
+    """A second replay (labs/w8/data/replay-hidden.json): the same table must not pass against another run. Whether the
+    pass is weak is held to this only where the two replays give different `weak_pass` at your registered margin and
+    planned share (at some margins both runs fail, or both pass weakly, or both cleanly)."""
+    found, cfg = tables(record()), config()
+    visible, hidden = replay(cfg), replay(cfg, hidden=True)
+    checks = [check_the_rule, check_counts_and_the_noise_floor]
+    margin, plan = registered(found)
+    if derive.result(visible, margin, plan)["weak_pass"] != derive.result(hidden, margin, plan)["weak_pass"]:
+        checks.append(check_what_the_pass_is)
+    for check in checks:
+        try:
+            check(found, hidden)
+        except AssertionError:
+            continue
+        pytest.fail(f"the [result] table also passes {check.__name__} against a second replay of another shape: its "
+                    "values are read off this run's compare blocks and per-item scores, not written as constants")

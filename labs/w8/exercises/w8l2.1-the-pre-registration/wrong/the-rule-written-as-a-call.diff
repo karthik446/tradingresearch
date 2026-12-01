@@ -1,0 +1,15 @@
+why: the rule written as a call with its arguments: the field names the class, and the margin has its own key
+expect: `rule` is 'NoWorseThan(margin=0.15)'
+before: NEW (fields rebuild)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -19,7 +19,7 @@
+ ```toml
+ [preregistration]
+ metric = "all_claims_valid"
+-rule = "NoWorseThan"
++rule = "NoWorseThan(margin=0.15)"
+ margin = 0.15
+ items_per_arm = 40
+ max_usd_per_arm = 3.03

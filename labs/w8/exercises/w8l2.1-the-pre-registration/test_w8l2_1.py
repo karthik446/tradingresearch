@@ -1,70 +1,37 @@
-"""w8l2.1 the pre-registration: docs/adr/ADR-011-*.md read the way tests/test_week8.py reads it, before any run. The
-record keeps its labels, its options and its readings link; the **Pre-registration** paragraph sits before
-**Decision.** and names the metric (one of the config's graders), the rule, a margin in (0, 1), the item count and
-the cap of experiments/routing.toml; the cap it names is one the shipped pre-flight does not refuse (the second
-reading, against the plan rather than the file); the paragraph says what ψ it is sized for, within 6.19ψ/m² of its
-items, and that a pass is a recommendation, not a proof; the decision still waits for the run. HTML comments are not
-read; whitespace is collapsed. No call is made.
+"""w8l2.1 the pre-registration: docs/adr/ADR-011-*.md before any run. The record keeps its title, labels, options and
+readings link (what tests/test_week8.py reads), and a **Pre-registration** paragraph that sits before **Decision.**;
+the paragraph's words are written for the reader and are not graded. The claims that are graded are typed fields in
+the record's ```toml blocks: [preregistration] (metric, rule, margin, items_per_arm, max_usd_per_arm, psi_planned,
+a_pass_is) and [decision] (status), each read against experiments/routing.toml, the rule classes the shipped gate
+defines and the shipped pre-flight. HTML comments are not read. No call is made.
 """
 
+import math
 import re
 import sys
+import typing
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import fakea  # noqa: E402
+import fields  # noqa: E402
 
+from gigai_core.gate import GateRule  # noqa: E402  (the package's own `gate` name is the function, not the module)
 from tradingresearch import experiment  # noqa: E402
 
 ONE_SIDED = 6.19  # items per ψ/m² for a one-sided test at the chapter's levels (chapter week 8 section 8)
-WAITING = ("awaiting", "await", "pending", "after the run", "once the run", "when the run", "not yet", "open until",
-           "follows the run")
-NOT_A_PROOF = ("not a proof", "not proof", "no proof", "does not prove", "doesn't prove", "proves nothing",
-               "rather than a proof", "rather than proof", "instead of a proof", "short of a proof", "recommend")
-PASS = re.compile(r"\bpass(?:es|ed|ing)?\b", re.IGNORECASE)
-PROOF = re.compile(r"\bprov(?:e|es|ed|en|ing)\b|\bproofs?\b", re.IGNORECASE)
-DECIDED = re.compile(r"\b(?:adopt(?:ed|s|ing)?|switch(?:ed|es|ing)?|ship(?:ped|s|ping)?|cho(?:sen|ose|oses)|wins|"
-                     r"winner)\b", re.IGNORECASE)
-# outcome words only when the same clause names an arm or a model (`routed replaces sonnet`, `confirm Haiku`), so
-# `the run's result replaces this line` is not one
-CHOICE = re.compile(r"\b(?:replac(?:e|es|ed|ing)|confirm(?:s|ed|ing)?|go(?:es)? with|going with)\b", re.IGNORECASE)
-MODELS = re.compile(r"\b(?:haiku|sonnet|opus)\b", re.IGNORECASE)
-# the rule's own name and phrases that intensify rather than deny: removed before a negation is looked for
-NOT_A_DENIAL = re.compile(r"\bno\s*worse\s*than\b|\bwithout\s+(?:a|any)\s+(?:shadow\s+of\s+(?:a\s+)?)?doubt\b|"
-                          r"\bno\s+doubt\b|\bbeyond\s+(?:any\s+|all\s+)?doubt\b|\bnot\s+only\b|"
-                          r"\b(?:nothing|no)\s+less\s+than\b", re.IGNORECASE)
-# a negation counts only on the word it negates: the negation, at most four small words, then the word
-# (`not a proof`, `does not by itself prove`, `nothing is adopted`, `no arm is chosen`)
-ON_THE_WORD = re.compile(r"(?:\b(?:not|no|never|nothing|none|neither|nor|cannot|without|rather\s+than|instead\s+of|"
-                         r"short\s+of|less\s+than|far\s+from)|n't)(?:[\s,]+(?:a|an|the|any|one|arm|arms|model|of|is|"
-                         r"are|was|be|been|being|yet|by|in|itself|its|own|really|actually|enough|to|as|counts?|"
-                         r"amounts?|necessarily|strictly|quite|at|all|will|would|can|could|gets?|`[^`]*`)){0,4}"
-                         r"[\s,]+\Z", re.IGNORECASE)
-OPEN = re.compile(r"\b(?:whether|if|unless)\b", re.IGNORECASE)
-
-
-def clauses(text: str) -> list[str]:
-    """The clauses of the text's sentences (split at `;`, `:`, `, but`, ...), the rule's name and the intensifiers
-    removed; a question claims nothing, so its clauses are left out."""
-    return [clause for sentence in fakea.sentences(text) if not sentence.rstrip().endswith("?")
-            for clause in fakea.CLAUSE_BREAK.split(NOT_A_DENIAL.sub(" the rule ", sentence))]
-
-
-def claimed(clause: str, pattern: re.Pattern) -> list[re.Match]:
-    """The words of `pattern` the clause asserts: not after `whether`/`if`/`unless`, not under a negation on the word
-    itself (before it, or `adopts nothing` after it), not one of two alternatives (`confirm or reject`), not left to
-    the rule (`chosen by the rule`)."""
-    out = []
-    for m in pattern.finditer(clause):
-        before, after = clause[:m.start()], clause[m.end():]
-        if (OPEN.search(before) or ON_THE_WORD.search(before) or re.search(r"\bor\s*\Z", before, re.IGNORECASE)
-                or re.match(r"[\s,]+(?:nothing|no|none|neither|or)\b|\s+by\s+the\s+(?:rule|run)\b", after,
-                            re.IGNORECASE)):
-            continue
-        out.append(m)
-    return out
+# the rule classes the shipped gate defines (`GateRule` is the union a pre-registered gate saves and loads)
+RULES = tuple(cls.__name__ for cls in typing.get_args(typing.get_args(GateRule)[0]))
+WHAT_A_RULE_TESTS = {
+    "MinLowerBound": "a floor on one run's own lower bound, with no baseline beside it",
+    "HeldOutShare": "how much of the dataset is held out, not how two arms compare",
+}
+PREREGISTRATION = {"metric": fields.STR, "rule": RULES, "margin": fields.FLOAT, "items_per_arm": fields.INT,
+                   "max_usd_per_arm": fields.FLOAT, "psi_planned": fields.FLOAT,
+                   "a_pass_is": ("recommendation", "proof")}
+DECISION = {"status": ("awaiting_run", "adopt", "hold", "second_run")}
 
 
 def record() -> str:
@@ -82,12 +49,13 @@ def config() -> experiment.Config:
     pytest.fail(f"experiment.load refused {message}; the pre-registration is read against the config")
 
 
-def prereg() -> str:
-    text = record()
-    found = fakea.paragraph(text, "**Pre-registration")
-    assert found is not None, "no **Pre-registration...** paragraph; expected one before **Decision.**"
-    assert "**Decision.**" in text and text.index("**Pre-registration") < text.index("**Decision.**"), (
-        "the pre-registration sits after **Decision.**; expected the rule written down before the decision it decides")
+def tables() -> dict:
+    """[preregistration] and [decision], each with exactly the keys, types and words of its schema."""
+    found, error = fields.read(record())
+    assert error is None, error
+    problems = (fields.check("preregistration", found.get("preregistration"), PREREGISTRATION)
+                + fields.check("decision", found.get("decision"), DECISION))
+    assert not problems, "; ".join(problems)
     return found
 
 
@@ -103,79 +71,90 @@ def test_the_record_keeps_its_labels_its_options_and_its_link():
     assert re.search(r"https?://", text.split("**Readings.**", 1)[1]), "no link after **Readings.**; expected one"
 
 
-def test_the_paragraph_names_the_metric_the_rule_and_the_margin():
-    paragraph, loaded = prereg(), config()
-    assert "all_claims_valid" in paragraph, (
-        "the pre-registration never names all_claims_valid; expected the metric the rule reads, one of the graders")
-    assert "all_claims_valid" in loaded.graders, (
-        f"the metric all_claims_valid is not among the config's graders {loaded.graders}; expected it scored")
-    assert "NoWorseThan" in paragraph, "the pre-registration never names NoWorseThan; expected the rule by its name"
-    margin = fakea.MARGIN.search(paragraph)
-    assert margin, "no `margin <number>` (or `margin=<number>`) in the paragraph; expected the margin named"
-    assert 0 < float(margin.group(1)) < 1, (
-        f"margin {margin.group(1)}; expected a number strictly between 0 and 1, a share of the metric")
+def test_the_paragraph_sits_before_the_decision():
+    text = record()
+    assert fakea.paragraph(text, "**Pre-registration") is not None, (
+        "no **Pre-registration...** paragraph; expected one before **Decision.**")
+    assert text.index("**Pre-registration") < text.index("**Decision.**"), (
+        "the pre-registration sits after **Decision.**; expected the rule written down before the decision it decides")
+    assert "TODO(w8l2.1)" not in fakea.adr_paths()[0].read_text(), "a TODO(w8l2.1) comment is still in the file"
+
+
+def test_the_fields_are_two_typed_tables():
+    tables()
+
+
+def test_the_metric_is_the_configs_and_the_rule_a_shipped_class():
+    found, loaded = tables()["preregistration"], config()
+    metric, rule = found["metric"], found["rule"]
+    assert metric in loaded.graders, (
+        f"[preregistration] metric = {metric!r} is not among the config's graders {loaded.graders}; expected a grader "
+        f"the run scores, or the rule has nothing to read")
+    assert metric == "all_claims_valid", (
+        f"[preregistration] metric = {metric!r} is a grader of the config, but not the one the question is about: the "
+        f"rule compares a 0/1 score per item across the pair; expected the grader that is 1 on an item only when every "
+        f"claim on it holds")
+    assert rule == "NoWorseThan", (
+        f"[preregistration] rule = {rule!r} is a shipped rule class, but it tests "
+        f"{WHAT_A_RULE_TESTS.get(rule, 'something other than a paired difference')}; expected the class that bounds a "
+        f"candidate's difference from the baseline against a margin")
+
+
+def test_the_margin_is_a_share_of_the_rate():
+    margin = tables()["preregistration"]["margin"]
+    assert 0 < margin < 1, (
+        f"[preregistration] margin = {margin!r}; expected a number strictly between 0 and 1: the rule reads the margin "
+        f"as a share of a 0/1 rate (15 points is 0.15), and a margin of 0 or less lets no pair pass")
 
 
 def test_the_items_and_the_cap_are_the_configs_and_the_cap_clears_the_pre_flight():
-    paragraph, loaded = prereg(), config()
-    found = fakea.numbers(paragraph)
+    found, loaded = tables()["preregistration"], config()
     items = len(loaded.tickers) * len(loaded.sessions)
-    assert items in found, (
-        f"the item count is not in the paragraph's numbers {found}; expected {items} "
-        f"({len(loaded.tickers)} tickers x {len(loaded.sessions)} sessions), the config's items per arm")
-    assert loaded.max_usd_per_arm in found, (
-        f"the cap is not in the paragraph's numbers {found}; expected max_usd_per_arm {loaded.max_usd_per_arm}")
+    assert found["items_per_arm"] == items, (
+        f"[preregistration] items_per_arm = {found['items_per_arm']}, but experiments/routing.toml runs "
+        f"{len(loaded.tickers)} tickers x {len(loaded.sessions)} sessions = {items} items per arm; expected the "
+        f"config's count: the test is sized on the items the run scores, and a count from another config sizes "
+        f"another experiment")
+    cap = found["max_usd_per_arm"]
+    assert math.isclose(cap, loaded.max_usd_per_arm, rel_tol=1e-9), (
+        f"[preregistration] max_usd_per_arm = {cap:g}, but experiments/routing.toml caps each arm at "
+        f"{loaded.max_usd_per_arm:g}; expected the cap the run is held to, as the config writes it (a floor copied "
+        f"off the plan, a design note's number or an older cap is another run's)")
     try:
-        refused = fakea.capped(60, fakea.refusal, loaded, loaded.max_usd_per_arm)
+        refused = fakea.capped(60, fakea.refusal, loaded, cap)
     except SystemExit as exc:
         refused = f"could not stage the arms: {exc}"
     assert refused is None, (
-        f"the cap the paragraph pre-registers is refused by the pre-flight: {refused}; expected a cap `tr exp run` "
-        f"would start under")
+        f"[preregistration] max_usd_per_arm = {cap:g} is refused by the shipped pre-flight: {refused}; expected a cap "
+        f"`tr exp run` would start under")
 
 
-def test_the_paragraph_says_what_psi_it_is_sized_for():
-    paragraph, loaded = prereg(), config()
-    items = len(loaded.tickers) * len(loaded.sessions)
-    margin = float(fakea.MARGIN.search(paragraph).group(1)) if fakea.MARGIN.search(paragraph) else None
-    assert margin, "no margin in the paragraph; expected one before the sizing can be read"
-    psi = fakea.PSI.search(paragraph)
-    assert psi, (
-        "no ψ bound in the paragraph in a form the check reads: `ψ ≤ <number>`, `psi <= <number>`, `ψ up to <number>%`, "
-        "`ψ of up to <number> percent`, `ψ no higher than <number>`, `discordant rate at most <number>`; expected the "
-        "discordant-pair rate the test is sized for")
-    value = float(psi.group(1)) / (100 if psi.group(2) else 1)
+def test_psi_planned_is_a_rate_the_items_cover():
+    found = tables()["preregistration"]
+    items, margin, psi = found["items_per_arm"], found["margin"], found["psi_planned"]
+    if not 0 < margin < 1:
+        pytest.fail("the margin is not a share of the rate; the sizing is read at a margin between 0 and 1")
+    assert psi <= 1, (
+        f"[preregistration] psi_planned = {psi:g}; a discordant rate is a share of the items (the items on which the "
+        f"two arms' scores differ, out of all of them), so it is at most 1, whatever the margin lets the items cover")
     covered = items * margin * margin / ONE_SIDED
-    assert 0 < value <= covered * 1.005, (
-        f"the paragraph says ψ ≤ {value:g}, but 6.19ψ/m² at m = {margin:g} is {ONE_SIDED * value / margin ** 2:.1f} "
-        f"items and the arm has {items}; expected a ψ the items cover (at most {covered:.4f} at this margin)")
-    assert value >= covered / 10, (
-        f"the paragraph says ψ ≤ {value:g}, under a tenth of the {covered:.4f} that {items} items at m = {margin:g} "
-        f"cover; a rate that small is not what a resample of this size settles, so check which way the division goes "
-        f"(items = 6.19ψ/m² gives ψ = items·m²/6.19)")
+    assert 0 < psi <= covered * 1.005, (
+        f"[preregistration] psi_planned = {psi:g}, but 6.19ψ/m² at m = {margin:g} is "
+        f"{ONE_SIDED * psi / margin ** 2:.1f} items and the arm has {items}; expected a ψ the items cover (above 0 and "
+        f"at most {covered:.4f} at this margin)")
+    assert psi >= covered / 10, (
+        f"[preregistration] psi_planned = {psi:g}, under a tenth of the {covered:.4f} that {items} items at "
+        f"m = {margin:g} cover; a rate that small is not what a resample of this size settles, so check which way the "
+        f"division goes (items = 6.19ψ/m² gives ψ = items·m²/6.19)")
 
 
 def test_a_pass_is_a_recommendation_and_the_decision_waits():
-    text = record()
-    paragraph = prereg()
-    about_pass = [s for s in fakea.sentences(paragraph) if re.search(r"\bpass(?:es|ing)?\b", s, re.IGNORECASE)]
-    assert about_pass, "no sentence in the paragraph says what a pass is; expected one"
-    assert any(any(word in s.lower() for word in NOT_A_PROOF) for s in about_pass), (
-        f"the sentence(s) on a pass: {about_pass}; expected one to say a pass is a recommendation, not a proof")
-    proves = [s for s in about_pass for clause in clauses(s) for m in claimed(clause, PROOF)
-              if PASS.search(clause[:m.start()])]
-    assert not proves, (
-        f"a sentence on a pass says it proves something, with no `not`/`no`/`rather than` beside it: {proves}; a "
-        f"resample of one run is a recommendation; expected the proof denied, not claimed (`no worse than` is the "
-        f"rule's name, not a denial, and a `not` on another word, `can't do worse`, denies that word, not the proof)")
-    decision = fakea.paragraph(text, "**Decision.**") or ""
-    assert any(word in decision.lower() for word in WAITING), (
-        f"**Decision.** reads {decision[:120]!r}; expected it to wait for the run (awaiting, pending, after the run)")
-    arms = re.compile(r"\b(?:" + "|".join(re.escape(arm.name) for arm in config().arms) + r")\b", re.IGNORECASE)
-    decided = [m.group() for clause in clauses(decision) for m in claimed(clause, DECIDED)
-               + (claimed(clause, CHOICE) if arms.search(clause) or MODELS.search(clause) else [])]
-    assert not decided, (
-        f"**Decision.** reads {decision[:120]!r}: it waits for the run and names an outcome ({decided[0]!r}) in "
-        f"the same breath; expected a decision that is only open until the run is read (`nothing is adopted "
-        f"before it` or `whether to switch is the rule's call` waits; `after it, routed replaces sonnet` does not)")
-    assert "TODO(w8l2.1)" not in fakea.adr_paths()[0].read_text(), "a TODO(w8l2.1) comment is still in the file"
+    found = tables()
+    assert found["preregistration"]["a_pass_is"] == "recommendation", (
+        f"[preregistration] a_pass_is = {found['preregistration']['a_pass_is']!r}; one run's resample on these items "
+        f"can clear the rule, and a second sample on other items can still fail it (the same-model pair can fail "
+        f"against itself); expected what one run under a margin can support")
+    status = found["decision"]["status"]
+    assert status == "awaiting_run", (
+        f"[decision] status = {status!r} before any run: the record is written before a dollar is spent, so no number "
+        f"has been read and no outcome can be decided yet; expected the status that waits for the run")

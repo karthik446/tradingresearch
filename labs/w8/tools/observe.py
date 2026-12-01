@@ -3,8 +3,8 @@ and parser make of your ADR ($0, no network, no call).
 
     python labs/w8/tools/observe.py plan  # w8l1: experiments/routing.toml loaded, each arm beside the baseline,
                                           #       the pre-flight at the probe cap, your cap against every floor
-    python labs/w8/tools/observe.py adr   # w8l2: docs/adr/ADR-011-*.md read the way tests/test_week8.py reads it,
-                                          #       every `tr ...` it names run through the shipped parser
+    python labs/w8/tools/observe.py adr   # w8l2: docs/adr/ADR-011-*.md: its labels, its ```toml fields beside the
+                                          #       config, and every `tr ...` it names run through the shipped parser
     python labs/w8/tools/observe.py replay  # w8l3: the lab's invented run (labs/w8/data/replay.json) through the
                                             #       shipped compare, drift and usage code, on your config's arms
 
@@ -15,11 +15,12 @@ of your config) and runs experiment.plan twice: with no cap, for every arm's flo
 $0.01, for the refusal `tr exp run` prints before its first call. Last, your `max_usd_per_arm` against those floors:
 under one, over all, or more than a quarter above the largest. The pre-flight prices requests and sends none.
 
-`adr` reads the first docs/adr/ADR-011-*.md: the labels the record needs, the options listed, the pre-registration
-paragraph's numbers beside the config's (the metric, the margin, the item count, the cap, the discordant rate it is
-sized for against 6.19ψ/m² and 7.85ψ/m²), each table's columns and rows against the shapes the shipped tests want,
-then every backticked `tr ...` through the shipped parser, with the columns a `tr usage --by` view prints beside the
-columns the sentence claims.
+`adr` reads the first docs/adr/ADR-011-*.md: the labels the record needs, the options listed, the ```toml tables the
+checks grade (comments are not read), [preregistration] key by key beside what it is read against (the config's
+graders, the shipped gate's rule classes, tickers x sessions, the cap and the pre-flight at it, the discordant rate
+the items cover by 6.19ψ/m² and 7.85ψ/m²) and every other table as written; each table's columns and rows against
+the shapes the shipped tests want, then every backticked `tr ...` through the shipped parser, with the columns a
+`tr usage --by` view prints beside the columns the sentence claims.
 
 `replay` loads your config, maps its arms to the replay's roles (the first arm is the baseline; the arm with a cache
 on the baseline's model is the cached one; the arm whose analyze step goes to another model is the routed one) and
@@ -38,6 +39,7 @@ is named in a `note:` line at the end.
 from __future__ import annotations
 
 import sys
+import typing
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -45,11 +47,14 @@ import offline  # noqa: E402
 
 offline.install()  # before fakea and the shipped code are imported
 import fakea  # noqa: E402
+import fields  # noqa: E402
 
+from gigai_core.gate import GateRule  # noqa: E402  (the package's own `gate` name is the function, not the module)
 from tradingresearch import experiment  # noqa: E402
 
 ONE_SIDED, TWO_SIDED = 6.19, 7.85  # items per ψ/m²: the sizing constants of chapter week 8 section 8
 SLACK = 1.25
+RULES = [cls.__name__ for cls in typing.get_args(typing.get_args(GateRule)[0])]  # the shipped gate's rule classes
 
 
 def load() -> experiment.Config | None:
@@ -107,6 +112,36 @@ def plan_mode() -> None:
               f"run would start; the cap is a ceiling it stays under, not a forecast of what it spends")
 
 
+def number(value: object) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
+
+
+def prereg_fields(prereg: dict, config: experiment.Config | None) -> None:
+    """[preregistration] key by key, each beside what the check reads it against."""
+    items = len(config.tickers) * len(config.sessions) if config else None
+    against = {
+        "metric": f"the config's graders {list(config.graders)}" if config else "no config loaded",
+        "rule": f"the shipped gate's rule classes {RULES}",
+        "items_per_arm": (f"the config's {len(config.tickers)} tickers x {len(config.sessions)} sessions = {items}"
+                          if config else "no config loaded"),
+        "max_usd_per_arm": f"the config's cap ${config.max_usd_per_arm:.2f}" if config else "no config loaded",
+    }
+    print("[preregistration], each field beside what it is read against:")
+    for key, value in prereg.items():
+        print(f"  {key}: {value!r}" + (f"   ({against[key]})" if key in against else ""))
+    cap, margin = prereg.get("max_usd_per_arm"), prereg.get("margin")
+    if config is not None and number(cap):
+        try:
+            refused = fakea.capped(60, fakea.refusal, config, cap)
+        except SystemExit as refusal:
+            refused = f"could not stage the arms: {refusal}"
+        print(f"  the pre-flight at ${cap:.2f}: " + ("no refusal, every arm's floor fits under it" if refused is None
+                                                    else "\n    ".join(["refused:", *refused.splitlines()])))
+    if items and number(margin) and 0 < margin < 1:
+        print(f"  sizing at margin {margin:g} on {items} items: covers ψ <= {items * margin * margin / ONE_SIDED:.4f} "
+              f"one-sided (6.19ψ/m²), ψ <= {items * margin * margin / TWO_SIDED:.4f} two-sided (7.85ψ/m²)")
+
+
 def adr_mode() -> None:
     paths = fakea.adr_paths()
     if not paths:
@@ -121,31 +156,18 @@ def adr_mode() -> None:
               .splitlines() if line.strip()[:2] in ("- ", "* ") or line.strip()[:1].isdigit()]
     print(f"  options listed: {len(listed)} (the record needs two or more)")
     config = load()
-    prereg = fakea.paragraph(text, "**Pre-registration")
     print()
-    if prereg is None:
+    if fakea.paragraph(text, "**Pre-registration") is None:
         print("no **Pre-registration** paragraph")
-    else:
-        print(f"the pre-registration paragraph ({len(prereg)} chars), its numbers beside the config's:")
-        found = fakea.numbers(prereg)
-        margin = fakea.MARGIN.search(prereg)
-        m = float(margin.group(1)) if margin else None
-        psi = fakea.PSI.search(prereg)
-        print(f"  all_claims_valid named: {'all_claims_valid' in prereg}; NoWorseThan named: {'NoWorseThan' in prereg}; "
-              f"margin: {m if margin else 'not found'}")
-        if config is not None:
-            items = len(config.tickers) * len(config.sessions)
-            print(f"  items per arm: config {items}, named {items in found}; cap: config ${config.max_usd_per_arm:.2f}, "
-                  f"named {config.max_usd_per_arm in found}")
-            if m:
-                print(f"  sizing at margin {m:g} on {items} items: covers ψ <= {items * m * m / ONE_SIDED:.4f} one-sided "
-                      f"(6.19ψ/m²), ψ <= {items * m * m / TWO_SIDED:.4f} two-sided (7.85ψ/m²)")
-        if psi:
-            value = float(psi.group(1)) / (100 if psi.group(2) else 1)
-            print(f"  the paragraph says it is sized for ψ <= {value:g}")
-        else:
-            print("  no ψ in the paragraph in a form the check reads (`ψ ≤ <number>`, `psi <= <number>`, "
-                  "`ψ up to <number>%`, `ψ no higher than <number>`, `discordant rate of up to <number>`)")
+    tables, error = fields.read(text)
+    print(error or f"the ```toml tables: {', '.join(f'[{name}]' for name in tables)} (the paragraphs' words are not read)")
+    prereg = tables.get("preregistration")
+    if isinstance(prereg, dict):
+        prereg_fields(prereg, config)
+    for name, table in tables.items():
+        if name != "preregistration":
+            print(f"[{name}]" + "".join(f"\n  {key}: {value!r}" for key, value in table.items())
+                  if isinstance(table, dict) else f"{name}: {table!r}")
     print()
     for what, columns, rows in (("routing", {arm.name.lower() for arm in config.arms} if config else set(), fakea.ROUTING_ROWS),
                                 ("judge", {"sync", "batch"}, fakea.JUDGE_ROWS)):

@@ -1,0 +1,22 @@
+why: the [preregistration] block written inside an HTML comment: the rendered record shows no fields, and no check reads a comment
+expect: no [preregistration] table
+before: NEW (fields rebuild)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -16,6 +16,7 @@
+ **Pre-registration.** Written down before the run is paid for: the fields are what the record commits to, and the
+ paragraph under them says the same for a reader.
+ 
++<!--
+ ```toml
+ [preregistration]
+ metric = "all_claims_valid"
+@@ -26,6 +27,7 @@
+ psi_planned = 0.14
+ a_pass_is = "recommendation"
+ ```
++-->
+ 
+ The metric is `all_claims_valid`, scored by the config's graders on every item. The rule is
+ `NoWorseThan("all_claims_valid", margin=0.15, bound="ci_lower")` for `routed` against `sonnet` and for `cached`

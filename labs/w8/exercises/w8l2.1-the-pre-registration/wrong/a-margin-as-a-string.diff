@@ -1,0 +1,15 @@
+why: the margin quoted, margin = "0.15": a string, not a number the rule can compare against
+expect: `margin` is '0.15', a str
+before: NEW (fields rebuild)
+diff --git a/docs/adr/ADR-011-model-routing.md b/docs/adr/ADR-011-model-routing.md
+--- a/docs/adr/ADR-011-model-routing.md
++++ b/docs/adr/ADR-011-model-routing.md
+@@ -20,7 +20,7 @@
+ [preregistration]
+ metric = "all_claims_valid"
+ rule = "NoWorseThan"
+-margin = 0.15
++margin = "0.15"
+ items_per_arm = 40
+ max_usd_per_arm = 3.03
+ psi_planned = 0.14

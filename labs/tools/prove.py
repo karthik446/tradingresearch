@@ -129,9 +129,9 @@ def install_stub(copy: Copy, ex: Path, earlier: list[dict]) -> list[str]:
     return replaced
 
 
-def wrong_fixes(ex: Path) -> list[tuple[Path, dict[str, str]]]:
+def wrong_fixes(ex: Path, folder: str = "wrong") -> list[tuple[Path, dict[str, str]]]:
     cases = []
-    for diff in sorted((ex / "wrong").glob("*.diff")):
+    for diff in sorted((ex / folder).glob("*.diff")):
         head = {}
         for line in diff.read_text().splitlines():
             if line.startswith("--- "):
@@ -153,7 +153,7 @@ def apply_base(copy: Copy, week: str, tag: str) -> tuple[list[tuple], int]:
 
 def chain(copy: Copy, exs: list[tuple[Path, dict]]) -> tuple[list[tuple], dict[str, int]]:
     rows: list[tuple] = []
-    n = {"stub": 0, "solution": 0, "wrong": 0, "chain": 0, "bad": 0}
+    n = {"stub": 0, "solution": 0, "wrong": 0, "fair": 0, "chain": 0, "bad": 0}
     done: list[tuple[Path, dict]] = []
 
     def row(*cells: object, ok: bool, kind: str) -> None:
@@ -190,6 +190,15 @@ def chain(copy: Copy, exs: list[tuple[Path, dict]]) -> tuple[list[tuple], dict[s
             ok = code == 1 and bool(head.get("expect")) and head["expect"] in first
             row(meta["id"], case, f"red: {head.get('expect')}", code, first,
                 f"{before} → red" if ok else f"**NOT PROVEN** ({before} → {'red' if code else 'GREEN'})", ok=ok, kind="wrong")
+        for diff, head in wrong_fixes(ex, "fair"):
+            case = f"fair/{diff.name}: {head.get('why', '')}"
+            if not copy.apply(diff):
+                row(meta["id"], case, "green", -1, "does not apply", "**NOT PROVEN**", ok=False, kind="fair")
+                continue
+            code, first, summary = copy.check(meta["check"])
+            copy.apply(diff, "-R")
+            ok = code == 0
+            row(meta["id"], case, "green", code, summary if ok else first, "ok" if ok else "**NOT PROVEN** (fair answer red)", ok=ok, kind="fair")
         done.append((ex, meta))
     return rows, n
 
@@ -423,7 +432,7 @@ def main() -> int:
           f"files: {matched} of {len(captured)} equal byte for byte.\n")
     if capture_rows:
         table(["file", "what differs (committed → captured)", "result"], capture_rows, roots)
-    print(f"{n['stub']} stubs red, {n['solution']} solutions green, {n['wrong']} wrong fixes red, "
+    print(f"{n['stub']} stubs red, {n['solution']} solutions green, {n['wrong']} wrong fixes red, {n['fair']} fair rewrites green, "
           f"chain: {n['chain']} earlier checks still green, end state {len(files) - end_bad}/{len(files)} equal, "
           f"runner smoke {len(smoke_rows) - smoke_bad}/{len(smoke_rows)} steps ok, "
           f"hint guard {sum(r[2] == 'ok' for r in hint_rows[:-1])}/{len(hint_rows) - 1} hints clean "

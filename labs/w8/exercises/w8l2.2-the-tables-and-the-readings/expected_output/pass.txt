@@ -1,6 +1,6 @@
 PASS w8l2.2: The tables and the readings
 observe: python labs/w8/tools/observe.py adr
-  | docs/adr/ADR-011-model-routing.md: 52 lines; first line "# ADR-011: the analyze step's model,
+  | docs/adr/ADR-011-model-routing.md: 71 lines; first line "# ADR-011: the analyze step's model,
   | read off a routing experiment (lab)"
   |   **Status:**               present
   |   **Options considered.**   present
@@ -10,22 +10,22 @@ observe: python labs/w8/tools/observe.py adr
   |   **Readings.**             present
   |   options listed: 3 (the record needs two or more)
 
-  | the pre-registration paragraph (1583 chars), its numbers beside the config's:
-  |   all_claims_valid named: True; NoWorseThan named: True; margin: 0.15
-  |   items per arm: config 40, named True; cap: config $3.03, named True
+  | the ```toml tables: [preregistration], [decision] (the paragraphs' words are not read)
+  | [preregistration], each field beside what it is read against:
+  |   metric: 'all_claims_valid'   (the config's graders ['parsed', 'claims_valid',
+  | 'all_claims_valid', 'inferences_grounded'])
+  |   rule: 'NoWorseThan'   (the shipped gate's rule classes ['MinLowerBound', 'NoWorseThan',
+  | 'HeldOutShare'])
+  |   margin: 0.15
+  |   items_per_arm: 40   (the config's 10 tickers x 4 sessions = 40)
+  |   max_usd_per_arm: 3.03   (the config's cap $3.03)
+  |   psi_planned: 0.14
+  |   a_pass_is: 'recommendation'
+  |   the pre-flight at $3.03: no refusal, every arm's floor fits under it
   |   sizing at margin 0.15 on 40 items: covers ψ <= 0.1454 one-sided (6.19ψ/m²), ψ <= 0.1146 two-
   | sided (7.85ψ/m²)
-  |   the paragraph says it is sized for ψ <= 0.14
+  | [decision]
+  |   status: 'awaiting_run'
 
   | the routing table: columns ['metric', 'sonnet', 'routed', 'cached'], 5 rows
-  |   row all_claims_valid                awaiting experiment | awaiting experiment | awaiting
-  | experiment
-  |   row $ per ticker-day                awaiting experiment | awaiting experiment | awaiting
-  | experiment
-  |   row p50                             awaiting experiment | awaiting experiment | awaiting
-  | experiment
-  |   row p95                             awaiting experiment | awaiting experiment | awaiting
-  | experiment
-  |   row thesis changed                  n/a | awaiting experiment | awaiting experiment
-  | the judge table: columns ['judge', 'sync', 'batch'], 3 rows
-[... 23 more lines not shown]
+[... 33 more lines not shown]
