@@ -1,0 +1,15 @@
+why: the champion's day win rate is written as a percent, 42.86
+expect: `win_rate` is 42.86
+before: NEW
+diff --git a/docs/writeup.md b/docs/writeup.md
+--- a/docs/writeup.md
++++ b/docs/writeup.md
+@@ -39,7 +39,7 @@ names_interval = true
+ arm = "champion"
+ horizon = "day"
+ n = 14
+-win_rate = 0.43
++win_rate = 42.86
+ win_ci_lower = 0.21
+ win_ci_upper = 0.67
+ mean_r = -0.05

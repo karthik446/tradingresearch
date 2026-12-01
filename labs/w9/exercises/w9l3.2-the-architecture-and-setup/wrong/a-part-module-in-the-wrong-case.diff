@@ -1,0 +1,15 @@
+why: the guards part's module written src/tradingresearch/Guards.py; macOS finds the file in any case, Linux and the README link do not
+expect: is not a file of the package
+before: NEW
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -129,7 +129,7 @@ module = "src/tradingresearch/checks.py"
+ adr = "docs/adr/ADR-001-claim-checks.md"
+ 
+ [[architecture.part]]
+-module = "src/tradingresearch/guards.py"
++module = "src/tradingresearch/Guards.py"
+ adr = "docs/adr/ADR-010-guardrails.md"
+ ```
+ 

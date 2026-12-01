@@ -1,0 +1,84 @@
+"""Every test under labs/w9/ is a lab check: it carries the `lab` marker, which plain `pytest` deselects
+(pyproject.toml addopts `-m 'not live and not lab'`). `tr lab verify` passes `-m lab` to select them.
+
+pytest loads this file before it imports any test module, so the offline guard (tools/offline.py) is installed before
+any learner code is imported. Its record of attempts (`offline.HITS`) is cleared only after each test, never before
+one: an attempt made while a test module imports learner code stays recorded and is reported by the first test that
+runs. A test that passes while its code tried a guarded call (and caught the error) is turned into a failure here.
+
+A watchdog ends a test that runs over LIMIT_S: a learner loop that never ends, or a wait on something that never
+comes, would otherwise hang the check, and the runner waits for it forever. A thread writes the traceback and one `E `
+line (the runner shows the first `E ` lines) to the terminal's stderr, then exits 1, a failed check. faulthandler's own
+timer, a little later, is the backstop if that thread cannot run; it prints the traceback only.
+"""
+
+import faulthandler
+import importlib.util
+import os
+import sys
+import threading
+from pathlib import Path
+
+import pytest
+
+HERE = Path(__file__).resolve().parent
+LIMIT_S = 60  # every solved week-9 exercise runs its whole check file in under 3 s
+RAN_OVER = (f"E   this check ran over {LIMIT_S} s and was stopped: the code under test kept running (a loop that never "
+            f"ends, or a wait that is never answered); the traceback above shows where it was")
+_stderr = None  # a file on a dup of the terminal's stderr, taken in pytest_configure
+
+_spec = importlib.util.spec_from_file_location("labs_w9_offline", HERE / "tools" / "offline.py")
+offline = importlib.util.module_from_spec(_spec)
+sys.modules[_spec.name] = offline
+_spec.loader.exec_module(offline)
+offline.install()
+
+
+@pytest.hookimpl(tryfirst=True)  # before the -m filter deselects by marker
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
+    for item in items:
+        if HERE in item.path.resolve().parents:
+            item.add_marker(pytest.mark.lab)
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_makereport(item: pytest.Item, call):
+    outcome = yield
+    report = outcome.get_result()
+    if call.when != "call":
+        return
+    hits = list(dict.fromkeys(offline.HITS))
+    offline.HITS.clear()
+    if hits and report.passed:
+        report.outcome = "failed"
+        report.longrepr = (f"E   The code under test tried {', '.join(hits)} and caught the error. The week-9 labs "
+                           f"open no connection and start no process, so an attempt fails the check even when it is "
+                           f"swallowed")
+
+
+def pytest_configure(config: pytest.Config) -> None:
+    # here, not at import: pytest's capture holds fd 2 while it imports this file, and frees it before configure
+    global _stderr
+    _stderr = os.fdopen(os.dup(2), "w", buffering=1)
+
+
+def pytest_unconfigure(config: pytest.Config) -> None:
+    if _stderr is not None:
+        _stderr.close()
+
+
+def _ran_over() -> None:
+    faulthandler.dump_traceback(file=_stderr, all_threads=True)
+    print(RAN_OVER, file=_stderr, flush=True)
+    os._exit(1)
+
+
+@pytest.hookimpl(hookwrapper=True)
+def pytest_runtest_protocol(item: pytest.Item, nextitem):
+    watchdog = threading.Timer(LIMIT_S, _ran_over)
+    watchdog.daemon = True
+    watchdog.start()
+    faulthandler.dump_traceback_later(LIMIT_S + 30, exit=True, file=_stderr)
+    yield
+    watchdog.cancel()
+    faulthandler.cancel_dump_traceback_later()

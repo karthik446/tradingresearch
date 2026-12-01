@@ -1,0 +1,15 @@
+why: the MDE is taken from the challenger's day card, 0.74, not the card with the most graded trades
+expect: `mde_r` is 0.74
+before: NEW
+diff --git a/docs/writeup.md b/docs/writeup.md
+--- a/docs/writeup.md
++++ b/docs/writeup.md
+@@ -32,7 +32,7 @@ on one date and covers one market, US-listed stocks. A later stream may show som
+ ```toml
+ [writeup]
+ claim = "no_edge_detected"
+-mde_r = 0.65
++mde_r = 0.74
+ names_interval = true
+ 
+ [[writeup.row]]

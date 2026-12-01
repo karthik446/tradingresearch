@@ -1,0 +1,41 @@
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -126,11 +126,35 @@
+ 
+ def check_secrets(root: Path) -> Result:
+     """Secret-shaped strings in tracked text files, named by file, line and pattern; never the match itself."""
+-    raise NotImplementedError("TODO(w9l2.2)")
++    hits, scanned = [], 0
++    for rel in filter(None, _git(root, "ls-files", "-z").split("\0")):
++        path = root / rel
++        if not path.is_file():
++            continue
++        data = path.read_bytes()
++        if b"\0" in data:
++            continue  # binary
++        scanned += 1
++        for n, line in enumerate(data.decode("utf-8", "replace").splitlines(), 1):
++            hits += [f"{rel}:{n} ({name})" for name, pattern in SECRETS.items() if pattern.search(line)]
++    if hits:
++        return False, f"{len(hits)} secret-shaped strings: {_named(hits)}"
++    return True, f"no secret-shaped string in {scanned} tracked text files"
+ 
+ 
+ def check_readme_setup(root: Path) -> Result:
+-    raise NotImplementedError("TODO(w9l2.2)")
++    text = _readme(root)
++    if text is None:
++        return False, "README.md missing"
++    found = sections(text)
++    missing = [s for s in SECTIONS if not any(s in title.lower() for title, _ in found)]
++    if missing:
++        return False, f"README.md has no section: {', '.join(missing)}"
++    setup = "\n".join(body for title, body in found if "reader setup" in title.lower())
++    absent = [word for word in READER_SETUP if word not in setup]
++    if absent:
++        return False, f"README.md reader setup does not name: {', '.join(absent)}"
++    return True, f"README.md has Reference architecture and Reader setup ({', '.join(READER_SETUP)})"
+ 
+ 
+ CHECKS: dict[str, Callable[[Path], Result]] = {

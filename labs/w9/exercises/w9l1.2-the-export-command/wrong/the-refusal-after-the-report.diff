@@ -1,0 +1,26 @@
+why: the existing file is checked only after the report is printed: a refused run still prints
+expect: stdout 'report: live stream from
+before: NEW
+diff --git a/src/tradingresearch/commands/report.py b/src/tradingresearch/commands/report.py
+--- a/src/tradingresearch/commands/report.py
++++ b/src/tradingresearch/commands/report.py
+@@ -11,9 +11,6 @@ from .. import report as scorecards
+ 
+ 
+ def cmd_report(args, cfg) -> None:
+-    if args.export is not None and args.export.exists() and not args.force:
+-        print(f"refused: {args.export} exists; --force overwrites it", file=sys.stderr)
+-        raise SystemExit(2)
+     conn = journal.connect(cfg.db_path)
+     since = None if args.include_pre_live else sessions.FIRST_SESSION
+     arms = [args.arm] if args.arm else scorecards.arms_shown(conn, since)
+@@ -21,6 +18,9 @@ def cmd_report(args, cfg) -> None:
+     excluded = scorecards.pre_live(conn, [args.arm] if args.arm else list(scorecards.ARMS), horizons) if since else None
+     card_list = scorecards.cards(conn, arms, horizons, since)
+     print("\n".join(scorecards.render(card_list, scorecards.run_costs(conn, since), since, excluded or ((), ()))))
++    if args.export is not None and args.export.exists() and not args.force:
++        print(f"refused: {args.export} exists; --force overwrites it", file=sys.stderr)
++        raise SystemExit(2)
+     if args.export is not None:
+         args.export.write_text(scorecards.export_text(card_list, since))
+         shown = sum(1 for c in card_list if c.trades)

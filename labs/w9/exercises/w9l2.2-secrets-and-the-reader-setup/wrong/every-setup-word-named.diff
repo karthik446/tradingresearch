@@ -1,0 +1,15 @@
+why: the FAIL detail names all three setup words, not the ones missing
+expect: names ANTHROPIC_API_KEY, APCA_API_KEY_ID, which the setup has
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -153,7 +153,7 @@
+     setup = "\n".join(body for title, body in found if "reader setup" in title.lower())
+     absent = [word for word in READER_SETUP if word not in setup]
+     if absent:
+-        return False, f"README.md reader setup does not name: {', '.join(absent)}"
++        return False, f"README.md reader setup must name all of: {', '.join(READER_SETUP)}"
+     return True, f"README.md has Reference architecture and Reader setup ({', '.join(READER_SETUP)})"
+ 
+ 

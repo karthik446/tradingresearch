@@ -1,0 +1,31 @@
+PASS w9l3.1: The decision record for rc_1
+observe: python labs/w9/tools/observe.py learn
+  | rule: adopt iff, over the first 20 paired sessions, the 95% CI lower bound of mean(challenger -
+  | champion) session r_net is > 0 and that of the P1 met-rate difference is >= -0.10; otherwise
+  | rejected; insufficient if 20 pairs are not reached by day 60 (2027-01-15)
+
+  | == journal a: read on 2027-01-04; day 60 is 2027-01-15 (open); 14 paired sessions in the journal
+  | ==
+  | -- tr learn --status --
+  | rc_1 [pending] short: an invented rule change (lab replay)
+  |   paired sessions so far: 14 of 20
+  |   delta session r_net (challenger - champion) +0.44, 95% CI [+0.17, +0.71] (cluster bootstrap
+  | over 14 sessions, 2000 resamples, seed 0)
+  |   P1 met-rate guard (challenger - champion) +0.10, 95% CI [-0.06, +0.24] (cluster bootstrap over
+  | 14 sessions, 2000 resamples, seed 0)
+  |   the rule today: pending (14 of 20 paired sessions so far)
+  |   detectable delta at n = 20: 2.80159/sqrt(n) * sigma = 0.63 R at sigma 1.00, 0.89 R at sigma
+  | 1.41 (sigma assumed, SPIKE §8.3)
+  |   measured sigma 0.54 R over 14 pairs: detectable delta at n = 20 is 0.34 R
+  | -- tr learn --decide rc_1 --
+  | rc_1: pending, 14 of 20 paired sessions so far; nothing written
+
+  | == journal b: read on 2027-01-15; day 60 is 2027-01-15 (closed); 17 paired sessions in the
+  | journal ==
+  | -- tr learn --status --
+  | rc_1 [pending] short: an invented rule change (lab replay)
+  |   paired sessions so far: 17 of 20
+  |   delta session r_net (challenger - champion) +0.03, 95% CI [-0.15, +0.20] (cluster bootstrap
+  | over 17 sessions, 2000 resamples, seed 0)
+  |   P1 met-rate guard (challenger - champion) -0.15, 95% CI [-0.31, +0.00] (cluster bootstrap over
+[... 56 more lines not shown]

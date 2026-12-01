@@ -1,0 +1,15 @@
+why: the clone runs the whole suite, including the test that needs the reader-built retrieval index, so a good release always fails
+expect: runs the retrieval-index test a clone cannot pass
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -187,7 +187,7 @@
+                  (["git", "checkout", "--quiet", "--detach", head], clone),
+                  (["uv", "sync", "--frozen"], clone),
+                  (["uv", "run", "--frozen", "python", "ci/gate.py"], clone),
+-                 (["uv", "run", "--frozen", "pytest", "-q", "-x", NO_INDEX_TEST], clone)]
++                 (["uv", "run", "--frozen", "pytest", "-q", "-x"], clone)]
+         for cmd, cwd in steps:
+             done = run(cmd, cwd, env)
+             if done.returncode:

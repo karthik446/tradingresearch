@@ -1,0 +1,15 @@
+why: the document carries the time it was written: two exports of the same data never match
+expect: expected aggregates only
+before: NEW
+diff --git a/src/tradingresearch/report.py b/src/tradingresearch/report.py
+--- a/src/tradingresearch/report.py
++++ b/src/tradingresearch/report.py
+@@ -379,7 +379,7 @@ def card_export(c: Card) -> dict:
+ def export(card_list: list[Card], since: date | None) -> dict:
+     """The aggregate scorecards: one entry per (arm, horizon) card with a graded trade, in report order; `stream_from`
+     is null when pre-live sessions are included."""
+-    return {"schema": EXPORT_SCHEMA, "stream_from": since and since.isoformat(),
++    return {"schema": EXPORT_SCHEMA, "exported_at": __import__("datetime").datetime.now().isoformat(), "stream_from": since and since.isoformat(),
+             "arms": [card_export(c) for c in card_list if c.trades]}
+ 
+ 

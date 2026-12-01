@@ -1,0 +1,15 @@
+why: the interval is dropped at ten sessions too; the report prints one from MIN_CLUSTERS on
+expect: champion day: real_minus_shadow is
+before: NEW
+diff --git a/src/tradingresearch/report.py b/src/tradingresearch/report.py
+--- a/src/tradingresearch/report.py
++++ b/src/tradingresearch/report.py
+@@ -334,7 +334,7 @@ def _wilson(k: int, n: int) -> dict:
+ def _boot(value: float, boot: ClusterBootstrap | None, trades: list[Trade] | tuple[Trade, ...]) -> dict:
+     """A mean and its cluster-bootstrap interval; ci95 is null under MIN_CLUSTERS entry sessions (`insufficient`)."""
+     return {"value": value, "clusters": cluster_count(trades),
+-            "ci95": None if boot is None else [boot.ci.lower, boot.ci.upper]}
++            "ci95": None if boot is None or cluster_count(trades) <= MIN_CLUSTERS else [boot.ci.lower, boot.ci.upper]}
+ 
+ 
+ def _p1(trades: tuple[Trade, ...]) -> dict | None:

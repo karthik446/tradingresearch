@@ -1,0 +1,56 @@
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -81,23 +81,47 @@
+ 
+ 
+ def check_license(root: Path) -> Result:
+-    raise NotImplementedError("TODO(w9l2.1)")
++    path = root / "LICENSE"
++    if not path.exists():
++        return False, "LICENSE missing"
++    if not path.read_text().startswith("MIT License"):
++        return False, "LICENSE does not start `MIT License`"
++    return True, "LICENSE is the MIT licence"
+ 
+ 
+ def check_readme_licences(root: Path) -> Result:
+-    raise NotImplementedError("TODO(w9l2.1)")
++    text = _readme(root)
++    if text is None:
++        return False, "README.md missing"
++    missing = [name for name, pattern in LICENCES.items() if not re.search(pattern, text)]
++    if missing:
++        return False, f"README.md does not name: {', '.join(missing)}"
++    return True, "README.md names MIT (code), CC BY-NC 4.0 (guide text), CDLA-Permissive-2.0 (dataset)"
+ 
+ 
+ def check_disclaimer(root: Path) -> Result:
+-    raise NotImplementedError("TODO(w9l2.1)")
++    text = _readme(root)
++    if text is None:
++        return False, "README.md missing"
++    if not any(DISCLAIMER in para.lower() for para in re.split(r"\n\s*\n", text)):
++        return False, f"README.md has no paragraph containing `{DISCLAIMER}`"
++    return True, f"README.md carries a `{DISCLAIMER}` paragraph"
+ 
+ 
+ def check_gitignore(root: Path) -> Result:
+-    raise NotImplementedError("TODO(w9l2.1)")
++    ignored = set(_git(root, "check-ignore", "--no-index", "--", *IGNORED).splitlines())
++    unignored = [p for p in IGNORED if p not in ignored]
++    if unignored:
++        return False, f".gitignore does not cover: {', '.join(unignored)}"
++    return True, f".gitignore covers {', '.join(IGNORED)}"
+ 
+ 
+ def check_tracked_data(root: Path) -> Result:
+-    raise NotImplementedError("TODO(w9l2.1)")
++    bad = [p for p in _git(root, "ls-files", "-z").split("\0")
++           if p and (Path(p).name == ".env" or p.startswith(PRIVATE_DIRS))]
++    if bad:
++        return False, f"tracked private files: {_named(bad)}"
++    return True, "no tracked .env, data/ or data-dev/ file"
+ 
+ 
+ CHECKS: dict[str, Callable[[Path], Result]] = {

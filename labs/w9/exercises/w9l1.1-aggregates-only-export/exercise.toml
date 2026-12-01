@@ -1,0 +1,21 @@
+id = "w9l1.1"
+title = "The export, aggregates only"
+effect = "`python labs/w9/tools/observe.py export` runs the lab's invented scorecards through your export: each graded card's printed lines next to the numbers it would publish, the cards left out, every string in the file (arms and horizons only), and a second run byte-identical to the first."
+goal = "Write report.export(card_list, since) and report.export_text: one entry per card with a graded trade, every number the printed card shows, unrounded, with its count and interval; no thesis id or ticker; stream_from an ISO date or null; JSON with sorted keys, 2-space indent, a newline, no NaN."
+what_tested = "On both invented datasets, since set and None: one entry per card with a graded trade, none for the rest; only numbers and arm or horizon names; the page's keys; counts, rates and Wilson intervals; means, clusters and bootstrap intervals (null under ten sessions); medians, sigma and MDE; P1 without unknowns, all unknown too; stream_from; sorted, indented text; NaN refused."
+writes = [
+  "card_export(c) in src/tradingresearch/report.py: arm, horizon, n, theses, the five lower-case state counts, fill_rate and abstention as {k, n, p}, then the statistics block.",
+  "The statistics as stats_lines computes them: win_rate {k, n, p, ci95}, mean_r_net {value, clusters, ci95}, real_minus_shadow with pairs or null, the MFE and MAE medians, mde {mde_r, sigma_r, alpha, power}, p1.",
+  "export(card_list, since): {schema: EXPORT_SCHEMA, stream_from: the ISO date or null, arms: the entries of the cards that have a graded trade, in report order}.",
+  "export_text(card_list, since): the export as JSON with sorted keys, a 2-space indent and one trailing newline; a NaN raises ValueError instead of being written.",
+]
+show_tests = ["test_one_entry_per_card_with_a_graded_trade", "test_stream_from_is_the_iso_date_or_null"]
+lab = "w9l1"
+concepts = ["aggregates-only", "byte-identical-reruns", "nan-is-not-json"]
+touches = ["src/tradingresearch/report.py"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w9/exercises/w9l1.1-aggregates-only-export/test_w9l1_1.py"
+observe = "python labs/w9/tools/observe.py export"
+paid = false
+fixtures = ["data/cards.json", "data/cards-hidden.json"]
+origin = "rebuild of week-9-end report.export and report.export_text; reference = the tag's own code"
+red_expect = "NotImplementedError: TODO(w9l1.1)"

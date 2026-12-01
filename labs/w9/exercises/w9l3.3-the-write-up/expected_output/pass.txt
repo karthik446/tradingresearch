@@ -1,0 +1,31 @@
+PASS w9l3.3: The write-up: the scorecards, the claim and what it cannot show
+observe: python labs/w9/tools/observe.py writeup
+  | == data/scorecards.json: the export of the invented cards, stream from 2027-02-01 ==
+  | champion day: n 14; win rate 0.4286 (6 of 14), 95% Wilson [0.2138, 0.6741]; mean r_net -0.0529
+  | R, 95% bootstrap [-0.4807, 0.4322] over 11 sessions; states {"cancelled": 1, "closed": 15,
+  | "expired": 2, "open": 1, "proposed": 0}; MDE 0.6504 R
+  | champion short: n 1; win rate 0.0000 (0 of 1), 95% Wilson [0.0000, 0.7935]; mean r_net -1.5300
+  | R, 95% bootstrap insufficient over 1 sessions; states {"cancelled": 0, "closed": 1, "expired":
+  | 0, "open": 2, "proposed": 0}; MDE none
+  | challenger day: n 10; win rate 0.4000 (4 of 10), 95% Wilson [0.1682, 0.6873]; mean r_net -0.2210
+  | R, 95% bootstrap [-0.7150, 0.2590] over 10 sessions; states {"cancelled": 0, "closed": 10,
+  | "expired": 1, "open": 0, "proposed": 0}; MDE 0.7413 R
+  | challenger swing: n 4; win rate 0.5000 (2 of 4), 95% Wilson [0.1500, 0.8500]; mean r_net -0.6075
+  | R, 95% bootstrap insufficient over 3 sessions; states {"cancelled": 1, "closed": 4, "expired":
+  | 0, "open": 0, "proposed": 0}; MDE 1.2693 R
+  | == your [writeup] table, as fields.read gives it ==
+  | {
+  |  "claim": "no_edge_detected",
+  |  "mde_r": 0.65,
+  |  "names_interval": true,
+  |  "row": [
+  |   {
+  |    "arm": "champion",
+  |    "horizon": "day",
+  |    "mean_ci_lower": -0.48,
+  |    "mean_ci_upper": 0.43,
+  |    "mean_r": -0.05,
+  |    "n": 14,
+  |    "open_trades": 1,
+  |    "win_ci_lower": 0.21,
+[... 40 more lines not shown]

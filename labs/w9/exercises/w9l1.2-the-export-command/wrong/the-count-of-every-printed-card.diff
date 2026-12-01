@@ -1,0 +1,15 @@
+why: the line counts every printed card, ungraded ones too
+expect: expected it to count the printed cards that have a graded trade
+before: NEW
+diff --git a/src/tradingresearch/commands/report.py b/src/tradingresearch/commands/report.py
+--- a/src/tradingresearch/commands/report.py
++++ b/src/tradingresearch/commands/report.py
+@@ -23,7 +23,7 @@ def cmd_report(args, cfg) -> None:
+     print("\n".join(scorecards.render(card_list, scorecards.run_costs(conn, since), since, excluded or ((), ()))))
+     if args.export is not None:
+         args.export.write_text(scorecards.export_text(card_list, since))
+-        shown = sum(1 for c in card_list if c.trades)
++        shown = len(card_list)
+         print(f"exported {shown} graded scorecards (aggregates only) to {args.export}" if shown else
+               f'exported to {args.export}: no graded trades yet, "arms": []')
+ 

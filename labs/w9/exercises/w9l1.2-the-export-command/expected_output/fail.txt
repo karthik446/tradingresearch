@@ -1,0 +1,5 @@
+FAIL w9l1.2 (try 1): tr report --export, refused before it overwrites
+  `tr report --include-pre-live --export scorecards.json` was rejected with argparse's `unrecognized
+  arguments`; expected --export to take a path (and --force to be a switch)
+  hint 1 unlocks after 2 failed runs; hint 2 unlocks after 5 failed runs; the solution unlocks after
+  10 failed runs or when the check is green

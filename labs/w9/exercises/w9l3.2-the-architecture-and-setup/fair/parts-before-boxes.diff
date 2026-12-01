@@ -1,0 +1,16 @@
+why: the parts written before the boxes in the same block; an array of tables keeps its own order
+expect: green
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -92,6 +92,10 @@ reads from and writes to one SQLite journal, so a step that fails can be rerun w
+ The claims below are checked against the code by the week-9 labs.
+ 
+ ```toml
++[[architecture.part]]
++module = "src/tradingresearch/retry.py"
++adr = "docs/adr/ADR-014-provider-interface.md"
++
+ [[architecture.box]]
+ command = "tr screen"
+ module = "src/tradingresearch/screen.py"

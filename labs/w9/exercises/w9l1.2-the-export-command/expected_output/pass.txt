@@ -1,0 +1,31 @@
+PASS w9l1.2: tr report --export, refused before it overwrites
+observe: python labs/w9/tools/observe.py export
+  | == report.export over labs/w9/data/cards.json (6 cards, since 2027-02-01) ==
+
+  | champion day: 14 graded trades; the card prints:
+  |     | champion day: 19 theses: 15 closed (14 graded), 2 expired, 1 cancelled, 1 open, 0 proposed
+  |     |   fill rate 16/18 = 88.9% (filled / (filled + expired)); abstention 4/23 = 17.4% (no-
+  | trades / main-analysis decisions for day, both arms)
+  |     |   win rate 6/14 = 42.9%, 95% CI [21.4%, 67.4%] (Wilson)
+  |     |   mean r_net -0.05 R, 95% CI [-0.48, +0.43] (cluster bootstrap over 11 entry sessions,
+  | 2000 resamples, seed 0)
+  |     |   real - shadow +0.02 R over 12 pairs, 95% CI [-0.25, +0.25] (cluster bootstrap over 10
+  | entry sessions, 2000 resamples, seed 0)
+  |     |   median MFE +0.92 R, median MAE -0.56 R
+  |     |   with n = 14, only effects >= 0.65 R are detectable (sigma 0.87 R from these trades,
+  | alpha 0.05, power 0.8)
+  |     |   P1 met 5/8 = 62.5%, 95% CI [30.6%, 86.3%] (Wilson); 3 unknown excluded
+  |     |                P1 met       P1 not met
+  |     |   r_net > 0    Earned 2     Lucky 0
+  |     |   r_net <= 0   Unlucky 3    Deserved 3
+  |   your export:
+  |     abstention: {"k": 4, "n": 23, "p": 0.1739}
+  |     fill_rate: {"k": 16, "n": 18, "p": 0.8889}
+  |     mde: {"mde_r": 0.6504, "sigma_r": 0.8687, "alpha": 0.05, "power": 0.8}
+  |     mean_r_net: {"value": -0.0529, "clusters": 11, "ci95": [-0.4807, 0.4322]}
+  |     median_mae_r: -0.56
+  |     median_mfe_r: 0.92
+  |     n: 14
+  |     p1: {"k": 5, "n": 8, "p": 0.625, "ci95": [0.3057, 0.8632], "unknown": 3, "two_by_two":
+  | {"Earned": 2, "Lucky": 0, "Unlucky": 3, "Deserved": 3}}
+[... 110 more lines not shown]

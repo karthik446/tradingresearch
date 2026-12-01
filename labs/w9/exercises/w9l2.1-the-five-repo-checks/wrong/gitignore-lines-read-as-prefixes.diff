@@ -1,0 +1,18 @@
+why: check_gitignore reads .gitignore as path prefixes instead of asking git, so `/data/` or `.idea` written another way does not count
+expect: untracked): printed `FAIL gitignore
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -109,8 +109,9 @@
+ 
+ 
+ def check_gitignore(root: Path) -> Result:
+-    ignored = set(_git(root, "check-ignore", "--no-index", "--", *IGNORED).splitlines())
+-    unignored = [p for p in IGNORED if p not in ignored]
++    gi = root / ".gitignore"
++    patterns = [ln for ln in gi.read_text().splitlines() if ln] if gi.exists() else []
++    unignored = [p for p in IGNORED if not any(p == pat or p.startswith(pat) for pat in patterns)]
+     if unignored:
+         return False, f".gitignore does not cover: {', '.join(unignored)}"
+     return True, f".gitignore covers {', '.join(IGNORED)}"

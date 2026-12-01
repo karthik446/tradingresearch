@@ -1,0 +1,14 @@
+why: the first section whose title says reader setup, not every one joined: a README has one
+expect: green
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -150,7 +150,7 @@
+     missing = [s for s in SECTIONS if not any(s in title.lower() for title, _ in found)]
+     if missing:
+         return False, f"README.md has no section: {', '.join(missing)}"
+-    setup = "\n".join(body for title, body in found if "reader setup" in title.lower())
++    setup = next(body for title, body in found if "reader setup" in title.lower())
+     absent = [word for word in READER_SETUP if word not in setup]
+     if absent:
+         return False, f"README.md reader setup does not name: {', '.join(absent)}"

@@ -1,0 +1,30 @@
+PASS w9l2.2: Secret-shaped strings and the reader setup
+observe: python labs/w9/tools/observe.py release
+  | == your CHECKS on the shown repo (labs/w9/data/repo.json, committed with git in a scratch
+  | folder) ==
+  | ok license: LICENSE is the MIT licence
+  | ok readme_licences: README.md names MIT (code), CC BY-NC 4.0 (guide text), CDLA-Permissive-2.0
+  | (dataset)
+  | ok disclaimer: README.md carries a `not financial advice` paragraph
+  | ok gitignore: .gitignore covers data/x.db, data-dev/x, .env, .idea/x, data/traces/x
+  | ok tracked_data: no tracked .env, data/ or data-dev/ file
+  | ok secrets: no secret-shaped string in 7 tracked text files
+  | ok readme_setup: README.md has Reference architecture and Reader setup (ANTHROPIC_API_KEY,
+  | APCA_API_KEY_ID, US-only)
+
+  | == one break per check, each in a fresh copy of the shown repo ==
+  | LICENSE starts `Apache License`
+  |   FAIL license: LICENSE does not start `MIT License`
+  | README.md says CC BY 4.0, not CC BY-NC 4.0
+  |   FAIL readme_licences: README.md does not name: CC BY-NC 4.0 (guide text)
+  | README.md without its `Not financial advice` sentence
+  |   FAIL disclaimer: README.md has no paragraph containing `not financial advice`
+  | .gitignore without its `.idea/` line
+  |   FAIL gitignore: .gitignore does not cover: .idea/x
+  | data-dev/x committed
+  |   FAIL tracked_data: tracked private files: data-dev/x
+  | a secret-shaped sk_or_key string committed on line 2 of src/fakeco/settings.py
+  |   FAIL secrets: 1 secret-shaped strings: src/fakeco/settings.py:2 (sk_or_key)
+  | APCA_API_KEY_ID moved from the reader setup to a later section
+  |   FAIL readme_setup: README.md reader setup does not name: APCA_API_KEY_ID
+next: `tr lab next` commits it and moves on; `tr lab solution` shows the reference to compare

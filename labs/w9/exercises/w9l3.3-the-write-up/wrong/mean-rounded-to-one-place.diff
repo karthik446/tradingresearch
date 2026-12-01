@@ -1,0 +1,15 @@
+why: the champion's day mean is rounded to one place, -0.1, which moves it by about twice the tolerance
+expect: `mean_r` is -0.1
+before: NEW
+diff --git a/docs/writeup.md b/docs/writeup.md
+--- a/docs/writeup.md
++++ b/docs/writeup.md
+@@ -42,7 +42,7 @@ n = 14
+ win_rate = 0.43
+ win_ci_lower = 0.21
+ win_ci_upper = 0.67
+-mean_r = -0.05
++mean_r = -0.1
+ mean_ci_lower = -0.48
+ mean_ci_upper = 0.43
+ open_trades = 1

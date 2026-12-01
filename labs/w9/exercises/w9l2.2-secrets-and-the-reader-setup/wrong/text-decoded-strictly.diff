@@ -1,0 +1,15 @@
+why: the bytes are decoded as strict UTF-8, so one Latin-1 byte in a tracked file crashes the run
+expect: UnicodeDecodeError
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -135,7 +135,7 @@
+         if b"\0" in data:
+             continue  # binary
+         scanned += 1
+-        for n, line in enumerate(data.decode("utf-8", "replace").splitlines(), 1):
++        for n, line in enumerate(data.decode("utf-8").splitlines(), 1):
+             hits += [f"{rel}:{n} ({name})" for name, pattern in SECRETS.items() if pattern.search(line)]
+     if hits:
+         return False, f"{len(hits)} secret-shaped strings: {_named(hits)}"

@@ -1,0 +1,36 @@
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -178,7 +178,22 @@
+ 
+ def check_fresh_clone(root: Path) -> Result:
+     """Clone HEAD into a temp dir, `uv sync --frozen`, the gate and the tests there; the temp dir is removed after."""
+-    raise NotImplementedError("TODO(w9l2.3)")
++    print("fresh-clone: needs network for `uv sync --frozen`; no key and no model call")
++    head = _git(root, "rev-parse", "HEAD").strip()
++    with tempfile.TemporaryDirectory(prefix="tr-release-") as tmp:
++        clone, data = Path(tmp) / "repo", Path(tmp) / "data"
++        env = {k: v for k, v in os.environ.items() if k not in UNSET} | {"TR_DATA_DIR": str(data)}
++        steps = [(["git", "clone", "--quiet", str(root), str(clone)], Path(tmp)),
++                 (["git", "checkout", "--quiet", "--detach", head], clone),
++                 (["uv", "sync", "--frozen"], clone),
++                 (["uv", "run", "--frozen", "python", "ci/gate.py"], clone),
++                 (["uv", "run", "--frozen", "pytest", "-q", "-x", NO_INDEX_TEST], clone)]
++        for cmd, cwd in steps:
++            done = run(cmd, cwd, env)
++            if done.returncode:
++                last = next((ln for ln in reversed(f"{done.stdout}\n{done.stderr}".splitlines()) if ln.strip()), "")
++                return False, f"`{' '.join(cmd[:4])}` exited {done.returncode}: {last.strip()[:200]}"
++    return True, f"HEAD {head[:12]} in a clean clone: uv sync --frozen, ci/gate.py and pytest -q -x pass (the retrieval-index test is deselected)"
+ 
+ 
+ # -- command --------------------------------------------------------------------------------------------------------
+@@ -190,7 +205,7 @@
+     p.add_argument("--fresh-clone", action="store_true",
+                    help="also clone HEAD, uv sync --frozen (network), run the gate and the tests in the clone")
+     args = p.parse_args(argv)
+-    checks = dict(CHECKS)  # TODO(w9l2.3): with --fresh-clone, check_fresh_clone runs last, as "fresh_clone"
++    checks = dict(CHECKS) | ({"fresh_clone": check_fresh_clone} if args.fresh_clone else {})
+     failed = 0
+     for name, check in checks.items():
+         ok, detail = check(root)

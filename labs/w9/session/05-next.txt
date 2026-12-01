@@ -1,0 +1,4 @@
+committed `lab w9l1.1: green`: src/tradingresearch/report.py
+exercise w9l1.2: tr report --export, refused before it overwrites
+edit: src/tradingresearch/commands/report.py, tests/fixtures/help/report.txt (look for TODO(w9l1.2))
+then: tr lab verify

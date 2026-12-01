@@ -1,0 +1,19 @@
+why: a ````markdown sample shows an example [rc_1] table; the real block is the only top-level one
+expect: green
+diff --git a/docs/decisions/rc-1.md b/docs/decisions/rc-1.md
+--- a/docs/decisions/rc-1.md
++++ b/docs/decisions/rc-1.md
+@@ -6,6 +6,13 @@ prose below is for a reader and is not graded; the call is the `[rc_1]` table in
+ 
+ ## The rule
+ 
++````markdown
++```toml
++[rc_1]
++journal = "a"
++```
++````
++
+ rc_1 was registered before its first challenger thesis, with the rule `tr learn` prints: over the first 20 paired
+ sessions, adopt if the lower end of the 95% interval of the per-session r_net delta (challenger minus champion) is
+ above zero and the lower end of the P1 met-rate guard's interval is at least -0.10; otherwise reject. If 20 pairs are

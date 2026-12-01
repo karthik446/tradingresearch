@@ -1,0 +1,16 @@
+why: the champion's short card gets an interval of its one trade's r on both ends, where the export has none
+expect: but the export has no mean interval
+before: NEW
+diff --git a/docs/writeup.md b/docs/writeup.md
+--- a/docs/writeup.md
++++ b/docs/writeup.md
+@@ -55,7 +55,8 @@ win_rate = 0.0
+ win_ci_lower = 0.0
+ win_ci_upper = 0.79
+ mean_r = -1.53
+-mean_ci = "insufficient"
++mean_ci_lower = -1.53
++mean_ci_upper = -1.53
+ open_trades = 2
+ 
+ [[writeup.row]]

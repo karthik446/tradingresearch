@@ -1,0 +1,18 @@
+why: the exported line is printed before the file is written: when the write fails, the line still says the file is there
+expect: exit 1, the line 'exported 4 graded scorecards
+before: NEW
+diff --git a/src/tradingresearch/commands/report.py b/src/tradingresearch/commands/report.py
+--- a/src/tradingresearch/commands/report.py
++++ b/src/tradingresearch/commands/report.py
+@@ -22,10 +22,10 @@ def cmd_report(args, cfg) -> None:
+     card_list = scorecards.cards(conn, arms, horizons, since)
+     print("\n".join(scorecards.render(card_list, scorecards.run_costs(conn, since), since, excluded or ((), ()))))
+     if args.export is not None:
+-        args.export.write_text(scorecards.export_text(card_list, since))
+         shown = sum(1 for c in card_list if c.trades)
+         print(f"exported {shown} graded scorecards (aggregates only) to {args.export}" if shown else
+               f'exported to {args.export}: no graded trades yet, "arms": []')
++        args.export.write_text(scorecards.export_text(card_list, since))
+ 
+ 
+ def register(sub) -> None:

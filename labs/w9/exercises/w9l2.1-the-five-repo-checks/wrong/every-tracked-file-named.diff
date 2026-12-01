@@ -1,0 +1,15 @@
+why: the FAIL detail names every committed private file, however many, instead of SHOWN and a count
+expect: names 12 of them
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -120,7 +120,7 @@
+     bad = [p for p in _git(root, "ls-files", "-z").split("\0")
+            if p and (Path(p).name == ".env" or p.startswith(PRIVATE_DIRS))]
+     if bad:
+-        return False, f"tracked private files: {_named(bad)}"
++        return False, f"tracked private files: {', '.join(bad)}"
+     return True, "no tracked .env, data/ or data-dev/ file"
+ 
+ 

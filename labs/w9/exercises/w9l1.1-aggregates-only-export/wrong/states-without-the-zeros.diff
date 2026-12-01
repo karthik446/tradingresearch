@@ -1,0 +1,15 @@
+why: states keeps only the states a card has, so a reader cannot tell 0 from missing
+expect: expected a count under each of
+before: NEW
+diff --git a/src/tradingresearch/report.py b/src/tradingresearch/report.py
+--- a/src/tradingresearch/report.py
++++ b/src/tradingresearch/report.py
+@@ -371,7 +371,7 @@ def card_export(c: Card) -> dict:
+     """One graded card as numbers: its counts, rates and statistics, never a thesis id, ticker or text."""
+     s = Counter(c.states)
+     return {"arm": c.arm, "horizon": c.horizon, "n": len(c.trades), "theses": sum(s.values()),
+-            "states": {state.lower(): s[state] for state in STATES},
++            "states": {state.lower(): k for state, k in s.items()},
+             "fill_rate": _rate(c.filled, c.filled + s["EXPIRED"]), "abstention": _rate(c.no_trades, c.answered),
+             **_stats(c.trades)}
+ 

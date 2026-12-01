@@ -1,0 +1,17 @@
+why: the dataset licence is matched without its version: a README naming CDLA-Permissive-1.0 passes
+expect: with `CDLA-Permissive-1.0`
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -93,7 +93,9 @@ def check_readme_licences(root: Path) -> Result:
+     text = _readme(root)
+     if text is None:
+         return False, "README.md missing"
+-    missing = [name for name, pattern in LICENCES.items() if not re.search(pattern, text)]
++    wanted = {"MIT (code)": r"\bMIT\b", "CC BY-NC 4.0 (guide text)": r"CC BY-NC 4\.0",
++              "CDLA-Permissive-2.0 (dataset)": "CDLA-Permissive"}
++    missing = [name for name, pattern in wanted.items() if not re.search(pattern, text)]
+     if missing:
+         return False, f"README.md does not name: {', '.join(missing)}"
+     return True, "README.md names MIT (code), CC BY-NC 4.0 (guide text), CDLA-Permissive-2.0 (dataset)"

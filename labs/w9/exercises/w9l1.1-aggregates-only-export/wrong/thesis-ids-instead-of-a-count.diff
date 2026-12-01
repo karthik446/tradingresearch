@@ -1,0 +1,15 @@
+why: theses lists the graded theses' ids instead of counting every thesis: ids leak into a public file
+expect: expected aggregates only
+before: NEW
+diff --git a/src/tradingresearch/report.py b/src/tradingresearch/report.py
+--- a/src/tradingresearch/report.py
++++ b/src/tradingresearch/report.py
+@@ -370,7 +370,7 @@ def _stats(trades: tuple[Trade, ...]) -> dict:
+ def card_export(c: Card) -> dict:
+     """One graded card as numbers: its counts, rates and statistics, never a thesis id, ticker or text."""
+     s = Counter(c.states)
+-    return {"arm": c.arm, "horizon": c.horizon, "n": len(c.trades), "theses": sum(s.values()),
++    return {"arm": c.arm, "horizon": c.horizon, "n": len(c.trades), "theses": [t.thesis_id for t in c.trades],
+             "states": {state.lower(): s[state] for state in STATES},
+             "fill_rate": _rate(c.filled, c.filled + s["EXPIRED"]), "abstention": _rate(c.no_trades, c.answered),
+             **_stats(c.trades)}

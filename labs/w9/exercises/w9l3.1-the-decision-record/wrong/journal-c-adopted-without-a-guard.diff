@@ -1,0 +1,23 @@
+why: the delta clears zero on 20 pairs and the guard has no interval, so the reader adopts on the delta alone; a guard that cannot be computed cannot pass
+expect: `status` is 'adopted'
+before: NEW
+diff --git a/docs/decisions/rc-1.md b/docs/decisions/rc-1.md
+--- a/docs/decisions/rc-1.md
++++ b/docs/decisions/rc-1.md
+@@ -35,13 +35,13 @@ own record.
+ 
+ ```toml
+ [rc_1]
+-journal = "d"
++journal = "c"
+ status = "adopted"
+ pairs = 20
+ n_planned = 20
+-delta_lower = 0.15
+-guard_lower = -0.08
++delta_lower = 0.32
+ day60_closed = false
+ written = true
+ tr_daily = "unchanged"
++guard_computable = false
+ ```

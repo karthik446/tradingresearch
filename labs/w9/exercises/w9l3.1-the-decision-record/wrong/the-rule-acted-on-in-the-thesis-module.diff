@@ -1,0 +1,15 @@
+why: the thesis module applies the adopted rule to every champion thesis; rules.py is untouched
+expect: differ from week-9-start: src/tradingresearch/thesis.py
+before: NEW
+diff --git a/src/tradingresearch/thesis.py b/src/tradingresearch/thesis.py
+--- a/src/tradingresearch/thesis.py
++++ b/src/tradingresearch/thesis.py
+@@ -515,6 +515,8 @@ def thesis(conn: sqlite3.Connection, analysis: Analysis, provider, *, asked: tup
+     computed from the journal, see `playbook_for`). `guard_ids` names the learner's thesis guards (none by default);
+     every rejection is audited in `<data_dir>/audit.jsonl`."""
+     guards.resolve(guard_ids, "thesis")  # an unknown guard: refused before the call
++    if arm == "champion" and post is None:
++        post = rules.post(rules.resolve("short-sma50-trend"), analysis)
+     shown = playbook_for(conn, analysis, prompt_version, playbook)
+     item = item_for(analysis, asked, arm, shown, cited_headlines(conn, analysis, data_dir))  # refusal: before the call
+     run = run_eval(Dataset.of("thesis", [item]), provider, [ThesesValid()],

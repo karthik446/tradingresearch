@@ -1,0 +1,21 @@
+id = "w9l2.2"
+title = "Secret-shaped strings and the reader setup"
+effect = "`python labs/w9/tools/observe.py release` now also prints the secrets and readme_setup lines: ok on the shown repo although its untracked .env and a binary file hold secret-shaped strings, then a FAIL for a committed key (place and pattern, never the key) and for each broken README section."
+goal = "Write check_secrets (every tracked text file scanned for the SECRETS patterns; each hit named by file, line and pattern, never the match) and check_readme_setup (both SECTIONS present as headings outside code fences; the reader setup section names ANTHROPIC_API_KEY, APCA_API_KEY_ID and US-only)."
+what_tested = "On two invented git repos: complete ones pass with the page's ok details and text-file count, although an untracked .env, binaries (one with no suffix) and bare key prefixes hold key-like text. A committed key is named path:line (pattern), never printed; every hit named, at most SHOWN; accented names, Latin-1 read. readme_setup fails naming only what is missing; the setup ends at its own level."
+writes = [
+  "check_secrets: each path of `git ls-files -z`; skip a file that is not on disk or holds a NUL byte; decode UTF-8 with errors replaced; per line from 1, a hit `path:line (pattern)` for each SECRETS pattern found.",
+  "check_secrets details: FAIL with the number of hits and _named(hits); ok saying how many tracked text files were scanned. The match itself is never printed.",
+  "check_readme_setup: README.md missing is a FAIL; each of SECTIONS must be in some heading of sections(text), any case; else FAIL naming the missing ones.",
+  "Then the bodies of the sections titled reader setup (subsections included) must hold each READER_SETUP word; FAIL naming those absent.",
+]
+show_tests = ["test_a_secret_is_named_by_file_line_and_pattern_never_shown", "test_readme_setup_names_what_is_missing"]
+lab = "w9l2"
+concepts = ["secret-shaped-not-secret", "headings-outside-code-fences"]
+touches = ["ci/release_check.py"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w9/exercises/w9l2.2-secrets-and-the-reader-setup/test_w9l2_2.py"
+observe = "python labs/w9/tools/observe.py release"
+paid = false
+fixtures = ["data/repo.json", "data/repo-hidden.json"]
+origin = "rebuild of week-9-end ci/release_check.py (check_secrets, check_readme_setup); reference = the tag's own code"
+red_expect = "NotImplementedError: TODO(w9l2.2)"

@@ -1,0 +1,20 @@
+id = "w9l3.3"
+title = "The write-up: the scorecards, the claim and what it cannot show"
+effect = "docs/writeup.md tells a reader what was built and what the exported scorecards show, with its numbers in a [writeup] table; `python labs/w9/tools/observe.py writeup` prints each card of the lab's invented export beside your row, and the claim and MDE the export supports."
+goal = "Write the week's write-up over the lab's invented export: a row per card with its counts, rates and intervals, a missing interval said as insufficient, and the claim the intervals support, with the smallest effect the export could have detected. The prose is for a reader and is not graded."
+what_tested = "Against labs/w9/data/scorecards.json: one writeup.row per card (arm and horizon), n and open_trades exact, the rates and the mean within 0.005, the mean interval where the card has one and the word insufficient in mean_ci where it has none; claim from the intervals, mde_r of the largest card, names_interval true; the same values must not fit the hidden export."
+writes = [
+  "docs/writeup.md: What was built, The scorecards, The claim and What it cannot show, in your own words; this prose is for a reader and is not graded.",
+  "[writeup]: claim (no_edge_detected, edge_detected or insufficient), mde_r and names_interval.",
+  "A writeup.row per card: arm, horizon, n, win_rate, win_ci_lower, win_ci_upper, mean_r, then mean_ci_lower and mean_ci_upper, or the word insufficient in mean_ci, and open_trades.",
+]
+show_tests = ["test_the_claim_is_what_the_intervals_support"]
+lab = "w9l3"
+concepts = ["a-missing-interval-is-said-not-filled", "no-edge-detected-is-not-no-edge"]
+touches = ["docs/writeup.md"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w9/exercises/w9l3.3-the-write-up/test_w9l3_3.py"
+observe = "python labs/w9/tools/observe.py writeup"
+paid = false
+fixtures = ["labs/w9/data/scorecards.json", "labs/w9/data/scorecards-hidden.json"]
+origin = "new for the labs: chapter 9 section 6 (freeze, tag, write-up); reference = the week-9-end write-up's claim discipline, over an invented export instead of the author's"
+red_expect = "docs/writeup.md: no ```toml block"

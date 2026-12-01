@@ -1,0 +1,15 @@
+why: the analyze box names the Anthropic adapter, which the handler reaches only through the provider interface
+expect: is not among the modules whose functions
+before: NEW
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -98,7 +98,7 @@ module = "src/tradingresearch/screen.py"
+ 
+ [[architecture.box]]
+ command = "tr analyze"
+-module = "src/tradingresearch/analyze.py"
++module = "src/tradingresearch/providers/anthropic.py"
+ 
+ [[architecture.box]]
+ command = "tr thesis"

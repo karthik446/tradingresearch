@@ -1,0 +1,17 @@
+why: the challenger's day interval is written upper end first
+expect: the mean interval [0.26, -0.72]
+before: NEW
+diff --git a/docs/writeup.md b/docs/writeup.md
+--- a/docs/writeup.md
++++ b/docs/writeup.md
+@@ -66,8 +66,8 @@ win_rate = 0.40
+ win_ci_lower = 0.17
+ win_ci_upper = 0.69
+ mean_r = -0.22
+-mean_ci_lower = -0.72
+-mean_ci_upper = 0.26
++mean_ci_lower = 0.26
++mean_ci_upper = -0.72
+ open_trades = 0
+ 
+ [[writeup.row]]

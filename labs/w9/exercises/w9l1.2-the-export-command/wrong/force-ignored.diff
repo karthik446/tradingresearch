@@ -1,0 +1,15 @@
+why: --force is parsed but never read: an existing file is refused even with it
+expect: over an existing file: exit 2
+before: NEW
+diff --git a/src/tradingresearch/commands/report.py b/src/tradingresearch/commands/report.py
+--- a/src/tradingresearch/commands/report.py
++++ b/src/tradingresearch/commands/report.py
+@@ -11,7 +11,7 @@ from .. import report as scorecards
+ 
+ 
+ def cmd_report(args, cfg) -> None:
+-    if args.export is not None and args.export.exists() and not args.force:
++    if args.export is not None and args.export.exists():
+         print(f"refused: {args.export} exists; --force overwrites it", file=sys.stderr)
+         raise SystemExit(2)
+     conn = journal.connect(cfg.db_path)

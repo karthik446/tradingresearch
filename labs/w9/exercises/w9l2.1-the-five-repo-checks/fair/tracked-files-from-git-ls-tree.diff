@@ -1,0 +1,14 @@
+why: the tracked files read from the committed tree with git ls-tree instead of the index; every repo the check builds is committed, so the files are the same
+expect: green
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -117,7 +117,7 @@ def check_gitignore(root: Path) -> Result:
+ 
+ 
+ def check_tracked_data(root: Path) -> Result:
+-    bad = [p for p in _git(root, "ls-files", "-z").split("\0")
++    bad = [p for p in _git(root, "ls-tree", "-r", "-z", "--name-only", "HEAD").split("\0")
+            if p and (Path(p).name == ".env" or p.startswith(PRIVATE_DIRS))]
+     if bad:
+         return False, f"tracked private files: {_named(bad)}"

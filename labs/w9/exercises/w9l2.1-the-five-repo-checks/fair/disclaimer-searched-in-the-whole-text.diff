@@ -1,0 +1,14 @@
+why: the phrase has no blank line inside it, so searching the whole README finds the same paragraphs
+expect: green
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -103,7 +103,7 @@
+     text = _readme(root)
+     if text is None:
+         return False, "README.md missing"
+-    if not any(DISCLAIMER in para.lower() for para in re.split(r"\n\s*\n", text)):
++    if DISCLAIMER not in text.lower():
+         return False, f"README.md has no paragraph containing `{DISCLAIMER}`"
+     return True, f"README.md carries a `{DISCLAIMER}` paragraph"
+ 

@@ -1,0 +1,21 @@
+id = "w9l3.1"
+title = "The decision record for rc_1"
+effect = "docs/decisions/rc-1.md says what the registered rule gave one journal of the rule change rc_1, in prose for a reader and in an [rc_1] table the check reads; `python labs/w9/tools/observe.py learn` prints what `tr learn --status` and `--decide rc_1` show for each invented journal."
+goal = "Pick one invented journal, read what `tr learn` prints for it and write the decision record: the rule, the journal, the call and what changes, with the call as an [rc_1] table of typed fields. The prose is not graded."
+what_tested = "The [rc_1] table holds exactly its keys and types. Its journal is decided again by the shipped adopt.decide_pairs, field by field: n_planned, pairs, day60_closed, status, both lower bounds to 0.005 (or not computable) and written; tr_daily unchanged, the code and prompts equal to week-9-start in the tree and the index; the values must not also fit the hidden journal."
+writes = [
+  "docs/decisions/rc-1.md: the rule as registered, the journal and the day it was read, the decision and what changes, in prose for a reader (not graded).",
+  "A top-level ```toml block (not inside another fence or a comment) with an [rc_1] table: journal (a to e), status, pairs, n_planned, delta_lower and guard_lower, day60_closed, written, tr_daily.",
+  "A bound with no interval (under 10 sessions) is written `delta_computable = false` or `guard_computable = false` instead of its lower bound.",
+  "No code changes: the package, the prompts and their hashes stay as they were at week-9-start, staged or not.",
+]
+show_tests = ["test_the_call_is_the_rule_applied_to_the_journal"]
+lab = "w9l3"
+concepts = ["a-registered-rule-decides", "record-then-act"]
+touches = ["docs/decisions/rc-1.md"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w9/exercises/w9l3.1-the-decision-record/test_w9l3_1.py"
+observe = "python labs/w9/tools/observe.py learn"
+paid = false
+fixtures = ["data/journal.json", "data/journal-hidden.json"]
+origin = "new for the labs: chapter 9 section 3 (the adoption decision); reference = adopt.decide_pairs and commands/learn.py at week-9-end"
+red_expect = "no ```toml block"

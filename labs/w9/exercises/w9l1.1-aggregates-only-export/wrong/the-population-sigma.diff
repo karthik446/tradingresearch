@@ -1,0 +1,15 @@
+why: sigma is the population standard deviation; the printed power line uses the sample one
+expect: champion day: mde is
+before: NEW
+diff --git a/src/tradingresearch/report.py b/src/tradingresearch/report.py
+--- a/src/tradingresearch/report.py
++++ b/src/tradingresearch/report.py
+@@ -356,7 +356,7 @@ def _stats(trades: tuple[Trade, ...]) -> dict:
+         shadow = {**_boot(diff, real_vs_shadow(trades), pairs), "pairs": len(pairs)}
+     mde = None
+     if n >= 2:
+-        sd = statistics.stdev(t.r_net for t in trades)
++        sd = statistics.pstdev(t.r_net for t in trades)
+         m = mde_continuous(n, sd)
+         mde = {"mde_r": m.mde, "sigma_r": sd, "alpha": m.alpha, "power": m.power}
+     return {"win_rate": _wilson(sum(t.r_net > 0 for t in trades), n),

@@ -1,0 +1,15 @@
+why: check_license also accepts `MIT Licence`, which is not the first line of the MIT licence text
+expect: not `MIT License`: printed `ok license
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -84,7 +84,7 @@
+     path = root / "LICENSE"
+     if not path.exists():
+         return False, "LICENSE missing"
+-    if not path.read_text().startswith("MIT License"):
++    if not path.read_text().startswith(("MIT License", "MIT Licence")):
+         return False, "LICENSE does not start `MIT License`"
+     return True, "LICENSE is the MIT licence"
+ 

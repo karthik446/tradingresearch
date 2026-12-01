@@ -1,0 +1,18 @@
+why: a failed write is caught and dropped: no file, no error and exit 0, so a script or a reader takes the run for a success
+expect: expected no exported line, a non-zero exit and an error on stderr naming the path
+before: NEW
+diff --git a/src/tradingresearch/commands/report.py b/src/tradingresearch/commands/report.py
+--- a/src/tradingresearch/commands/report.py
++++ b/src/tradingresearch/commands/report.py
+@@ -22,7 +22,10 @@ def cmd_report(args, cfg) -> None:
+     card_list = scorecards.cards(conn, arms, horizons, since)
+     print("\n".join(scorecards.render(card_list, scorecards.run_costs(conn, since), since, excluded or ((), ()))))
+     if args.export is not None:
+-        args.export.write_text(scorecards.export_text(card_list, since))
++        try:
++            args.export.write_text(scorecards.export_text(card_list, since))
++        except OSError:
++            return
+         shown = sum(1 for c in card_list if c.trades)
+         print(f"exported {shown} graded scorecards (aggregates only) to {args.export}" if shown else
+               f'exported to {args.export}: no graded trades yet, "arms": []')

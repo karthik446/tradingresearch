@@ -1,0 +1,15 @@
+why: the guard's lower bound loses its minus sign: -0.08 becomes 0.08
+expect: `guard_lower` is 0.08
+before: NEW
+diff --git a/docs/decisions/rc-1.md b/docs/decisions/rc-1.md
+--- a/docs/decisions/rc-1.md
++++ b/docs/decisions/rc-1.md
+@@ -40,7 +40,7 @@ status = "adopted"
+ pairs = 20
+ n_planned = 20
+ delta_lower = 0.15
+-guard_lower = -0.08
++guard_lower = 0.08
+ day60_closed = false
+ written = true
+ tr_daily = "unchanged"

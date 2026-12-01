@@ -1,0 +1,84 @@
+diff --git a/docs/writeup.md b/docs/writeup.md
+--- a/docs/writeup.md
++++ b/docs/writeup.md
+@@ -5,10 +5,79 @@ graded; the numbers are the `[writeup]` table in the ```toml block at the end (l
+ 
+ ## What was built
+ 
++Every evening after the close, `tr daily` screens the market, writes an analysis and a thesis per candidate, settles
++earlier theses against later bars and grades them. A champion arm answers under the current rules, a challenger arm
++under a pre-registered rule change. `tr report` turns the graded theses into one scorecard per arm and horizon, and
++`tr report --export` publishes those scorecards as aggregates only: counts, rates and means, no ticker and no thesis.
++
+ ## The scorecards
+ 
++Four cards, from the export of a stream that starts on 2027-02-01. The champion's day horizon has the most graded
++trades, 14, with a win rate of 0.43 (95% interval 0.21 to 0.67) and a mean of -0.05 R per trade (95% interval -0.48 to
+++0.43). The challenger's day horizon has 10 graded trades, a win rate of 0.40 (0.17 to 0.69) and a mean of -0.22 R
++(-0.72 to +0.26). The champion's short horizon has one graded trade and the challenger's swing horizon four: their
++means, -1.53 R and -0.61 R, come with no interval, because there are too few sessions for the bootstrap.
++
+ ## The claim
+ 
++No edge detected. Every mean interval the export has reaches below zero, so none of the cards shows an edge. That is
++not evidence that there is no edge: with 14 trades, the smallest mean the champion's day card could have detected is
++about 0.65 R per trade, far larger than any edge a reasonable reader should expect.
++
+ ## What it cannot show
+ 
+-<!-- TODO(w9l3.3) -->
++The cards are short and the two small ones have no interval at all. Paper fills are not real fills. The stream starts
++on one date and covers one market, US-listed stocks. A later stream may show something these cards cannot.
++
++```toml
++[writeup]
++claim = "no_edge_detected"
++mde_r = 0.65
++names_interval = true
++
++[[writeup.row]]
++arm = "champion"
++horizon = "day"
++n = 14
++win_rate = 0.43
++win_ci_lower = 0.21
++win_ci_upper = 0.67
++mean_r = -0.05
++mean_ci_lower = -0.48
++mean_ci_upper = 0.43
++open_trades = 1
++
++[[writeup.row]]
++arm = "champion"
++horizon = "short"
++n = 1
++win_rate = 0.0
++win_ci_lower = 0.0
++win_ci_upper = 0.79
++mean_r = -1.53
++mean_ci = "insufficient"
++open_trades = 2
++
++[[writeup.row]]
++arm = "challenger"
++horizon = "day"
++n = 10
++win_rate = 0.40
++win_ci_lower = 0.17
++win_ci_upper = 0.69
++mean_r = -0.22
++mean_ci_lower = -0.72
++mean_ci_upper = 0.26
++open_trades = 0
++
++[[writeup.row]]
++arm = "challenger"
++horizon = "swing"
++n = 4
++win_rate = 0.50
++win_ci_lower = 0.15
++win_ci_upper = 0.85
++mean_r = -0.61
++mean_ci = "insufficient"
++open_trades = 0
++```

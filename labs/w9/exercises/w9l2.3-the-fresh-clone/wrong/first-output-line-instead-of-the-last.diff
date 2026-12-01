@@ -1,0 +1,15 @@
+why: the FAIL detail takes the first output line, usually progress, not the last, where the error is
+expect: does not name 'fatal: repository not found'
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -191,7 +191,7 @@
+         for cmd, cwd in steps:
+             done = run(cmd, cwd, env)
+             if done.returncode:
+-                last = next((ln for ln in reversed(f"{done.stdout}\n{done.stderr}".splitlines()) if ln.strip()), "")
++                last = next((ln for ln in f"{done.stdout}\n{done.stderr}".splitlines() if ln.strip()), "")
+                 return False, f"`{' '.join(cmd[:4])}` exited {done.returncode}: {last.strip()[:200]}"
+     return True, f"HEAD {head[:12]} in a clean clone: uv sync --frozen, ci/gate.py and pytest -q -x pass (the retrieval-index test is deselected)"
+ 

@@ -1,0 +1,33 @@
+why: the block's fences and lines indented three spaces
+expect: green
+diff --git a/docs/decisions/rc-1.md b/docs/decisions/rc-1.md
+--- a/docs/decisions/rc-1.md
++++ b/docs/decisions/rc-1.md
+@@ -33,15 +33,15 @@ Nothing in code this week. The rules and `tr daily` stay as they were at the sta
+ the journal and in this record, and moving the challenger's rule into the champion is a change of its own, with its
+ own record.
+ 
+-```toml
+-[rc_1]
+-journal = "d"
+-status = "adopted"
+-pairs = 20
+-n_planned = 20
+-delta_lower = 0.15
+-guard_lower = -0.08
+-day60_closed = false
+-written = true
+-tr_daily = "unchanged"
+-```
++   ```toml
++   [rc_1]
++   journal = "d"
++   status = "adopted"
++   pairs = 20
++   n_planned = 20
++   delta_lower = 0.15
++   guard_lower = -0.08
++   day60_closed = false
++   written = true
++   tr_daily = "unchanged"
++   ```

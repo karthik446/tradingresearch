@@ -1,0 +1,15 @@
+why: the entries come sorted by arm and horizon, not in report order: a reader finds a card by its arm and horizon, so the order is the writer's choice
+expect: green
+diff --git a/src/tradingresearch/report.py b/src/tradingresearch/report.py
+--- a/src/tradingresearch/report.py
++++ b/src/tradingresearch/report.py
+@@ -380,7 +380,8 @@ def export(card_list: list[Card], since: date | None) -> dict:
+     """The aggregate scorecards: one entry per (arm, horizon) card with a graded trade, in report order; `stream_from`
+     is null when pre-live sessions are included."""
+     return {"schema": EXPORT_SCHEMA, "stream_from": since and since.isoformat(),
+-            "arms": [card_export(c) for c in card_list if c.trades]}
++            "arms": sorted((card_export(c) for c in card_list if c.trades),
++                           key=lambda e: (e["arm"], e["horizon"]))}
+ 
+ 
+ def export_text(card_list: list[Card], since: date | None) -> str:

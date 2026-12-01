@@ -1,0 +1,15 @@
+why: a bare prefix such as `sk-ant-` counts as a secret, so a doc that names the prefixes, or the APCA_API_KEY_ID setting name, fails
+expect: printed `FAIL secrets: 4 secret-shaped
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -136,7 +136,7 @@
+             continue  # binary
+         scanned += 1
+         for n, line in enumerate(data.decode("utf-8", "replace").splitlines(), 1):
+-            hits += [f"{rel}:{n} ({name})" for name, pattern in SECRETS.items() if pattern.search(line)]
++            hits += [f"{rel}:{n} ({name})" for name, pattern in SECRETS.items() if re.search(pattern.pattern.split("[")[0], line)]
+     if hits:
+         return False, f"{len(hits)} secret-shaped strings: {_named(hits)}"
+     return True, f"no secret-shaped string in {scanned} tracked text files"

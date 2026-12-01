@@ -1,0 +1,14 @@
+why: any match found by finditer is a match found by search
+expect: green
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -136,7 +136,7 @@
+             continue  # binary
+         scanned += 1
+         for n, line in enumerate(data.decode("utf-8", "replace").splitlines(), 1):
+-            hits += [f"{rel}:{n} ({name})" for name, pattern in SECRETS.items() if pattern.search(line)]
++            hits += [f"{rel}:{n} ({name})" for name, pattern in SECRETS.items() if any(pattern.finditer(line))]
+     if hits:
+         return False, f"{len(hits)} secret-shaped strings: {_named(hits)}"
+     return True, f"no secret-shaped string in {scanned} tracked text files"

@@ -1,0 +1,16 @@
+why: a relative PATH is written beside the data folder, though the line names it as given: the file is not in the folder tr runs in
+expect: expected the file in the folder tr runs in
+before: NEW
+diff --git a/src/tradingresearch/commands/report.py b/src/tradingresearch/commands/report.py
+--- a/src/tradingresearch/commands/report.py
++++ b/src/tradingresearch/commands/report.py
+@@ -22,7 +22,8 @@ def cmd_report(args, cfg) -> None:
+     card_list = scorecards.cards(conn, arms, horizons, since)
+     print("\n".join(scorecards.render(card_list, scorecards.run_costs(conn, since), since, excluded or ((), ()))))
+     if args.export is not None:
+-        args.export.write_text(scorecards.export_text(card_list, since))
++        dest = args.export if args.export.is_absolute() else cfg.data_dir.parent / args.export
++        dest.write_text(scorecards.export_text(card_list, since))
+         shown = sum(1 for c in card_list if c.trades)
+         print(f"exported {shown} graded scorecards (aggregates only) to {args.export}" if shown else
+               f'exported to {args.export}: no graded trades yet, "arms": []')

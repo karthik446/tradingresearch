@@ -1,0 +1,16 @@
+why: the short card's zero rates written as the integer 0; a number is a number
+expect: green
+diff --git a/docs/writeup.md b/docs/writeup.md
+--- a/docs/writeup.md
++++ b/docs/writeup.md
+@@ -51,8 +51,8 @@ open_trades = 1
+ arm = "champion"
+ horizon = "short"
+ n = 1
+-win_rate = 0.0
+-win_ci_lower = 0.0
++win_rate = 0
++win_ci_lower = 0
+ win_ci_upper = 0.79
+ mean_r = -1.53
+ mean_ci = "insufficient"

@@ -1,0 +1,15 @@
+why: check_tracked_data walks the working tree, so the untracked .env and data/ that every checkout has count as tracked
+expect: tracked private files: .env, data
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -117,7 +117,7 @@
+ 
+ 
+ def check_tracked_data(root: Path) -> Result:
+-    bad = [p for p in _git(root, "ls-files", "-z").split("\0")
++    bad = [p for p in (str(f.relative_to(root)) for f in root.rglob("*") if f.is_file())
+            if p and (Path(p).name == ".env" or p.startswith(PRIVATE_DIRS))]
+     if bad:
+         return False, f"tracked private files: {_named(bad)}"

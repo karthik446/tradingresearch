@@ -1,0 +1,15 @@
+why: git check-ignore runs without --no-index, so a path that is already committed is never reported as ignored and the gitignore check fails too
+expect: data-dev/x committed: printed `FAIL gitignore
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -109,7 +109,7 @@
+ 
+ 
+ def check_gitignore(root: Path) -> Result:
+-    ignored = set(_git(root, "check-ignore", "--no-index", "--", *IGNORED).splitlines())
++    ignored = set(_git(root, "check-ignore", "--", *IGNORED).splitlines())
+     unignored = [p for p in IGNORED if p not in ignored]
+     if unignored:
+         return False, f".gitignore does not cover: {', '.join(unignored)}"

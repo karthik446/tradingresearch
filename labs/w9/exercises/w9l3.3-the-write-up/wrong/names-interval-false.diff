@@ -1,0 +1,15 @@
+why: names_interval is false although the means stand with their intervals
+expect: `names_interval` is false
+before: NEW
+diff --git a/docs/writeup.md b/docs/writeup.md
+--- a/docs/writeup.md
++++ b/docs/writeup.md
+@@ -33,7 +33,7 @@ on one date and covers one market, US-listed stocks. A later stream may show som
+ [writeup]
+ claim = "no_edge_detected"
+ mde_r = 0.65
+-names_interval = true
++names_interval = false
+ 
+ [[writeup.row]]
+ arm = "champion"

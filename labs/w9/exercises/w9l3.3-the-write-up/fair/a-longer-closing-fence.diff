@@ -1,0 +1,11 @@
+why: ``` opened and ```` closed, which still closes the block
+expect: green
+diff --git a/docs/writeup.md b/docs/writeup.md
+--- a/docs/writeup.md
++++ b/docs/writeup.md
+@@ -80,4 +80,4 @@ win_ci_upper = 0.85
+ mean_r = -0.61
+ mean_ci = "insufficient"
+ open_trades = 0
+-```
++````

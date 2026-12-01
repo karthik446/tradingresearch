@@ -1,0 +1,15 @@
+why: the exported line counts the graded cards of every arm, not of the cards the report printed: with --arm it names more scorecards than the file holds
+expect: expected the count of the printed cards with a graded trade, 2
+before: NEW
+diff --git a/src/tradingresearch/commands/report.py b/src/tradingresearch/commands/report.py
+--- a/src/tradingresearch/commands/report.py
++++ b/src/tradingresearch/commands/report.py
+@@ -23,7 +23,7 @@ def cmd_report(args, cfg) -> None:
+     print("\n".join(scorecards.render(card_list, scorecards.run_costs(conn, since), since, excluded or ((), ()))))
+     if args.export is not None:
+         args.export.write_text(scorecards.export_text(card_list, since))
+-        shown = sum(1 for c in card_list if c.trades)
++        shown = sum(1 for c in scorecards.cards(conn, list(scorecards.ARMS), horizons, since) if c.trades)
+         print(f"exported {shown} graded scorecards (aggregates only) to {args.export}" if shown else
+               f'exported to {args.export}: no graded trades yet, "arms": []')
+ 

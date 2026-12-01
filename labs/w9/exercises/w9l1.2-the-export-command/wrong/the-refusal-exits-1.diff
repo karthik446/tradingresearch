@@ -1,0 +1,15 @@
+why: the refusal exits with status 1, the status of a failed command; 2 is a refused invocation, as argparse uses
+expect: exit 1, stdout ''
+before: NEW
+diff --git a/src/tradingresearch/commands/report.py b/src/tradingresearch/commands/report.py
+--- a/src/tradingresearch/commands/report.py
++++ b/src/tradingresearch/commands/report.py
+@@ -13,7 +13,7 @@ from .. import report as scorecards
+ def cmd_report(args, cfg) -> None:
+     if args.export is not None and args.export.exists() and not args.force:
+         print(f"refused: {args.export} exists; --force overwrites it", file=sys.stderr)
+-        raise SystemExit(2)
++        raise SystemExit(1)
+     conn = journal.connect(cfg.db_path)
+     since = None if args.include_pre_live else sessions.FIRST_SESSION
+     arms = [args.arm] if args.arm else scorecards.arms_shown(conn, since)

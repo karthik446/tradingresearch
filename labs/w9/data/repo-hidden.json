@@ -1,0 +1,132 @@
+{
+  "about": "The hidden repo of lab w9l2: another invented project with another README layout (title-case and capital headings, the setup a level-3 section with a deeper subsection and a sibling after it, the licences as a list), .gitignore patterns written another way, binary files with no usual suffix, and tracked files whose names are close to the private ones (docs/data/, database/, config/.env.example). The checks run on both repos, so an answer that fits only the shown one fails. Same shape as repo.json.",
+  "tracked": {
+    "LICENSE": "MIT License\n\nCopyright (c) 2026-2027 Fakeco contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software, to deal in the\nsoftware without restriction, subject to the conditions in the full MIT licence text.\n",
+    "README.md": "# Fakeco Tools\n\nScripts that score invented trade ideas.\n\n## Licences\n\n- Code: MIT, see LICENSE.\n- Text: CC BY-NC 4.0.\n- Data: CDLA-Permissive-2.0.\n\n## Getting started\n\n### READER SETUP (about ten minutes)\n\n1. Install uv.\n2. Put `ANTHROPIC_API_KEY` in `.env`.\n\n#### Market data\n\n`APCA_API_KEY_ID` and its secret key; the feed is US-only.\n\n### Troubleshooting\n\nIf uv cannot find Python 3.12, install that first.\n\n# Reference Architecture\n\nA scheduler, a model call per idea, and a grader that reads the bars after the fact.\n\n## API LIMITS\n\nRequests are capped per minute. THIS IS NOT FINANCIAL ADVICE, and nothing here places an order.\n",
+    ".gitignore": "# local state\n/data/\n/data-dev\n.env\n.idea\n*.pyc\n",
+    "src/fakeco/__init__.py": "",
+    "src/fakeco/score.py": "def score(idea: dict) -> float:\n    return float(idea.get(\"r\", 0.0))\n",
+    "docs/data/schema.md": "# The data folder's schema\n\nA nested data folder is not the private one at the root.\n",
+    "database/schema.sql": "CREATE TABLE ideas (id TEXT PRIMARY KEY);\n",
+    "config/.env.example": "ANTHROPIC_API_KEY=\nAPCA_API_KEY_ID=not-a-real-id\n"
+  },
+  "untracked": {
+    "data/journal.db": "an invented journal, ignored and untracked\n",
+    "data/traces/run.jsonl": "{}\n"
+  },
+  "binaries": ["assets/blob", "assets/tiles.q7x"],
+  "edits": {
+    "no_mit": [
+      [
+        "Code: MIT, see",
+        "Code: permissive, see"
+      ]
+    ],
+    "no_cc": [
+      [
+        "CC BY-NC 4.0",
+        "CC BY 4.0"
+      ]
+    ],
+    "no_cdla": [
+      [
+        "CDLA-Permissive-2.0",
+        "open data"
+      ]
+    ],
+    "cc_variant": [
+      [
+        "CC BY-NC 4.0",
+        "CC BY-NC-SA 4.0"
+      ]
+    ],
+    "cc_older": [
+      [
+        "CC BY-NC 4.0",
+        "CC BY-NC 3.0"
+      ]
+    ],
+    "cdla_older": [
+      [
+        "CDLA-Permissive-2.0",
+        "CDLA-Permissive-1.0"
+      ]
+    ],
+    "no_disclaimer": [
+      [
+        "THIS IS NOT FINANCIAL ADVICE, and nothing",
+        "Nothing"
+      ]
+    ],
+    "advice_without_not": [
+      [
+        "THIS IS NOT FINANCIAL ADVICE",
+        "THIS IS FINANCIAL ADVICE"
+      ]
+    ],
+    "advice_with_not_elsewhere": [
+      [
+        "THIS IS NOT FINANCIAL ADVICE, and nothing here places an order.",
+        "THIS IS FINANCIAL ADVICE. It does not place an order."
+      ]
+    ],
+    "advice_with_not_before": [
+      [
+        "THIS IS NOT FINANCIAL ADVICE, and nothing here places an order.",
+        "DO NOT RELY ON THIS, IT IS FINANCIAL ADVICE, and nothing here places an order."
+      ]
+    ],
+    "no_architecture": [
+      [
+        "# Reference Architecture",
+        "# Architecture"
+      ]
+    ],
+    "setup_heading_in_fence_only": [
+      [
+        "### READER SETUP (about ten minutes)\n",
+        "```text\n## reader setup\n```\n"
+      ]
+    ],
+    "us_only_misspelt": [
+      [
+        "US-only",
+        "US only"
+      ]
+    ],
+    "apca_in_a_later_section": [
+      [
+        "`APCA_API_KEY_ID` and its secret key",
+        "The bar keys"
+      ],
+      [
+        "Requests are capped",
+        "APCA_API_KEY_ID requests are capped"
+      ]
+    ],
+    "apca_in_the_sibling_section": [
+      [
+        "`APCA_API_KEY_ID` and its secret key",
+        "The bar keys"
+      ],
+      [
+        "If uv cannot find",
+        "Set APCA_API_KEY_ID there. If uv cannot find"
+      ]
+    ],
+    "apca_under_the_architecture": [
+      [
+        "`APCA_API_KEY_ID` and its secret key",
+        "The bar keys"
+      ],
+      [
+        "A scheduler, a model call",
+        "APCA_API_KEY_ID feeds a scheduler, a model call"
+      ]
+    ]
+  },
+  "no_idea": [
+    ".idea\n",
+    ""
+  ]
+}

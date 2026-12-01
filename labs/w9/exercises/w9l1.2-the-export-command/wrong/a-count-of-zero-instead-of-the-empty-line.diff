@@ -1,0 +1,16 @@
+why: the empty case prints 'exported 0 graded scorecards', not the page's line
+expect: expected the page's line for an export with no graded card
+before: NEW
+diff --git a/src/tradingresearch/commands/report.py b/src/tradingresearch/commands/report.py
+--- a/src/tradingresearch/commands/report.py
++++ b/src/tradingresearch/commands/report.py
+@@ -24,8 +24,7 @@ def cmd_report(args, cfg) -> None:
+     if args.export is not None:
+         args.export.write_text(scorecards.export_text(card_list, since))
+         shown = sum(1 for c in card_list if c.trades)
+-        print(f"exported {shown} graded scorecards (aggregates only) to {args.export}" if shown else
+-              f'exported to {args.export}: no graded trades yet, "arms": []')
++        print(f"exported {shown} graded scorecards (aggregates only) to {args.export}")
+ 
+ 
+ def register(sub) -> None:

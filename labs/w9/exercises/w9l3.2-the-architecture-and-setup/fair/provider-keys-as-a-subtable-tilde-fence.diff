@@ -1,0 +1,27 @@
+why: provider_keys written as a [setup.provider_keys] subtable, keys reordered, in a ~~~TOML fence
+expect: green
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -157,13 +157,16 @@ not supported.
+ Nothing here places an order, paper or live. The theses are written to the journal and settled against later bars by
+ the repo itself.
+ 
+-```toml
++~~~TOML
+ [setup]
+-provider_keys = { openrouter = "OPENROUTER_API_KEY", anthropic = "ANTHROPIC_API_KEY" }
+-judge_key = "OPENROUTER_API_KEY"
+-free = ["tr screen", "tr report", "tr reconcile --dry-run"]
+ places_orders = false
+-```
++free = ["tr screen", "tr report", "tr reconcile --dry-run"]
++judge_key = "OPENROUTER_API_KEY"
++
++[setup.provider_keys]
++anthropic = "ANTHROPIC_API_KEY"
++openrouter = "OPENROUTER_API_KEY"
++~~~
+ 
+ ## Licences
+ 

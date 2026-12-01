@@ -1,0 +1,270 @@
+{
+  "arms": [
+    {
+      "abstention": {
+        "k": 3,
+        "n": 17,
+        "p": 0.17647058823529413
+      },
+      "arm": "champion",
+      "fill_rate": {
+        "k": 13,
+        "n": 13,
+        "p": 1.0
+      },
+      "horizon": "short",
+      "mde": {
+        "alpha": 0.05,
+        "mde_r": 0.9257207592829132,
+        "power": 0.8,
+        "sigma_r": 1.1446343865129507
+      },
+      "mean_r_net": {
+        "ci95": null,
+        "clusters": 9,
+        "value": 0.13666666666666663
+      },
+      "median_mae_r": -0.98,
+      "median_mfe_r": 0.9299999999999999,
+      "n": 12,
+      "p1": {
+        "ci95": [
+          0.3542021355803963,
+          0.879416181613089
+        ],
+        "k": 6,
+        "n": 9,
+        "p": 0.6666666666666666,
+        "two_by_two": {
+          "Deserved": 2,
+          "Earned": 2,
+          "Lucky": 1,
+          "Unlucky": 4
+        },
+        "unknown": 3
+      },
+      "real_minus_shadow": {
+        "ci95": null,
+        "clusters": 9,
+        "pairs": 9,
+        "value": 0.41666666666666674
+      },
+      "states": {
+        "cancelled": 0,
+        "closed": 12,
+        "expired": 0,
+        "open": 1,
+        "proposed": 1
+      },
+      "theses": 14,
+      "win_rate": {
+        "ci95": [
+          0.2537815976337061,
+          0.7462184023662939
+        ],
+        "k": 6,
+        "n": 12,
+        "p": 0.5
+      }
+    },
+    {
+      "abstention": {
+        "k": 1,
+        "n": 16,
+        "p": 0.0625
+      },
+      "arm": "champion",
+      "fill_rate": {
+        "k": 13,
+        "n": 15,
+        "p": 0.8666666666666667
+      },
+      "horizon": "swing",
+      "mde": {
+        "alpha": 0.05,
+        "mde_r": 0.7686422289375923,
+        "power": 0.8,
+        "sigma_r": 0.9892181579927474
+      },
+      "mean_r_net": {
+        "ci95": [
+          0.39353983516483526,
+          1.3146346153846151
+        ],
+        "clusters": 12,
+        "value": 0.8576923076923078
+      },
+      "median_mae_r": -0.37,
+      "median_mfe_r": 1.31,
+      "n": 13,
+      "p1": {
+        "ci95": [
+          0.21521606221387762,
+          0.7847839377861223
+        ],
+        "k": 4,
+        "n": 8,
+        "p": 0.5,
+        "two_by_two": {
+          "Deserved": 0,
+          "Earned": 1,
+          "Lucky": 4,
+          "Unlucky": 3
+        },
+        "unknown": 0
+      },
+      "real_minus_shadow": {
+        "ci95": [
+          0.16998076923076927,
+          0.6836590909090907
+        ],
+        "clusters": 11,
+        "pairs": 12,
+        "value": 0.41500000000000004
+      },
+      "states": {
+        "cancelled": 0,
+        "closed": 13,
+        "expired": 2,
+        "open": 0,
+        "proposed": 0
+      },
+      "theses": 15,
+      "win_rate": {
+        "ci95": [
+          0.42369343180549046,
+          0.8731929634428949
+        ],
+        "k": 9,
+        "n": 13,
+        "p": 0.6923076923076923
+      }
+    },
+    {
+      "abstention": {
+        "k": 0,
+        "n": 2,
+        "p": 0.0
+      },
+      "arm": "challenger",
+      "fill_rate": {
+        "k": 2,
+        "n": 2,
+        "p": 1.0
+      },
+      "horizon": "day",
+      "mde": {
+        "alpha": 0.05,
+        "mde_r": 0.2241268174490373,
+        "power": 0.8,
+        "sigma_r": 0.11313708498984755
+      },
+      "mean_r_net": {
+        "ci95": null,
+        "clusters": 1,
+        "value": 1.56
+      },
+      "median_mae_r": -0.345,
+      "median_mfe_r": 2.53,
+      "n": 2,
+      "p1": {
+        "ci95": [
+          0.2065493143772375,
+          1.0
+        ],
+        "k": 1,
+        "n": 1,
+        "p": 1.0,
+        "two_by_two": {
+          "Deserved": 0,
+          "Earned": 1,
+          "Lucky": 0,
+          "Unlucky": 0
+        },
+        "unknown": 1
+      },
+      "real_minus_shadow": {
+        "ci95": null,
+        "clusters": 1,
+        "pairs": 2,
+        "value": 0.039999999999999925
+      },
+      "states": {
+        "cancelled": 0,
+        "closed": 2,
+        "expired": 0,
+        "open": 0,
+        "proposed": 0
+      },
+      "theses": 2,
+      "win_rate": {
+        "ci95": [
+          0.3423802275066532,
+          1.0
+        ],
+        "k": 2,
+        "n": 2,
+        "p": 1.0
+      }
+    },
+    {
+      "abstention": {
+        "k": 3,
+        "n": 4,
+        "p": 0.75
+      },
+      "arm": "challenger",
+      "fill_rate": {
+        "k": 1,
+        "n": 2,
+        "p": 0.5
+      },
+      "horizon": "short",
+      "mde": null,
+      "mean_r_net": {
+        "ci95": null,
+        "clusters": 1,
+        "value": 0.0
+      },
+      "median_mae_r": -0.19,
+      "median_mfe_r": 0.18,
+      "n": 1,
+      "p1": {
+        "ci95": [
+          0.2065493143772375,
+          1.0
+        ],
+        "k": 1,
+        "n": 1,
+        "p": 1.0,
+        "two_by_two": {
+          "Deserved": 0,
+          "Earned": 0,
+          "Lucky": 0,
+          "Unlucky": 1
+        },
+        "unknown": 0
+      },
+      "real_minus_shadow": null,
+      "states": {
+        "cancelled": 0,
+        "closed": 1,
+        "expired": 1,
+        "open": 0,
+        "proposed": 0
+      },
+      "theses": 2,
+      "win_rate": {
+        "ci95": [
+          0.0,
+          0.7934506856227624
+        ],
+        "k": 0,
+        "n": 1,
+        "p": 0.0
+      }
+    }
+  ],
+  "schema": 1,
+  "stream_from": "2027-03-01"
+}

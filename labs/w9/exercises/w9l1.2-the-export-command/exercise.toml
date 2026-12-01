@@ -1,0 +1,21 @@
+id = "w9l1.2"
+title = "tr report --export, refused before it overwrites"
+effect = "`python labs/w9/tools/observe.py export` also runs `tr report --include-pre-live --export` on the invented cards in a scratch data dir: the line it adds after the report, the refusal on a second run (exit status 2, one line on stderr) and a --force rerun byte-identical to the first file."
+goal = "Give tr report --export PATH and --force: the report unchanged, then your export_text of the printed cards written to PATH and one line saying how many graded scorecards went out; an existing PATH refused first (exit 2, stderr, file untouched) unless --force; the help fixture updated."
+what_tested = "Invented cards: the report plus the count line; the file is export_text of exactly the printed cards (pre-live, --horizon, --arm); an existing or empty file refused (exit 2, one stderr line, untouched, no journal made); --force reruns byte-identical; a relative PATH lands where tr runs; a failed write: no count line, exit not 0, PATH on stderr; empty journal writes arms []; help is the fixture."
+writes = [
+  "In register (src/tradingresearch/commands/report.py): --export PATH, a Path, and --force, a switch, each with a one-line help.",
+  "At the top of cmd_report: with --export, an existing PATH and no --force, the page's refusal line on stderr and SystemExit(2), before the journal is opened.",
+  "After the report is printed: export_text(card_list, since) of those cards written to PATH (a failed write stops the command with its error), then the page's line counting printed graded cards, or the no-graded line.",
+  "tests/fixtures/help/report.txt: the help exactly as `tr report --help` prints it at 80 columns, both new flags included.",
+]
+show_tests = ["test_an_existing_file_is_refused_before_anything_is_printed"]
+lab = "w9l1"
+concepts = ["refuse-before-you-overwrite", "the-help-fixture-is-the-interface"]
+touches = ["src/tradingresearch/commands/report.py", "tests/fixtures/help/report.txt"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w9/exercises/w9l1.2-the-export-command/test_w9l1_2.py"
+observe = "python labs/w9/tools/observe.py export"
+paid = false
+fixtures = ["data/cards.json", "data/cards-hidden.json"]
+origin = "rebuild of week-9-end commands/report.py and tests/fixtures/help/report.txt; reference = the tag's own code"
+red_expect = "was rejected with argparse's `unrecognized arguments`"

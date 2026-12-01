@@ -1,0 +1,26 @@
+why: on journal e, 6 sessions, a delta bound of 0.0 is written where the bootstrap gives no interval
+expect: [rc_1] gives `delta_lower`, but
+before: NEW
+diff --git a/docs/decisions/rc-1.md b/docs/decisions/rc-1.md
+--- a/docs/decisions/rc-1.md
++++ b/docs/decisions/rc-1.md
+@@ -35,13 +35,13 @@ own record.
+ 
+ ```toml
+ [rc_1]
+-journal = "d"
+-status = "adopted"
+-pairs = 20
++journal = "e"
++status = "pending"
++pairs = 6
+ n_planned = 20
+-delta_lower = 0.15
+-guard_lower = -0.08
++delta_lower = 0.0
+ day60_closed = false
+-written = true
++written = false
+ tr_daily = "unchanged"
++guard_computable = false
+ ```

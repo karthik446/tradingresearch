@@ -1,0 +1,15 @@
+why: the learn box names src/tradingresearch/learn.py, a module guessed from the command's name
+expect: does not exist
+before: NEW
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -118,7 +118,7 @@ module = "src/tradingresearch/report.py"
+ 
+ [[architecture.box]]
+ command = "tr learn"
+-module = "src/tradingresearch/adopt.py"
++module = "src/tradingresearch/learn.py"
+ 
+ [[architecture.part]]
+ module = "src/tradingresearch/providers/__init__.py"

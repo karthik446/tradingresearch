@@ -1,0 +1,16 @@
+why: the reader setup is read up to the next `## ` line, not the next heading of its level or higher: a top-level section after it counts as setup
+expect: into the top-level section after it
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -150,7 +150,8 @@ def check_readme_setup(root: Path) -> Result:
+     missing = [s for s in SECTIONS if not any(s in title.lower() for title, _ in found)]
+     if missing:
+         return False, f"README.md has no section: {', '.join(missing)}"
+-    setup = "\n".join(body for title, body in found if "reader setup" in title.lower())
++    m = re.search(r"^##+ *reader setup[^\n]*\n(.*?)(?=^## |\Z)", text, re.I | re.M | re.S)
++    setup = m[1] if m else ""
+     absent = [word for word in READER_SETUP if word not in setup]
+     if absent:
+         return False, f"README.md reader setup does not name: {', '.join(absent)}"

@@ -1,0 +1,13 @@
+why: the README edited above its sections; the README is not code
+expect: green
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1,5 +1,7 @@
+ # tradingresearch
+ 
++The week-9 decision on rc_1 is in docs/decisions/rc-1.md.
++
+ Educational equity research on live market data. Not investment advice; it places no orders.
+ 
+ ```

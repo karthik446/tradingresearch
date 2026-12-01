@@ -1,0 +1,17 @@
+why: a copy of os.environ with the three keys popped is the same environment
+expect: green
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -182,7 +182,10 @@
+     head = _git(root, "rev-parse", "HEAD").strip()
+     with tempfile.TemporaryDirectory(prefix="tr-release-") as tmp:
+         clone, data = Path(tmp) / "repo", Path(tmp) / "data"
+-        env = {k: v for k, v in os.environ.items() if k not in UNSET} | {"TR_DATA_DIR": str(data)}
++        env = dict(os.environ)
++        for key in UNSET:
++            env.pop(key, None)
++        env["TR_DATA_DIR"] = str(data)
+         steps = [(["git", "clone", "--quiet", str(root), str(clone)], Path(tmp)),
+                  (["git", "checkout", "--quiet", "--detach", head], clone),
+                  (["uv", "sync", "--frozen"], clone),

@@ -1,0 +1,15 @@
+why: the fresh clone runs on every call, so the default release check needs the network
+expect: fresh-clone steps ran without the flag
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -205,7 +205,7 @@
+     p.add_argument("--fresh-clone", action="store_true",
+                    help="also clone HEAD, uv sync --frozen (network), run the gate and the tests in the clone")
+     args = p.parse_args(argv)
+-    checks = dict(CHECKS) | ({"fresh_clone": check_fresh_clone} if args.fresh_clone else {})
++    checks = dict(CHECKS) | {"fresh_clone": check_fresh_clone}
+     failed = 0
+     for name, check in checks.items():
+         ok, detail = check(root)

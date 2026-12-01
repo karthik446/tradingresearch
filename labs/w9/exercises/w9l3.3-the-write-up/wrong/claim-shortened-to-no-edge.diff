@@ -1,0 +1,15 @@
+why: the claim is written `no_edge`, which says there is none; the field takes no_edge_detected
+expect: `claim` is 'no_edge'
+before: NEW
+diff --git a/docs/writeup.md b/docs/writeup.md
+--- a/docs/writeup.md
++++ b/docs/writeup.md
+@@ -31,7 +31,7 @@ on one date and covers one market, US-listed stocks. A later stream may show som
+ 
+ ```toml
+ [writeup]
+-claim = "no_edge_detected"
++claim = "no_edge"
+ mde_r = 0.65
+ names_interval = true
+ 

@@ -1,0 +1,15 @@
+why: headings are found with a regex over the whole text, so a `#` line inside a code fence counts as a section
+expect: only inside a code fence: printed `ok readme_setup
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -146,7 +146,7 @@
+     text = _readme(root)
+     if text is None:
+         return False, "README.md missing"
+-    found = sections(text)
++    found = [(m[1].strip(), text[m.end():]) for m in re.finditer(r"(?m)^#{1,6}\s+(.*)$", text)]
+     missing = [s for s in SECTIONS if not any(s in title.lower() for title, _ in found)]
+     if missing:
+         return False, f"README.md has no section: {', '.join(missing)}"

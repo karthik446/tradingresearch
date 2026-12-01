@@ -1,0 +1,21 @@
+why: the status is copied from the `[pending]` label beside the change id, which is what the journal stored before the decision, not the rule's answer
+expect: `status` is 'pending'
+before: NEW
+diff --git a/docs/decisions/rc-1.md b/docs/decisions/rc-1.md
+--- a/docs/decisions/rc-1.md
++++ b/docs/decisions/rc-1.md
+@@ -36,12 +36,12 @@ own record.
+ ```toml
+ [rc_1]
+ journal = "d"
+-status = "adopted"
++status = "pending"
+ pairs = 20
+ n_planned = 20
+ delta_lower = 0.15
+ guard_lower = -0.08
+ day60_closed = false
+-written = true
++written = false
+ tr_daily = "unchanged"
+ ```

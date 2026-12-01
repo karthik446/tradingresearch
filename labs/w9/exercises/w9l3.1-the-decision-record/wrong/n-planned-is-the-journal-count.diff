@@ -1,0 +1,15 @@
+why: n_planned is taken as the number of pairs this journal holds, 21, not the 20 the rule was registered with
+expect: `n_planned` is 21
+before: NEW
+diff --git a/docs/decisions/rc-1.md b/docs/decisions/rc-1.md
+--- a/docs/decisions/rc-1.md
++++ b/docs/decisions/rc-1.md
+@@ -38,7 +38,7 @@ own record.
+ journal = "d"
+ status = "adopted"
+ pairs = 20
+-n_planned = 20
++n_planned = 21
+ delta_lower = 0.15
+ guard_lower = -0.08
+ day60_closed = false

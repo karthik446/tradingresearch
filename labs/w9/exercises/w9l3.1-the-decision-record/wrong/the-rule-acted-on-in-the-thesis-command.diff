@@ -1,0 +1,15 @@
+why: the thesis command applies the challenger's rule to every arm, so the champion gets it too
+expect: differ from week-9-start: src/tradingresearch/commands/thesis.py
+before: NEW
+diff --git a/src/tradingresearch/commands/thesis.py b/src/tradingresearch/commands/thesis.py
+--- a/src/tradingresearch/commands/thesis.py
++++ b/src/tradingresearch/commands/thesis.py
+@@ -84,7 +84,7 @@ def cmd_thesis(args, cfg) -> None:
+     model = teacher.model if teacher else args.model
+     conn = journal.connect(cfg.db_path)
+     a = analysis_for(conn, args)
+-    prompt, post, change = challenger_rule(conn, a, args) if args.arm == "challenger" else (args.prompt, None, None)
++    prompt, post, change = challenger_rule(conn, a, args)
+     asked = horizons_to_ask(conn, a, args.arm, datetime.now(UTC))
+     if not asked:
+         print(f"nothing to ask for {a.ticker}: every horizon has a live {args.arm} thesis (no model call)")

@@ -1,0 +1,15 @@
+why: binary files are decoded and scanned too, so bytes in an image or a database that happen to look like a key count
+expect: printed `FAIL secrets: 1 secret-shaped
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -132,8 +132,6 @@
+         if not path.is_file():
+             continue
+         data = path.read_bytes()
+-        if b"\0" in data:
+-            continue  # binary
+         scanned += 1
+         for n, line in enumerate(data.decode("utf-8", "replace").splitlines(), 1):
+             hits += [f"{rel}:{n} ({name})" for name, pattern in SECRETS.items() if pattern.search(line)]

@@ -1,0 +1,15 @@
+why: the section titles are matched with their case, so `Reference Architecture` or `READER SETUP` is not found
+expect: subsection): printed `FAIL readme_setup
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -147,7 +147,7 @@
+     if text is None:
+         return False, "README.md missing"
+     found = sections(text)
+-    missing = [s for s in SECTIONS if not any(s in title.lower() for title, _ in found)]
++    missing = [s for s in SECTIONS if not any(s in title for title, _ in found)]
+     if missing:
+         return False, f"README.md has no section: {', '.join(missing)}"
+     setup = "\n".join(body for title, body in found if "reader setup" in title.lower())

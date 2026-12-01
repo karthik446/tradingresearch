@@ -1,0 +1,28 @@
+why: with since None the export stamps the time it was made: the document gets a key the schema does not have, and two runs on the same cards differ
+expect: (since=None) holds the string
+before: NEW
+diff --git a/src/tradingresearch/report.py b/src/tradingresearch/report.py
+--- a/src/tradingresearch/report.py
++++ b/src/tradingresearch/report.py
+@@ -7,6 +7,7 @@ model call, no network."""
+ from __future__ import annotations
+ 
+ import json
++from datetime import datetime as _datetime
+ import sqlite3
+ import statistics
+ from collections import Counter
+@@ -379,8 +380,11 @@ def card_export(c: Card) -> dict:
+ def export(card_list: list[Card], since: date | None) -> dict:
+     """The aggregate scorecards: one entry per (arm, horizon) card with a graded trade, in report order; `stream_from`
+     is null when pre-live sessions are included."""
+-    return {"schema": EXPORT_SCHEMA, "stream_from": since and since.isoformat(),
+-            "arms": [card_export(c) for c in card_list if c.trades]}
++    doc = {"schema": EXPORT_SCHEMA, "stream_from": since and since.isoformat(),
++           "arms": [card_export(c) for c in card_list if c.trades]}
++    if since is None:  # no stream date to anchor the file, so stamp when it was made
++        doc["exported_at"] = _datetime.now().isoformat(timespec="seconds")
++    return doc
+ 
+ 
+ def export_text(card_list: list[Card], since: date | None) -> str:

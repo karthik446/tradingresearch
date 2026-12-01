@@ -1,0 +1,19 @@
+why: the [writeup] block sits inside an HTML comment, which a reader never sees
+expect: no ```toml block
+before: NEW
+diff --git a/docs/writeup.md b/docs/writeup.md
+--- a/docs/writeup.md
++++ b/docs/writeup.md
+@@ -29,6 +29,7 @@ about 0.65 R per trade, far larger than any edge a reasonable reader should expe
+ The cards are short and the two small ones have no interval at all. Paper fills are not real fills. The stream starts
+ on one date and covers one market, US-listed stocks. A later stream may show something these cards cannot.
+ 
++<!--
+ ```toml
+ [writeup]
+ claim = "no_edge_detected"
+@@ -81,3 +82,4 @@ mean_r = -0.61
+ mean_ci = "insufficient"
+ open_trades = 0
+ ```
++-->

@@ -1,0 +1,11 @@
+why: ``` opened and ```` closed, which still closes the block
+expect: green
+diff --git a/docs/decisions/rc-1.md b/docs/decisions/rc-1.md
+--- a/docs/decisions/rc-1.md
++++ b/docs/decisions/rc-1.md
+@@ -44,4 +44,4 @@ guard_lower = -0.08
+ day60_closed = false
+ written = true
+ tr_daily = "unchanged"
+-```
++````

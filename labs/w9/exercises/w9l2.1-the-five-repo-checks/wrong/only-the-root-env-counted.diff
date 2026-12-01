@@ -1,0 +1,15 @@
+why: only a .env at the top of the repo counts, so deploy/.env slips through
+expect: does not name deploy/.env
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -118,7 +118,7 @@
+ 
+ def check_tracked_data(root: Path) -> Result:
+     bad = [p for p in _git(root, "ls-files", "-z").split("\0")
+-           if p and (Path(p).name == ".env" or p.startswith(PRIVATE_DIRS))]
++           if p and (p == ".env" or p.startswith(PRIVATE_DIRS))]
+     if bad:
+         return False, f"tracked private files: {_named(bad)}"
+     return True, "no tracked .env, data/ or data-dev/ file"

@@ -1,0 +1,21 @@
+id = "w9l3.2"
+title = "The README: reference architecture, reader setup, licences, disclaimer"
+effect = "README.md gains the four sections a released repo shows a reader, with the architecture and setup claims in [architecture] and [setup] tables; `python labs/w9/tools/observe.py readme` prints how the code reads each entry and what your ci/release_check.py says about the README."
+goal = "Add a Reference architecture and a Reader setup to your README, with Licences and a Disclaimer, and put their claims in two typed tables: the evening's boxes and parts, then the keys, the free commands and orders. The prose is for a reader and is not graded."
+what_tested = "Against the shipped code: each box's command parses in `tr`, the boxes run in daily.Steps order then report and learn, each module is one whose functions the command's handler calls; each part's module and ADR exist, spelled exactly; provider_keys is providers.KEYS, judge_key the judge's only provider, 3 or more distinct free commands (no option but --dry-run), places_orders as the package says."
+writes = [
+  "README.md: a Reference architecture section (a diagram and what each box does) and a Reader setup naming ANTHROPIC_API_KEY, APCA_API_KEY_ID and US-only (prose for a reader, not graded).",
+  "A Licences section (MIT, CC BY-NC 4.0, CDLA-Permissive-2.0) and a Disclaimer saying the repo is not financial advice (prose for a reader, not graded).",
+  "[architecture]: the architecture.box entries (command and module), in the evening's order, and the architecture.part entries (module and adr).",
+  "[setup]: provider_keys (each provider and its key variable), judge_key, free (commands as typed, no option but --dry-run where needed), places_orders.",
+]
+show_tests = ["test_the_setup_matches_the_code"]
+lab = "w9l3"
+concepts = ["the-diagram-is-checked-against-the-code", "free-means-no-provider"]
+touches = ["README.md"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w9/exercises/w9l3.2-the-architecture-and-setup/test_w9l3_2.py"
+observe = "python labs/w9/tools/observe.py readme"
+paid = false
+fixtures = []
+origin = "new for the labs: chapter 9 section 4 (the README a reader runs); reference = the week-9-end README's sections, rewritten without the author's figures"
+red_expect = "README.md: no ```toml block"

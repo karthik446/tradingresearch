@@ -1,0 +1,15 @@
+why: only TR_PROVIDER is removed, so the clone still reads the author's .env through TR_ENV_FILE and runs in their virtualenv
+expect: still sees TR_ENV_FILE, VIRTUAL_ENV
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -182,7 +182,7 @@
+     head = _git(root, "rev-parse", "HEAD").strip()
+     with tempfile.TemporaryDirectory(prefix="tr-release-") as tmp:
+         clone, data = Path(tmp) / "repo", Path(tmp) / "data"
+-        env = {k: v for k, v in os.environ.items() if k not in UNSET} | {"TR_DATA_DIR": str(data)}
++        env = {k: v for k, v in os.environ.items() if k != "TR_PROVIDER"} | {"TR_DATA_DIR": str(data)}
+         steps = [(["git", "clone", "--quiet", str(root), str(clone)], Path(tmp)),
+                  (["git", "checkout", "--quiet", "--detach", head], clone),
+                  (["uv", "sync", "--frozen"], clone),

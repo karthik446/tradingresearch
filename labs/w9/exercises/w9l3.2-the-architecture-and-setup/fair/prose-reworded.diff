@@ -1,0 +1,14 @@
+why: the reader's prose says the same in other words; prose is not graded, only the typed tables
+expect: green
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -144,7 +144,7 @@ whichever provider you pick, so grading needs the OpenRouter key too.
+ 
+ ### What runs without a key
+ 
+-Screening, the report and a dry run of reconcile cost nothing: they make no model call. Every command that calls a
++Three commands never call a model and cost nothing: the screen, the report and reconcile with --dry-run. Every command that calls a
+ model is billed by your provider, so try the free ones first.
+ 
+ ### US-only

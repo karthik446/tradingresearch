@@ -1,0 +1,47 @@
+diff --git a/docs/decisions/rc-1.md b/docs/decisions/rc-1.md
+--- a/docs/decisions/rc-1.md
++++ b/docs/decisions/rc-1.md
+@@ -6,10 +6,42 @@ prose below is for a reader and is not graded; the call is the `[rc_1]` table in
+ 
+ ## The rule
+ 
++rc_1 was registered before its first challenger thesis, with the rule `tr learn` prints: over the first 20 paired
++sessions, adopt if the lower end of the 95% interval of the per-session r_net delta (challenger minus champion) is
++above zero and the lower end of the P1 met-rate guard's interval is at least -0.10; otherwise reject. If 20 pairs are
++not reached by day 60, the answer is insufficient. The rule was fixed before any challenger result existed, so the
++numbers below cannot have shaped it.
++
+ ## The journal
+ 
++Journal d, read on 2027-01-13, two days before day 60 closes. It holds 21 paired sessions; the rule counts the first
++20 by date and leaves the last one out. Both intervals are computable: every counted session has a P1 answer on both
++arms.
++
++The delta's interval runs from +0.15 R to +0.61 R, so its lower end is above zero. The guard's interval runs from
++-0.08 to +0.17: the challenger may meet P1 a little less often than the champion, but not by more than the registered
++margin.
++
+ ## The decision
+ 
++Adopted. Both bounds pass on the planned 20 pairs, and `tr learn --decide rc_1` wrote the decision to the journal,
++where it is final. The `[pending]` the status line showed before that was the stored label, not the rule's answer.
++
+ ## What changes
+ 
+-<!-- TODO(w9l3.1) -->
++Nothing in code this week. The rules and `tr daily` stay as they were at the start of the week; the decision lives in
++the journal and in this record, and moving the challenger's rule into the champion is a change of its own, with its
++own record.
++
++```toml
++[rc_1]
++journal = "d"
++status = "adopted"
++pairs = 20
++n_planned = 20
++delta_lower = 0.15
++guard_lower = -0.08
++day60_closed = false
++written = true
++tr_daily = "unchanged"
++```

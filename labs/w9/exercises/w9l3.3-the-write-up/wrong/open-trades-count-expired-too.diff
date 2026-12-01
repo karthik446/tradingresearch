@@ -1,0 +1,15 @@
+why: the champion's day open trades count the expired ones too, 3 instead of the one still open
+expect: `open_trades` is 3
+before: NEW
+diff --git a/docs/writeup.md b/docs/writeup.md
+--- a/docs/writeup.md
++++ b/docs/writeup.md
+@@ -45,7 +45,7 @@ win_ci_upper = 0.67
+ mean_r = -0.05
+ mean_ci_lower = -0.48
+ mean_ci_upper = 0.43
+-open_trades = 1
++open_trades = 3
+ 
+ [[writeup.row]]
+ arm = "champion"

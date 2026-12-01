@@ -1,0 +1,15 @@
+why: win_rate is k of n and the proportion only: the printed card's Wilson interval is dropped
+expect: expected an object with exactly ['ci95', 'k', 'n', 'p']
+before: NEW
+diff --git a/src/tradingresearch/report.py b/src/tradingresearch/report.py
+--- a/src/tradingresearch/report.py
++++ b/src/tradingresearch/report.py
+@@ -359,7 +359,7 @@ def _stats(trades: tuple[Trade, ...]) -> dict:
+         sd = statistics.stdev(t.r_net for t in trades)
+         m = mde_continuous(n, sd)
+         mde = {"mde_r": m.mde, "sigma_r": sd, "alpha": m.alpha, "power": m.power}
+-    return {"win_rate": _wilson(sum(t.r_net > 0 for t in trades), n),
++    return {"win_rate": _rate(sum(t.r_net > 0 for t in trades), n),
+             "mean_r_net": _boot(statistics.fmean(t.r_net for t in trades), mean_r(trades), trades),
+             "real_minus_shadow": shadow,
+             "median_mfe_r": statistics.median(t.mfe_r for t in trades),

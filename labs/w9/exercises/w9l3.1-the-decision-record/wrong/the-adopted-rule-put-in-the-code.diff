@@ -1,0 +1,15 @@
+why: the adopted rule is acted on in code, the short-horizon filter widened to every horizon; this week records the decision and leaves the rules as they are
+expect: differ from week-9-start: src/tradingresearch/rules.py (working tree)
+before: NEW
+diff --git a/src/tradingresearch/rules.py b/src/tradingresearch/rules.py
+--- a/src/tradingresearch/rules.py
++++ b/src/tradingresearch/rules.py
+@@ -50,8 +50,6 @@ def breakout_needs_volume(t: Thesis, a: Analysis) -> str | None:
+ 
+ def short_with_sma50_trend(t: Thesis, a: Analysis) -> str | None:
+     """rule-change-1: a short-horizon thesis trades with the 50-session trend (long above sma_50, short below)."""
+-    if t.horizon != "short":
+-        return None
+     dist = a.snapshot.values.get("dist_sma_50_atr")
+     if dist is None:
+         return "short horizon needs dist_sma_50_atr to check the trend, got None"

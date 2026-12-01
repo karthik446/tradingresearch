@@ -1,0 +1,24 @@
+why: on journal b, read on 2027-01-15 itself, the reader takes day 60 as still open; the day counts as reached
+expect: `day60_closed` is false
+before: NEW
+diff --git a/docs/decisions/rc-1.md b/docs/decisions/rc-1.md
+--- a/docs/decisions/rc-1.md
++++ b/docs/decisions/rc-1.md
+@@ -35,12 +35,12 @@ own record.
+ 
+ ```toml
+ [rc_1]
+-journal = "d"
+-status = "adopted"
+-pairs = 20
++journal = "b"
++status = "insufficient"
++pairs = 17
+ n_planned = 20
+-delta_lower = 0.15
+-guard_lower = -0.08
++delta_lower = -0.15
++guard_lower = -0.31
+ day60_closed = false
+ written = true
+ tr_daily = "unchanged"

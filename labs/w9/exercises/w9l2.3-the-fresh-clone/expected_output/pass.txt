@@ -1,0 +1,31 @@
+PASS w9l2.3: --fresh-clone: HEAD cloned, synced, gated and tested in a temp folder
+observe: python labs/w9/tools/observe.py release --fresh-clone
+  | == your check_fresh_clone on the shown repo: every step printed, none run ==
+
+  | -- every step passing; TR_PROVIDER, TR_ENV_FILE and VIRTUAL_ENV are set in this process --
+  | fresh-clone: needs network for `uv sync --frozen`; no key and no model call
+  |   step 1: git clone --quiet <repo> <temp>/repo   (in <temp>)
+  |   step 2: git checkout --quiet --detach f37e6075d4c3f9404bb25f9f4dfe52e5527fcd26   (in
+  | <temp>/repo)
+  |   step 3: uv sync --frozen   (in <temp>/repo)
+  |           TR_DATA_DIR=<temp>/data; TR_PROVIDER, TR_ENV_FILE, VIRTUAL_ENV unset
+  |   step 4: uv run --frozen python ci/gate.py   (in <temp>/repo)
+  |           TR_DATA_DIR=<temp>/data; TR_PROVIDER, TR_ENV_FILE, VIRTUAL_ENV unset
+  |   step 5: uv run --frozen pytest -q -x
+  | --deselect=tests/test_week6.py::test_every_gold_quote_resolves_in_the_local_index   (in
+  | <temp>/repo)
+  |           TR_DATA_DIR=<temp>/data; TR_PROVIDER, TR_ENV_FILE, VIRTUAL_ENV unset
+  | ok fresh_clone: HEAD f37e6075d4c3 in a clean clone: uv sync --frozen, ci/gate.py and pytest -q
+  | -x pass (the retrieval-index test is deselected)
+  |   temp folder after the run: gone
+
+  | -- `uv sync --frozen` exiting 2; TR_PROVIDER, TR_ENV_FILE and VIRTUAL_ENV are set in this
+  | process --
+  | fresh-clone: needs network for `uv sync --frozen`; no key and no model call
+  |   step 1: git clone --quiet <repo> <temp>/repo   (in <temp>)
+  |   step 2: git checkout --quiet --detach f37e6075d4c3f9404bb25f9f4dfe52e5527fcd26   (in
+  | <temp>/repo)
+  |   step 3: uv sync --frozen   (in <temp>/repo)
+  |           TR_DATA_DIR=<temp>/data; TR_PROVIDER, TR_ENV_FILE, VIRTUAL_ENV unset
+  |           exits 2: error: the lockfile at uv.lock needs to be updated
+[... 9 more lines not shown]

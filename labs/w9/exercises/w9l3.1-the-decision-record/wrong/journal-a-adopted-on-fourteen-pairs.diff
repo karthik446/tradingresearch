@@ -1,0 +1,23 @@
+why: both intervals already pass on 14 pairs, so the reader adopts early; the rule decides on the first 20 pairs only
+expect: `status` is 'adopted'
+before: NEW
+diff --git a/docs/decisions/rc-1.md b/docs/decisions/rc-1.md
+--- a/docs/decisions/rc-1.md
++++ b/docs/decisions/rc-1.md
+@@ -35,12 +35,12 @@ own record.
+ 
+ ```toml
+ [rc_1]
+-journal = "d"
++journal = "a"
+ status = "adopted"
+-pairs = 20
++pairs = 14
+ n_planned = 20
+-delta_lower = 0.15
+-guard_lower = -0.08
++delta_lower = 0.17
++guard_lower = -0.06
+ day60_closed = false
+ written = true
+ tr_daily = "unchanged"

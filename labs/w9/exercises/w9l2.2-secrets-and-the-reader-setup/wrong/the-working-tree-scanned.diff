@@ -1,0 +1,17 @@
+why: check_secrets reads every file on disk, so the untracked .env that holds the reader's own key counts
+expect: printed `FAIL secrets: 1 secret-shaped
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -127,8 +127,8 @@
+ def check_secrets(root: Path) -> Result:
+     """Secret-shaped strings in tracked text files, named by file, line and pattern; never the match itself."""
+     hits, scanned = [], 0
+-    for rel in filter(None, _git(root, "ls-files", "-z").split("\0")):
+-        path = root / rel
++    for path in (p for p in root.rglob("*") if ".git" not in p.relative_to(root).parts):
++        rel = path.relative_to(root).as_posix()
+         if not path.is_file():
+             continue
+         data = path.read_bytes()

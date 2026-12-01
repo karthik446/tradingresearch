@@ -1,0 +1,15 @@
+why: an existing file is refused only when it holds something: an empty file at PATH is overwritten without --force
+expect: over an existing empty scorecards.json: exit 0
+before: NEW
+diff --git a/src/tradingresearch/commands/report.py b/src/tradingresearch/commands/report.py
+--- a/src/tradingresearch/commands/report.py
++++ b/src/tradingresearch/commands/report.py
+@@ -11,7 +11,7 @@ from .. import report as scorecards
+ 
+ 
+ def cmd_report(args, cfg) -> None:
+-    if args.export is not None and args.export.exists() and not args.force:
++    if args.export is not None and args.export.exists() and args.export.stat().st_size and not args.force:
+         print(f"refused: {args.export} exists; --force overwrites it", file=sys.stderr)
+         raise SystemExit(2)
+     conn = journal.connect(cfg.db_path)

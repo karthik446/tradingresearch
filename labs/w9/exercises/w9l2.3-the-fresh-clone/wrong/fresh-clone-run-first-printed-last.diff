@@ -1,0 +1,18 @@
+why: every check runs before any line is printed, the fresh clone first: its line still comes last, but the needs-network line and the slow clone come before the other checks' lines
+expect: the needs-network line must come after the seven other check lines
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -206,9 +206,10 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
+                    help="also clone HEAD, uv sync --frozen (network), run the gate and the tests in the clone")
+     args = p.parse_args(argv)
+     checks = dict(CHECKS) | ({"fresh_clone": check_fresh_clone} if args.fresh_clone else {})
++    results = {n: c(root) for n, c in reversed(list(checks.items()))}
+     failed = 0
+     for name, check in checks.items():
+-        ok, detail = check(root)
++        ok, detail = results[name]
+         failed += not ok
+         print(f"{'ok' if ok else 'FAIL'} {name}: {detail}")
+     return 1 if failed else 0

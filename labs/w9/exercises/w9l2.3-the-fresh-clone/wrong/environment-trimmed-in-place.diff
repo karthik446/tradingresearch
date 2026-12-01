@@ -1,0 +1,18 @@
+why: the keys are removed from the process's own environment, not from a copy, so whatever runs after the check has lost them too
+expect: changed this process's environment
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -182,7 +182,10 @@ def check_fresh_clone(root: Path) -> Result:
+     head = _git(root, "rev-parse", "HEAD").strip()
+     with tempfile.TemporaryDirectory(prefix="tr-release-") as tmp:
+         clone, data = Path(tmp) / "repo", Path(tmp) / "data"
+-        env = {k: v for k, v in os.environ.items() if k not in UNSET} | {"TR_DATA_DIR": str(data)}
++        env = os.environ
++        for k in UNSET:
++            env.pop(k, None)
++        env["TR_DATA_DIR"] = str(data)
+         steps = [(["git", "clone", "--quiet", str(root), str(clone)], Path(tmp)),
+                  (["git", "checkout", "--quiet", "--detach", head], clone),
+                  (["uv", "sync", "--frozen"], clone),

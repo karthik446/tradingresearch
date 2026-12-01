@@ -1,0 +1,15 @@
+why: each provider is paired with the other one's key variable
+expect: `provider_keys` is
+before: NEW
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -159,7 +159,7 @@ the repo itself.
+ 
+ ```toml
+ [setup]
+-provider_keys = { openrouter = "OPENROUTER_API_KEY", anthropic = "ANTHROPIC_API_KEY" }
++provider_keys = { openrouter = "ANTHROPIC_API_KEY", anthropic = "OPENROUTER_API_KEY" }
+ judge_key = "OPENROUTER_API_KEY"
+ free = ["tr screen", "tr report", "tr reconcile --dry-run"]
+ places_orders = false

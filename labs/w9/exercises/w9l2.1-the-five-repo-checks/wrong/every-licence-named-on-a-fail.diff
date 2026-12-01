@@ -1,0 +1,15 @@
+why: the FAIL detail lists all three licences, not the ones the README leaves out
+expect: also names CC BY-NC 4.0
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -95,7 +95,7 @@
+         return False, "README.md missing"
+     missing = [name for name, pattern in LICENCES.items() if not re.search(pattern, text)]
+     if missing:
+-        return False, f"README.md does not name: {', '.join(missing)}"
++        return False, f"README.md does not name all of: {', '.join(LICENCES)}"
+     return True, "README.md names MIT (code), CC BY-NC 4.0 (guide text), CDLA-Permissive-2.0 (dataset)"
+ 
+ 

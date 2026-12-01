@@ -1,0 +1,15 @@
+why: edge_detected because the champion's day interval reaches up to +0.43; every interval also reaches below zero
+expect: `claim` is 'edge_detected'
+before: NEW
+diff --git a/docs/writeup.md b/docs/writeup.md
+--- a/docs/writeup.md
++++ b/docs/writeup.md
+@@ -31,7 +31,7 @@ on one date and covers one market, US-listed stocks. A later stream may show som
+ 
+ ```toml
+ [writeup]
+-claim = "no_edge_detected"
++claim = "edge_detected"
+ mde_r = 0.65
+ names_interval = true
+ 

@@ -1,0 +1,31 @@
+why: the temp folder is removed after a passing run only, so every failing step leaves the clone behind
+expect: the temp folder is still there after the failure
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -11,6 +11,7 @@
+ import argparse
+ import os
+ import re
++import shutil
+ import subprocess
+ import tempfile
+ from collections.abc import Callable
+@@ -180,7 +181,7 @@
+     """Clone HEAD into a temp dir, `uv sync --frozen`, the gate and the tests there; the temp dir is removed after."""
+     print("fresh-clone: needs network for `uv sync --frozen`; no key and no model call")
+     head = _git(root, "rev-parse", "HEAD").strip()
+-    with tempfile.TemporaryDirectory(prefix="tr-release-") as tmp:
++    if tmp := tempfile.mkdtemp(prefix="tr-release-"):
+         clone, data = Path(tmp) / "repo", Path(tmp) / "data"
+         env = {k: v for k, v in os.environ.items() if k not in UNSET} | {"TR_DATA_DIR": str(data)}
+         steps = [(["git", "clone", "--quiet", str(root), str(clone)], Path(tmp)),
+@@ -193,6 +194,7 @@
+             if done.returncode:
+                 last = next((ln for ln in reversed(f"{done.stdout}\n{done.stderr}".splitlines()) if ln.strip()), "")
+                 return False, f"`{' '.join(cmd[:4])}` exited {done.returncode}: {last.strip()[:200]}"
++        shutil.rmtree(tmp)
+     return True, f"HEAD {head[:12]} in a clean clone: uv sync --frozen, ci/gate.py and pytest -q -x pass (the retrieval-index test is deselected)"
+ 
+ 

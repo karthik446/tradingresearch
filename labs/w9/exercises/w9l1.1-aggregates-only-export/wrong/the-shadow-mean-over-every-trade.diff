@@ -1,0 +1,15 @@
+why: real minus shadow averages every trade, a missing shadow counted as 0 R
+expect: champion day: real_minus_shadow is
+before: NEW
+diff --git a/src/tradingresearch/report.py b/src/tradingresearch/report.py
+--- a/src/tradingresearch/report.py
++++ b/src/tradingresearch/report.py
+@@ -352,7 +352,7 @@ def _stats(trades: tuple[Trade, ...]) -> dict:
+     n, pairs = len(trades), paired(trades)
+     shadow = None
+     if pairs:
+-        diff = statistics.fmean(t.r_net - t.shadow_r_net for t in pairs)
++        diff = statistics.fmean(t.r_net - (t.shadow_r_net or 0.0) for t in trades)
+         shadow = {**_boot(diff, real_vs_shadow(trades), pairs), "pairs": len(pairs)}
+     mde = None
+     if n >= 2:

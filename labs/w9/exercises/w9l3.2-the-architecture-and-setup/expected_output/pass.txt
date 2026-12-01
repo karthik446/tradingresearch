@@ -1,0 +1,31 @@
+PASS w9l3.2: The README: reference architecture, reader setup, licences, disclaimer
+observe: python labs/w9/tools/observe.py readme
+  | daily.Steps, in field order: screen, analyze, horizons, thesis, reconcile, grade
+  | == your architecture.box entries ==
+  |   'tr screen': parses; module 'src/tradingresearch/screen.py' exists, called by the command's
+  | handler
+  |   'tr analyze': parses; module 'src/tradingresearch/analyze.py' exists, called by the command's
+  | handler
+  |   'tr thesis': parses; module 'src/tradingresearch/thesis.py' exists, called by the command's
+  | handler
+  |   'tr reconcile': parses; module 'src/tradingresearch/reconcile_run.py' exists, called by the
+  | command's handler
+  |   'tr grade': parses; module 'src/tradingresearch/grade.py' exists, called by the command's
+  | handler
+  |   'tr report': parses; module 'src/tradingresearch/report.py' exists, called by the command's
+  | handler
+  |   'tr learn': parses; module 'src/tradingresearch/adopt.py' exists, called by the command's
+  | handler
+  | == your architecture.part entries ==
+  |   module 'src/tradingresearch/providers/__init__.py': exists
+  |   adr 'docs/adr/ADR-014-provider-interface.md': exists
+  |   module 'src/tradingresearch/checks.py': exists
+  |   adr 'docs/adr/ADR-001-claim-checks.md': exists
+  |   module 'src/tradingresearch/guards.py': exists
+  |   adr 'docs/adr/ADR-010-guardrails.md': exists
+  | == your [setup] free entries ==
+  |   'tr screen': handler tradingresearch.commands.screen.cmd_screen never reaches
+  | providers.make_provider; has no --dry-run
+  |   'tr report': handler tradingresearch.commands.report.cmd_report never reaches
+  | providers.make_provider; has no --dry-run
+[... 9 more lines not shown]

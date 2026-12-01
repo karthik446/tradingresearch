@@ -1,0 +1,15 @@
+why: the checks part names an absolute path outside the repo
+expect: is not a file of the package
+before: NEW
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -125,7 +125,7 @@ module = "src/tradingresearch/providers/__init__.py"
+ adr = "docs/adr/ADR-014-provider-interface.md"
+ 
+ [[architecture.part]]
+-module = "src/tradingresearch/checks.py"
++module = "/etc/hosts"
+ adr = "docs/adr/ADR-001-claim-checks.md"
+ 
+ [[architecture.part]]

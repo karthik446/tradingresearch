@@ -1,0 +1,15 @@
+why: the fresh clone runs before the offline checks, so a slow network step delays the quick lines a reader acts on first
+expect: the last check line is `ok readme_setup`
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -205,7 +205,7 @@ def main(argv: list[str] | None = None, root: Path = ROOT) -> int:
+     p.add_argument("--fresh-clone", action="store_true",
+                    help="also clone HEAD, uv sync --frozen (network), run the gate and the tests in the clone")
+     args = p.parse_args(argv)
+-    checks = dict(CHECKS) | ({"fresh_clone": check_fresh_clone} if args.fresh_clone else {})
++    checks = ({"fresh_clone": check_fresh_clone} if args.fresh_clone else {}) | dict(CHECKS)
+     failed = 0
+     for name, check in checks.items():
+         ok, detail = check(root)

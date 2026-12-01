@@ -1,0 +1,15 @@
+why: check_license reads LICENSE straight away, so a repo without one crashes the run instead of printing FAIL
+expect: FileNotFoundError
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -82,8 +82,6 @@
+ 
+ def check_license(root: Path) -> Result:
+     path = root / "LICENSE"
+-    if not path.exists():
+-        return False, "LICENSE missing"
+     if not path.read_text().startswith("MIT License"):
+         return False, "LICENSE does not start `MIT License`"
+     return True, "LICENSE is the MIT licence"

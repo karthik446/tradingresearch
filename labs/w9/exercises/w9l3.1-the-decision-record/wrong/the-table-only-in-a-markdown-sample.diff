@@ -1,0 +1,19 @@
+why: the only [rc_1] block is nested in a ````markdown sample, so it renders as sample text, not as the record's block
+expect: no ```toml block
+before: NEW
+diff --git a/docs/decisions/rc-1.md b/docs/decisions/rc-1.md
+--- a/docs/decisions/rc-1.md
++++ b/docs/decisions/rc-1.md
+@@ -33,6 +33,7 @@ Nothing in code this week. The rules and `tr daily` stay as they were at the sta
+ the journal and in this record, and moving the challenger's rule into the champion is a change of its own, with its
+ own record.
+ 
++````markdown
+ ```toml
+ [rc_1]
+ journal = "d"
+@@ -45,3 +46,4 @@ day60_closed = false
+ written = true
+ tr_daily = "unchanged"
+ ```
++````

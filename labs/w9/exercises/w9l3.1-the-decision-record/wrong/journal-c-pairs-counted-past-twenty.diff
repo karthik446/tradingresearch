@@ -1,0 +1,25 @@
+why: every pair in the journal is counted, 23, instead of the first 20 by date the rule decides on
+expect: `pairs` is 23
+before: NEW
+diff --git a/docs/decisions/rc-1.md b/docs/decisions/rc-1.md
+--- a/docs/decisions/rc-1.md
++++ b/docs/decisions/rc-1.md
+@@ -35,13 +35,13 @@ own record.
+ 
+ ```toml
+ [rc_1]
+-journal = "d"
+-status = "adopted"
+-pairs = 20
++journal = "c"
++status = "rejected"
++pairs = 23
+ n_planned = 20
+-delta_lower = 0.15
+-guard_lower = -0.08
++delta_lower = 0.32
+ day60_closed = false
+ written = true
+ tr_daily = "unchanged"
++guard_computable = false
+ ```

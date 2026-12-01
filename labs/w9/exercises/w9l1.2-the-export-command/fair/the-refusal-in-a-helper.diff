@@ -1,0 +1,33 @@
+why: the overwrite check lives in a helper and the file is written with open(): same exit, same lines, same bytes
+expect: green
+diff --git a/src/tradingresearch/commands/report.py b/src/tradingresearch/commands/report.py
+--- a/src/tradingresearch/commands/report.py
++++ b/src/tradingresearch/commands/report.py
+@@ -10,10 +10,14 @@ from .. import journal, sessions
+ from .. import report as scorecards
+ 
+ 
+-def cmd_report(args, cfg) -> None:
+-    if args.export is not None and args.export.exists() and not args.force:
+-        print(f"refused: {args.export} exists; --force overwrites it", file=sys.stderr)
++def refuse_overwrite(path: Path | None, force: bool) -> None:
++    if path is not None and path.exists() and not force:
++        sys.stderr.write(f"refused: {path} exists; --force overwrites it\n")
+         raise SystemExit(2)
++
++
++def cmd_report(args, cfg) -> None:
++    refuse_overwrite(args.export, args.force)
+     conn = journal.connect(cfg.db_path)
+     since = None if args.include_pre_live else sessions.FIRST_SESSION
+     arms = [args.arm] if args.arm else scorecards.arms_shown(conn, since)
+@@ -22,7 +26,8 @@ def cmd_report(args, cfg) -> None:
+     card_list = scorecards.cards(conn, arms, horizons, since)
+     print("\n".join(scorecards.render(card_list, scorecards.run_costs(conn, since), since, excluded or ((), ()))))
+     if args.export is not None:
+-        args.export.write_text(scorecards.export_text(card_list, since))
++        with open(args.export, "w") as f:
++            f.write(scorecards.export_text(card_list, since))
+         shown = sum(1 for c in card_list if c.trades)
+         print(f"exported {shown} graded scorecards (aggregates only) to {args.export}" if shown else
+               f'exported to {args.export}: no graded trades yet, "arms": []')

@@ -1,0 +1,15 @@
+why: a relative PATH is taken as relative to the data folder, not to the folder tr runs in: the file lands where nobody asked for it
+expect: expected the file in the folder tr runs in
+before: NEW
+diff --git a/src/tradingresearch/commands/report.py b/src/tradingresearch/commands/report.py
+--- a/src/tradingresearch/commands/report.py
++++ b/src/tradingresearch/commands/report.py
+@@ -11,6 +11,8 @@ from .. import report as scorecards
+ 
+ 
+ def cmd_report(args, cfg) -> None:
++    if args.export is not None and not args.export.is_absolute():  # next to the journal
++        args.export = cfg.data_dir / args.export
+     if args.export is not None and args.export.exists() and not args.force:
+         print(f"refused: {args.export} exists; --force overwrites it", file=sys.stderr)
+         raise SystemExit(2)

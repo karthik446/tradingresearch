@@ -1,0 +1,15 @@
+why: only exit status 1 counts as a failed step, so git's 128 or uv's 2 pass as success
+expect: 5 steps ran; the run stops at the failing one
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -190,7 +190,7 @@
+                  (["uv", "run", "--frozen", "pytest", "-q", "-x", NO_INDEX_TEST], clone)]
+         for cmd, cwd in steps:
+             done = run(cmd, cwd, env)
+-            if done.returncode:
++            if done.returncode == 1:
+                 last = next((ln for ln in reversed(f"{done.stdout}\n{done.stderr}".splitlines()) if ln.strip()), "")
+                 return False, f"`{' '.join(cmd[:4])}` exited {done.returncode}: {last.strip()[:200]}"
+     return True, f"HEAD {head[:12]} in a clean clone: uv sync --frozen, ci/gate.py and pytest -q -x pass (the retrieval-index test is deselected)"

@@ -1,0 +1,15 @@
+why: the disclaimer is taken as `financial advice` plus a `not` anywhere in the paragraph, so a paragraph that says it is financial advice and does not place orders passes
+expect: a `not` later in the paragraph
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -103,7 +103,7 @@ def check_disclaimer(root: Path) -> Result:
+     text = _readme(root)
+     if text is None:
+         return False, "README.md missing"
+-    if not any(DISCLAIMER in para.lower() for para in re.split(r"\n\s*\n", text)):
++    if not any(("financial advice" in para.lower() and re.search(r"\bnot\b", para.lower())) for para in re.split(r"\n\s*\n", text)):
+         return False, f"README.md has no paragraph containing `{DISCLAIMER}`"
+     return True, f"README.md carries a `{DISCLAIMER}` paragraph"
+ 

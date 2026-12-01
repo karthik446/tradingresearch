@@ -1,0 +1,22 @@
+id = "w9l2.3"
+title = "--fresh-clone: HEAD cloned, synced, gated and tested in a temp folder"
+effect = "`python labs/w9/tools/observe.py release --fresh-clone` runs your check with a stand-in for `run` that prints each step instead of running it: the five steps of a passing run with their folders, then a run where `uv sync` fails and the FAIL line that names it."
+goal = "Write check_fresh_clone: say it needs the network, then clone HEAD into a temp folder, check out HEAD's commit, uv sync --frozen, run the gate and the tests there without the author's provider, .env or virtualenv, stop at the first failing step and remove the folder. Register it under --fresh-clone."
+what_tested = "With run replaced by a recorder: the needs-network line after the other seven, before the first step; the five steps in order, uv steps in the clone without TR_PROVIDER, TR_ENV_FILE, VIRTUAL_ENV, TR_DATA_DIR in the temp folder; caller's environment untouched; the folder removed either way; fresh_clone last. A failing step stops the run: FAIL naming command, status, last line. No flag, no step."
+writes = [
+  "check_fresh_clone: print the page's needs-network line, read HEAD with _git, then make a TemporaryDirectory that holds the clone and a data folder.",
+  "The environment: os.environ without the UNSET keys, plus TR_DATA_DIR set to the data folder in the temp dir.",
+  "The five steps through run(cmd, cwd, env): git clone of root, git checkout --detach of HEAD in the clone, then uv sync --frozen, the gate and pytest -q -x with NO_INDEX_TEST, all three in the clone.",
+  "At the first non-zero exit: FAIL naming the command, its exit status and the last non-blank line of its output. After a pass: the page's ok line with HEAD's first 12 characters.",
+  "In main: with --fresh-clone, add check_fresh_clone to the checks as fresh_clone, after the others.",
+]
+show_tests = ["test_a_failing_step_stops_the_run_and_names_its_last_line", "test_without_the_flag_nothing_is_cloned"]
+lab = "w9l2"
+concepts = ["the-clean-clone-is-the-readers-machine"]
+touches = ["ci/release_check.py"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w9/exercises/w9l2.3-the-fresh-clone/test_w9l2_3.py"
+observe = "python labs/w9/tools/observe.py release --fresh-clone"
+paid = false
+fixtures = ["data/repo.json", "data/repo-hidden.json"]
+origin = "rebuild of week-9-end ci/release_check.py (check_fresh_clone and --fresh-clone); reference = the tag's own code"
+red_expect = "0 steps went through run, not the page's five"

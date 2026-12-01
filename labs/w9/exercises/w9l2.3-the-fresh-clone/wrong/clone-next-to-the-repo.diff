@@ -1,0 +1,15 @@
+why: the clone goes into a folder beside the repo instead of the temp folder, and stays there after the run
+expect: /data, not a folder in the temp dir
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -181,7 +181,7 @@
+     print("fresh-clone: needs network for `uv sync --frozen`; no key and no model call")
+     head = _git(root, "rev-parse", "HEAD").strip()
+     with tempfile.TemporaryDirectory(prefix="tr-release-") as tmp:
+-        clone, data = Path(tmp) / "repo", Path(tmp) / "data"
++        clone, data = root.with_name(root.name + "-release"), Path(tmp) / "data"
+         env = {k: v for k, v in os.environ.items() if k not in UNSET} | {"TR_DATA_DIR": str(data)}
+         steps = [(["git", "clone", "--quiet", str(root), str(clone)], Path(tmp)),
+                  (["git", "checkout", "--quiet", "--detach", head], clone),

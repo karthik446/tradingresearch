@@ -1,0 +1,15 @@
+why: the report box names the command's own file under commands/, not the module doing the work
+expect: is not among the modules whose functions
+before: NEW
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -114,7 +114,7 @@ module = "src/tradingresearch/grade.py"
+ 
+ [[architecture.box]]
+ command = "tr report"
+-module = "src/tradingresearch/report.py"
++module = "src/tradingresearch/commands/report.py"
+ 
+ [[architecture.box]]
+ command = "tr learn"

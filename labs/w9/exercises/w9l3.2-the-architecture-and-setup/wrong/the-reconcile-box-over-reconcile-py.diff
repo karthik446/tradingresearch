@@ -1,0 +1,15 @@
+why: the reconcile box over reconcile.py, the module named after the command; the handler calls reconcile_run.py
+expect: the handler calls functions of these modules under src/tradingresearch/: reconcile_run.py
+before: NEW
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -106,7 +106,7 @@ module = "src/tradingresearch/thesis.py"
+ 
+ [[architecture.box]]
+ command = "tr reconcile"
+-module = "src/tradingresearch/reconcile_run.py"
++module = "src/tradingresearch/reconcile.py"
+ 
+ [[architecture.box]]
+ command = "tr grade"

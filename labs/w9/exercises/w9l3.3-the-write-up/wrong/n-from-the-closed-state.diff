@@ -1,0 +1,15 @@
+why: the champion's day n is the closed count from `states`, 15, not the graded trades
+expect: `n` is 15
+before: NEW
+diff --git a/docs/writeup.md b/docs/writeup.md
+--- a/docs/writeup.md
++++ b/docs/writeup.md
+@@ -38,7 +38,7 @@ names_interval = true
+ [[writeup.row]]
+ arm = "champion"
+ horizon = "day"
+-n = 14
++n = 15
+ win_rate = 0.43
+ win_ci_lower = 0.21
+ win_ci_upper = 0.67

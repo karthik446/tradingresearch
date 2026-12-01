@@ -1,0 +1,12 @@
+why: the text ends without a newline
+expect: expected exactly one trailing newline
+before: NEW
+diff --git a/src/tradingresearch/report.py b/src/tradingresearch/report.py
+--- a/src/tradingresearch/report.py
++++ b/src/tradingresearch/report.py
+@@ -385,4 +385,4 @@ def export(card_list: list[Card], since: date | None) -> dict:
+ 
+ def export_text(card_list: list[Card], since: date | None) -> str:
+     """Sorted keys, 2-space indent, trailing newline: a rerun on the same data is byte-identical."""
+-    return json.dumps(export(card_list, since), indent=2, sort_keys=True, allow_nan=False) + "\n"
++    return json.dumps(export(card_list, since), indent=2, sort_keys=True, allow_nan=False)

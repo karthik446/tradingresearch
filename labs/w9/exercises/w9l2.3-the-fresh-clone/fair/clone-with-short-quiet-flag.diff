@@ -1,0 +1,14 @@
+why: `-q` is git's short form of `--quiet`
+expect: green
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -183,7 +183,7 @@
+     with tempfile.TemporaryDirectory(prefix="tr-release-") as tmp:
+         clone, data = Path(tmp) / "repo", Path(tmp) / "data"
+         env = {k: v for k, v in os.environ.items() if k not in UNSET} | {"TR_DATA_DIR": str(data)}
+-        steps = [(["git", "clone", "--quiet", str(root), str(clone)], Path(tmp)),
++        steps = [(["git", "clone", "-q", str(root), str(clone)], Path(tmp)),
+                  (["git", "checkout", "--quiet", "--detach", head], clone),
+                  (["uv", "sync", "--frozen"], clone),
+                  (["uv", "run", "--frozen", "python", "ci/gate.py"], clone),

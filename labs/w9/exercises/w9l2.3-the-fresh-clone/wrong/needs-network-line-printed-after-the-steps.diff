@@ -1,0 +1,26 @@
+why: the needs-network line comes only once the steps are done, so a reader offline learns why uv sync failed after the wait, not before it
+expect: not printed before the first step runs
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -178,7 +178,6 @@ def run(cmd: list[str], cwd: Path, env: dict[str, str]) -> subprocess.CompletedP
+ 
+ def check_fresh_clone(root: Path) -> Result:
+     """Clone HEAD into a temp dir, `uv sync --frozen`, the gate and the tests there; the temp dir is removed after."""
+-    print("fresh-clone: needs network for `uv sync --frozen`; no key and no model call")
+     head = _git(root, "rev-parse", "HEAD").strip()
+     with tempfile.TemporaryDirectory(prefix="tr-release-") as tmp:
+         clone, data = Path(tmp) / "repo", Path(tmp) / "data"
+@@ -188,8 +187,10 @@ def check_fresh_clone(root: Path) -> Result:
+                  (["uv", "sync", "--frozen"], clone),
+                  (["uv", "run", "--frozen", "python", "ci/gate.py"], clone),
+                  (["uv", "run", "--frozen", "pytest", "-q", "-x", NO_INDEX_TEST], clone)]
+-        for cmd, cwd in steps:
++        for i, (cmd, cwd) in enumerate(steps):
+             done = run(cmd, cwd, env)
++            if i == len(steps) - 1 or done.returncode:
++                print("fresh-clone: needs network for `uv sync --frozen`; no key and no model call")
+             if done.returncode:
+                 last = next((ln for ln in reversed(f"{done.stdout}\n{done.stderr}".splitlines()) if ln.strip()), "")
+                 return False, f"`{' '.join(cmd[:4])}` exited {done.returncode}: {last.strip()[:200]}"

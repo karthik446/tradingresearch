@@ -1,0 +1,333 @@
+{
+ "about": "Invented scorecard inputs for the week-9 labs: one card per (arm, horizon) as report.cards counts it, with its graded trades. Tickers FAKEA..FAKEJ and every session, id and number are made up; nothing here is a real company, a real day or the author's journal.",
+ "since": "2027-03-01",
+ "cards": [
+  {
+   "arm": "champion",
+   "horizon": "day",
+   "states": {
+    "CLOSED": 1,
+    "EXPIRED": 3
+   },
+   "filled": 1,
+   "no_trades": 2,
+   "answered": 6,
+   "trades": []
+  },
+  {
+   "arm": "champion",
+   "horizon": "short",
+   "states": {
+    "CLOSED": 12,
+    "OPEN": 1,
+    "PROPOSED": 1
+   },
+   "filled": 13,
+   "no_trades": 3,
+   "answered": 17,
+   "trades": [
+    {
+     "thesis_id": "th_FAKEF_20270302_short_ch0",
+     "session": "2027-03-02",
+     "r_net": 0.49,
+     "shadow_r_net": null,
+     "mfe_r": 1.48,
+     "mae_r": -1.06,
+     "p1": "unknown"
+    },
+    {
+     "thesis_id": "th_FAKEI_20270302_short_ch1",
+     "session": "2027-03-02",
+     "r_net": -0.44,
+     "shadow_r_net": -1.1,
+     "mfe_r": 0.87,
+     "mae_r": -0.76,
+     "p1": "met"
+    },
+    {
+     "thesis_id": "th_FAKEB_20270303_short_ch0",
+     "session": "2027-03-03",
+     "r_net": 0.0,
+     "shadow_r_net": 0.59,
+     "mfe_r": 0.13,
+     "mae_r": -0.48,
+     "p1": "met"
+    },
+    {
+     "thesis_id": "th_FAKEE_20270304_short_ch0",
+     "session": "2027-03-04",
+     "r_net": 1.39,
+     "shadow_r_net": 1.71,
+     "mfe_r": 2.04,
+     "mae_r": -0.42,
+     "p1": "not_met"
+    },
+    {
+     "thesis_id": "th_FAKEH_20270305_short_ch0",
+     "session": "2027-03-05",
+     "r_net": 1.79,
+     "shadow_r_net": 0.79,
+     "mfe_r": 2.33,
+     "mae_r": -1.1,
+     "p1": "unknown"
+    },
+    {
+     "thesis_id": "th_FAKEA_20270305_short_ch1",
+     "session": "2027-03-05",
+     "r_net": -1.35,
+     "shadow_r_net": null,
+     "mfe_r": 0.99,
+     "mae_r": -0.98,
+     "p1": "met"
+    },
+    {
+     "thesis_id": "th_FAKED_20270308_short_ch0",
+     "session": "2027-03-08",
+     "r_net": -1.0,
+     "shadow_r_net": -1.54,
+     "mfe_r": 0.71,
+     "mae_r": -1.06,
+     "p1": "met"
+    },
+    {
+     "thesis_id": "th_FAKEG_20270309_short_ch0",
+     "session": "2027-03-09",
+     "r_net": -0.76,
+     "shadow_r_net": null,
+     "mfe_r": 0.69,
+     "mae_r": -0.98,
+     "p1": "not_met"
+    },
+    {
+     "thesis_id": "th_FAKEJ_20270309_short_ch1",
+     "session": "2027-03-09",
+     "r_net": 0.96,
+     "shadow_r_net": 1.17,
+     "mfe_r": 1.15,
+     "mae_r": -1.04,
+     "p1": "unknown"
+    },
+    {
+     "thesis_id": "th_FAKEC_20270310_short_ch0",
+     "session": "2027-03-10",
+     "r_net": 0.3,
+     "shadow_r_net": -0.79,
+     "mfe_r": 0.56,
+     "mae_r": -0.91,
+     "p1": "met"
+    },
+    {
+     "thesis_id": "th_FAKEF_20270311_short_ch0",
+     "session": "2027-03-11",
+     "r_net": 1.65,
+     "shadow_r_net": 0.7,
+     "mfe_r": 1.77,
+     "mae_r": -0.47,
+     "p1": "met"
+    },
+    {
+     "thesis_id": "th_FAKEI_20270312_short_ch0",
+     "session": "2027-03-12",
+     "r_net": -1.39,
+     "shadow_r_net": -2.02,
+     "mfe_r": 0.49,
+     "mae_r": -1.06,
+     "p1": "not_met"
+    }
+   ]
+  },
+  {
+   "arm": "champion",
+   "horizon": "swing",
+   "states": {
+    "CLOSED": 13,
+    "EXPIRED": 2
+   },
+   "filled": 13,
+   "no_trades": 1,
+   "answered": 16,
+   "trades": [
+    {
+     "thesis_id": "th_FAKEF_20270303_swing_ch0",
+     "session": "2027-03-03",
+     "r_net": -0.1,
+     "shadow_r_net": -0.77,
+     "mfe_r": 1.05,
+     "mae_r": -0.34,
+     "p1": null
+    },
+    {
+     "thesis_id": "th_FAKEI_20270304_swing_ch0",
+     "session": "2027-03-04",
+     "r_net": 0.63,
+     "shadow_r_net": -0.39,
+     "mfe_r": 1.31,
+     "mae_r": -0.46,
+     "p1": "not_met"
+    },
+    {
+     "thesis_id": "th_FAKEB_20270305_swing_ch0",
+     "session": "2027-03-05",
+     "r_net": -0.53,
+     "shadow_r_net": -1.22,
+     "mfe_r": 0.31,
+     "mae_r": -0.7,
+     "p1": "met"
+    },
+    {
+     "thesis_id": "th_FAKEE_20270308_swing_ch0",
+     "session": "2027-03-08",
+     "r_net": 0.62,
+     "shadow_r_net": 0.37,
+     "mfe_r": 0.86,
+     "mae_r": -0.76,
+     "p1": null
+    },
+    {
+     "thesis_id": "th_FAKEH_20270309_swing_ch0",
+     "session": "2027-03-09",
+     "r_net": 2.07,
+     "shadow_r_net": null,
+     "mfe_r": 2.52,
+     "mae_r": -0.43,
+     "p1": "not_met"
+    },
+    {
+     "thesis_id": "th_FAKEA_20270310_swing_ch0",
+     "session": "2027-03-10",
+     "r_net": 2.04,
+     "shadow_r_net": 1.74,
+     "mfe_r": 2.44,
+     "mae_r": -0.11,
+     "p1": "met"
+    },
+    {
+     "thesis_id": "th_FAKED_20270311_swing_ch0",
+     "session": "2027-03-11",
+     "r_net": 1.41,
+     "shadow_r_net": 1.55,
+     "mfe_r": 2.02,
+     "mae_r": -0.37,
+     "p1": null
+    },
+    {
+     "thesis_id": "th_FAKEG_20270312_swing_ch0",
+     "session": "2027-03-12",
+     "r_net": 0.93,
+     "shadow_r_net": 0.34,
+     "mfe_r": 1.37,
+     "mae_r": -0.18,
+     "p1": "not_met"
+    },
+    {
+     "thesis_id": "th_FAKEJ_20270315_swing_ch0",
+     "session": "2027-03-15",
+     "r_net": 0.0,
+     "shadow_r_net": -1.07,
+     "mfe_r": 1.1,
+     "mae_r": -0.12,
+     "p1": "met"
+    },
+    {
+     "thesis_id": "th_FAKEC_20270316_swing_ch0",
+     "session": "2027-03-16",
+     "r_net": 0.66,
+     "shadow_r_net": 0.16,
+     "mfe_r": 1.2,
+     "mae_r": -0.83,
+     "p1": null
+    },
+    {
+     "thesis_id": "th_FAKEF_20270317_swing_ch0",
+     "session": "2027-03-17",
+     "r_net": 2.24,
+     "shadow_r_net": 1.92,
+     "mfe_r": 2.77,
+     "mae_r": -0.3,
+     "p1": "not_met"
+    },
+    {
+     "thesis_id": "th_FAKEI_20270318_swing_ch0",
+     "session": "2027-03-18",
+     "r_net": -0.59,
+     "shadow_r_net": -0.08,
+     "mfe_r": 0.22,
+     "mae_r": -0.31,
+     "p1": "met"
+    },
+    {
+     "thesis_id": "th_FAKEB_20270318_swing_ch1",
+     "session": "2027-03-18",
+     "r_net": 1.77,
+     "shadow_r_net": 1.55,
+     "mfe_r": 2.76,
+     "mae_r": -1.02,
+     "p1": null
+    }
+   ]
+  },
+  {
+   "arm": "challenger",
+   "horizon": "day",
+   "states": {
+    "CLOSED": 2
+   },
+   "filled": 2,
+   "no_trades": 0,
+   "answered": 2,
+   "trades": [
+    {
+     "thesis_id": "th_FAKED_20270310_day_ch0",
+     "session": "2027-03-10",
+     "r_net": 1.64,
+     "shadow_r_net": 2.35,
+     "mfe_r": 2.76,
+     "mae_r": -0.19,
+     "p1": "met"
+    },
+    {
+     "thesis_id": "th_FAKEG_20270310_day_ch1",
+     "session": "2027-03-10",
+     "r_net": 1.48,
+     "shadow_r_net": 0.69,
+     "mfe_r": 2.3,
+     "mae_r": -0.5,
+     "p1": "unknown"
+    }
+   ]
+  },
+  {
+   "arm": "challenger",
+   "horizon": "short",
+   "states": {
+    "CLOSED": 1,
+    "EXPIRED": 1
+   },
+   "filled": 1,
+   "no_trades": 3,
+   "answered": 4,
+   "trades": [
+    {
+     "thesis_id": "th_FAKEF_20270305_short_ch0",
+     "session": "2027-03-05",
+     "r_net": 0.0,
+     "shadow_r_net": null,
+     "mfe_r": 0.18,
+     "mae_r": -0.19,
+     "p1": "unknown"
+    }
+   ]
+  },
+  {
+   "arm": "challenger",
+   "horizon": "swing",
+   "states": {
+    "PROPOSED": 3
+   },
+   "filled": 0,
+   "no_trades": 1,
+   "answered": 4,
+   "trades": []
+  }
+ ]
+}

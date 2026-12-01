@@ -1,0 +1,5 @@
+FAIL w9l3.3 (try 1): The write-up: the scorecards, the claim and what it cannot show
+  docs/writeup.md: no ```toml block in the record: the graded fields are written as TOML tables in a
+  fenced block; the numbers go in a ```toml block holding a [writeup] table
+  hint 1 unlocks after 2 failed runs; hint 2 unlocks after 5 failed runs; the solution unlocks after
+  10 failed runs or when the check is green

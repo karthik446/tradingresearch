@@ -1,0 +1,18 @@
+why: the journal is opened before the refusal: a refused run still creates the journal file in the data folder
+expect: the refused run created
+before: NEW
+diff --git a/src/tradingresearch/commands/report.py b/src/tradingresearch/commands/report.py
+--- a/src/tradingresearch/commands/report.py
++++ b/src/tradingresearch/commands/report.py
+@@ -11,10 +11,10 @@ from .. import report as scorecards
+ 
+ 
+ def cmd_report(args, cfg) -> None:
++    conn = journal.connect(cfg.db_path)
+     if args.export is not None and args.export.exists() and not args.force:
+         print(f"refused: {args.export} exists; --force overwrites it", file=sys.stderr)
+         raise SystemExit(2)
+-    conn = journal.connect(cfg.db_path)
+     since = None if args.include_pre_live else sessions.FIRST_SESSION
+     arms = [args.arm] if args.arm else scorecards.arms_shown(conn, since)
+     horizons = [args.horizon] if args.horizon else list(scorecards.HORIZONS)

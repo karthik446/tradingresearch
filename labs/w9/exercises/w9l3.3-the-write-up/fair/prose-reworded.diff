@@ -1,0 +1,14 @@
+why: the reader's prose says the same in other words; prose is not graded
+expect: green
+diff --git a/docs/writeup.md b/docs/writeup.md
+--- a/docs/writeup.md
++++ b/docs/writeup.md
+@@ -20,7 +20,7 @@ means, -1.53 R and -0.61 R, come with no interval, because there are too few ses
+ 
+ ## The claim
+ 
+-No edge detected. Every mean interval the export has reaches below zero, so none of the cards shows an edge. That is
++Nothing here shows an edge: each card's mean interval, where there is one, includes zero or less. That is
+ not evidence that there is no edge: with 14 trades, the smallest mean the champion's day card could have detected is
+ about 0.65 R per trade, far larger than any edge a reasonable reader should expect.
+ 

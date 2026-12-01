@@ -1,0 +1,28 @@
+why: the evening is drawn starting with reconcile, settling yesterday's theses first; `tr daily` runs it after the thesis step
+expect: which is not the evening
+before: NEW
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -92,6 +92,10 @@ reads from and writes to one SQLite journal, so a step that fails can be rerun w
+ The claims below are checked against the code by the week-9 labs.
+ 
+ ```toml
++[[architecture.box]]
++command = "tr reconcile"
++module = "src/tradingresearch/reconcile_run.py"
++
+ [[architecture.box]]
+ command = "tr screen"
+ module = "src/tradingresearch/screen.py"
+@@ -104,10 +108,6 @@ module = "src/tradingresearch/analyze.py"
+ command = "tr thesis"
+ module = "src/tradingresearch/thesis.py"
+ 
+-[[architecture.box]]
+-command = "tr reconcile"
+-module = "src/tradingresearch/reconcile_run.py"
+-
+ [[architecture.box]]
+ command = "tr grade"
+ module = "src/tradingresearch/grade.py"

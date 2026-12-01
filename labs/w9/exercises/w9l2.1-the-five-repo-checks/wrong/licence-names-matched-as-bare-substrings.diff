@@ -1,0 +1,15 @@
+why: README licences are matched as plain substrings, so `MIT` inside a word such as LIMITS counts as the MIT licence
+expect: hidden repo, README.md without `MIT`
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -93,7 +93,7 @@
+     text = _readme(root)
+     if text is None:
+         return False, "README.md missing"
+-    missing = [name for name, pattern in LICENCES.items() if not re.search(pattern, text)]
++    missing = [name for name in LICENCES if name.split(" (")[0] not in text]
+     if missing:
+         return False, f"README.md does not name: {', '.join(missing)}"
+     return True, "README.md names MIT (code), CC BY-NC 4.0 (guide text), CDLA-Permissive-2.0 (dataset)"

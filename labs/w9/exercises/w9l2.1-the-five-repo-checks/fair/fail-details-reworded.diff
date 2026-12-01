@@ -1,0 +1,32 @@
+why: the FAIL details in other words: the page pins what each names, not its wording, except the tracked_data line
+expect: green
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -83,7 +83,7 @@
+ def check_license(root: Path) -> Result:
+     path = root / "LICENSE"
+     if not path.exists():
+-        return False, "LICENSE missing"
++        return False, "no LICENSE file in the repo"
+     if not path.read_text().startswith("MIT License"):
+         return False, "LICENSE does not start `MIT License`"
+     return True, "LICENSE is the MIT licence"
+@@ -95,7 +95,7 @@
+         return False, "README.md missing"
+     missing = [name for name, pattern in LICENCES.items() if not re.search(pattern, text)]
+     if missing:
+-        return False, f"README.md does not name: {', '.join(missing)}"
++        return False, f"licences missing from README.md: {', '.join(missing)}"
+     return True, "README.md names MIT (code), CC BY-NC 4.0 (guide text), CDLA-Permissive-2.0 (dataset)"
+ 
+ 
+@@ -112,7 +112,7 @@
+     ignored = set(_git(root, "check-ignore", "--no-index", "--", *IGNORED).splitlines())
+     unignored = [p for p in IGNORED if p not in ignored]
+     if unignored:
+-        return False, f".gitignore does not cover: {', '.join(unignored)}"
++        return False, f"git does not ignore: {', '.join(unignored)}"
+     return True, f".gitignore covers {', '.join(IGNORED)}"
+ 
+ 

@@ -1,0 +1,14 @@
+why: the free commands typed as the chapter types them, after `uv run`
+expect: green
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -161,7 +161,7 @@ the repo itself.
+ [setup]
+ provider_keys = { openrouter = "OPENROUTER_API_KEY", anthropic = "ANTHROPIC_API_KEY" }
+ judge_key = "OPENROUTER_API_KEY"
+-free = ["tr screen", "tr report", "tr reconcile --dry-run"]
++free = ["uv run tr screen", "uv run tr report", "uv run tr reconcile --dry-run"]
+ places_orders = false
+ ```
+ 

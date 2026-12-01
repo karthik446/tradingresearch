@@ -1,0 +1,21 @@
+id = "w9l2.1"
+title = "Five repo checks: licence, README licences, disclaimer, .gitignore, tracked data"
+effect = "`python labs/w9/tools/observe.py release` builds the invented shown repo with git in a temp folder, runs your ci/release_check.py on it (one ok or FAIL line per check, then the exit status), then breaks one thing per check and prints the line that check gives."
+goal = "Write the five repo checks of ci/release_check.py, each returning (ok, detail): LICENSE starts `MIT License`; README.md names the three licences and says `not financial advice`; git ignores the five private paths; git tracks no .env and nothing under data/ or data-dev/."
+what_tested = "Two invented git repos: a complete one gives the five ok lines, exit 0; each break fails only its own check, exit 1. LICENSE missing or not starting `MIT License`; README missing, a licence absent or swapped for CC BY-NC-SA 4.0, CC BY-NC 3.0 or CDLA-Permissive-1.0 (only it named), the phrase absent or its not gone; paths git does not ignore named; committed private files named, at most SHOWN."
+writes = [
+  "check_license: FAIL when LICENSE is missing or its text does not start `MIT License`, each detail naming LICENSE.",
+  "check_readme_licences and check_disclaimer: FAIL naming README.md when it is missing; else the licences of LICENCES its text does not match, or no paragraph containing DISCLAIMER in any case.",
+  "check_gitignore: one `git check-ignore --no-index` on the IGNORED paths; FAIL naming each path git does not ignore.",
+  "check_tracked_data: `git ls-files -z`; FAIL naming, through _named, every tracked file called .env or under data/ or data-dev/.",
+]
+show_tests = ["test_license_fails_unless_it_starts_mit_license", "test_tracked_data_prints_the_chapter_line"]
+lab = "w9l2"
+concepts = ["the-release-checklist-as-code", "ask-git-not-the-disk"]
+touches = ["ci/release_check.py"]
+check = "python -m pytest -q -x -p no:cacheprovider -m lab labs/w9/exercises/w9l2.1-the-five-repo-checks/test_w9l2_1.py"
+observe = "python labs/w9/tools/observe.py release"
+paid = false
+fixtures = ["data/repo.json", "data/repo-hidden.json"]
+origin = "rebuild of week-9-end ci/release_check.py (the five repo checks); reference = the tag's own code"
+red_expect = "NotImplementedError: TODO(w9l2.1)"

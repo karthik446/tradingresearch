@@ -1,0 +1,111 @@
+{
+  "about": "The shown repo of lab w9l2: an invented project, built into a temporary git repo by labs/w9/tools/repos.py. Every file under `tracked` is committed (git add --force); every file under `untracked` is written after the commit and stays untracked. The repos.py builder adds, in code, a binary file at each path in `binaries` and an untracked .env, all holding secret-shaped strings (never written in this folder, so the labs pass their own secret scan). `edits` are the breaks the checks make, one at a time: each is a list of [old, new] replacements in README.md; `no_idea` is one [old, new] replacement in .gitignore that drops the editor folder's line.",
+  "tracked": {
+    "LICENSE": "MIT License\n\nCopyright (c) 2027 The fakeco-research authors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software, to deal in the\nsoftware without restriction, subject to the conditions in the full MIT licence text.\n",
+    "README.md": "# fakeco-research\n\nAn invented research tool for the labs. Not financial advice: it places no orders, and its numbers are\nmade up.\n\n## Licences\n\nThe code is under the MIT licence (see LICENSE). The guide text is CC BY-NC 4.0. The dataset is\nCDLA-Permissive-2.0.\n\n## Reference architecture\n\nOne process reads bars, asks a model for a thesis, and grades the thesis later from the bars that followed.\n\n```text\n# reader setup comes below; a line in a fence is not a heading\n```\n\n## Reader setup\n\nYou need Python 3.12 and uv. Copy `.env.example` to `.env`.\n\n### Keys\n\nSet ANTHROPIC_API_KEY for the model, and APCA_API_KEY_ID with its secret for the bars. The bar feed is US-only.\n\n## Next steps\n\nRead the chapter, then run the tests.\n",
+    ".gitignore": "data/\ndata-dev/\n.env\n.idea/\n",
+    ".env.example": "ANTHROPIC_API_KEY=\nAPCA_API_KEY_ID=not-a-real-id\n",
+    "src/fakeco/app.py": "\"\"\"Reads its keys from the environment, never from a file in the repo.\"\"\"\n\nimport os\n\nKEY = os.environ.get(\"ANTHROPIC_API_KEY\", \"\")\n",
+    "docs/keys.md": "# Keys\n\nAnthropic keys start `sk-ant-` and OpenRouter keys `sk-or-v1-`. Never paste one into a file here.\n",
+    "notes/clés.md": "# Notes\n\nA file with an accent in its name.\n"
+  },
+  "untracked": {
+    "data/journal.db": "an invented journal, ignored and untracked\n",
+    "data-dev/scratch.txt": "ignored and untracked\n"
+  },
+  "binaries": ["assets/logo.bin"],
+  "edits": {
+    "no_mit": [
+      [
+        "under the MIT licence",
+        "under a permissive licence"
+      ]
+    ],
+    "no_cc": [
+      [
+        "CC BY-NC 4.0",
+        "CC BY 4.0"
+      ]
+    ],
+    "no_cdla": [
+      [
+        "CDLA-Permissive-2.0",
+        "an open data licence"
+      ]
+    ],
+    "cc_variant": [
+      [
+        "CC BY-NC 4.0",
+        "CC BY-NC-SA 4.0"
+      ]
+    ],
+    "cc_older": [
+      [
+        "CC BY-NC 4.0",
+        "CC BY-NC 3.0"
+      ]
+    ],
+    "cdla_older": [
+      [
+        "CDLA-Permissive-2.0",
+        "CDLA-Permissive-1.0"
+      ]
+    ],
+    "no_disclaimer": [
+      [
+        "Not financial advice: it",
+        "It"
+      ]
+    ],
+    "advice_without_not": [
+      [
+        "Not financial advice",
+        "Financial advice"
+      ]
+    ],
+    "advice_with_not_elsewhere": [
+      [
+        "Not financial advice: it places no orders",
+        "Financial advice: it does not place orders"
+      ]
+    ],
+    "advice_with_not_before": [
+      [
+        "Not financial advice: it places no orders",
+        "Do not rely on it, it is financial advice: it places no orders"
+      ]
+    ],
+    "no_architecture": [
+      [
+        "## Reference architecture",
+        "## Architecture"
+      ]
+    ],
+    "setup_heading_in_fence_only": [
+      [
+        "## Reader setup\n",
+        "Setup\n"
+      ]
+    ],
+    "us_only_misspelt": [
+      [
+        "US-only",
+        "US only"
+      ]
+    ],
+    "apca_in_a_later_section": [
+      [
+        "and APCA_API_KEY_ID with its secret for the bars",
+        "and the bar keys"
+      ],
+      [
+        "Read the chapter",
+        "Set APCA_API_KEY_ID, then read the chapter"
+      ]
+    ]
+  },
+  "no_idea": [
+    ".idea/\n",
+    ""
+  ]
+}

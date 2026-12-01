@@ -1,0 +1,15 @@
+why: the setup words are looked for anywhere in the README, so a key named only in a later section passes
+expect: into a later section: printed `ok readme_setup
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -151,7 +151,7 @@
+     if missing:
+         return False, f"README.md has no section: {', '.join(missing)}"
+     setup = "\n".join(body for title, body in found if "reader setup" in title.lower())
+-    absent = [word for word in READER_SETUP if word not in setup]
++    absent = [word for word in READER_SETUP if word not in text]
+     if absent:
+         return False, f"README.md reader setup does not name: {', '.join(absent)}"
+     return True, f"README.md has Reference architecture and Reader setup ({', '.join(READER_SETUP)})"

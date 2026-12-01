@@ -1,0 +1,94 @@
+# The walked-through session on the w9 lab pages. labs/tools/capture.py runs every step in a fresh scratch clone
+# (one clone per part) and writes what each `run` printed to the step's `output` file next to this one. `prove.py`
+# re-runs it and fails when an output file no longer matches.
+
+diagram = """
+ tr lab start w9l1     first command of the week: commits the author's code at week-9-start
+         |             as `lab: week 9 base (week-9-start)`, then puts the w9l1.1 stub in place
+         v
+   edit the TODO  <------------------------------------------------+
+         |                                                         |
+         v                                                         |
+ tr lab verify  --> FAIL (try N): what the check expected and got -+
+         |
+         v
+   PASS, then labs/w9/tools/observe.py export: each invented card as `tr report` prints it,
+         |                                     your export's numbers under it, then the command run for real
+         v
+ tr lab next    commits `lab <id>: green`, puts the next stub in place
+"""
+
+[[part]]
+id = "p1"
+title = "The start of week 9: the base commit and exercise w9l1.1"
+intro = """A fresh clone of the labs repo, as in weeks 1 to 8. Every command below ran in a scratch clone when this \
+page was built, and the text under it is what it printed; the clone's path shows as <repo> and commit hashes as \
+<sha>. Where you would write the export, the capture applies the reference solution instead, so the steps after it \
+have real output. Nothing in week 9's labs calls a model or reads a real journal: the scorecards are invented, on \
+tickers that do not exist, and the network is blocked, for $0."""
+
+[[part.step]]
+title = "Start the week"
+run = "tr lab start w9l1"
+shown = ".venv/bin/tr lab start w9l1"
+output = "01-start.txt"
+explain = """Week 9 starts from the author's code at the tag week-9-start, not from your week-8 code: `start` makes \
+the tree equal to that tag (labs/ and the runner's own files excepted) and commits it. Your earlier commits stay in \
+the history of `lab`, under the base commit. If the tag is missing, `git fetch --tags` gets it. The `uv sync` line \
+appears when pyproject.toml or uv.lock differ between the tree `start` replaced and the tag: this session started \
+from the repo as cloned, so it does."""
+
+[[part.step]]
+title = "Where you are: branch, changed files, commits"
+run = "git branch --show-current; git status --short; git log --oneline -3"
+shown = "git branch --show-current; git status --short; git log --oneline -3"
+output = "02-where.txt"
+explain = """The base is one commit on `lab`. The stub is not part of it: src/tradingresearch/report.py shows as \
+modified, the week-9-start file with an export section added at the end whose three functions each raise \
+`NotImplementedError("TODO(w9l1.1)")`."""
+
+[[part.step]]
+title = "Verify the stub: FAIL"
+run = "tr lab verify"
+shown = ".venv/bin/tr lab verify"
+output = "03-verify-fail.txt"
+explain = """The check calls `report.export` on the lab's invented cards, and the stub raises before it returns \
+anything: the first check fails with the stub's own `TODO(w9l1.1)`."""
+
+[[part.step]]
+title = "Write the export"
+apply = "solution"
+explain = """Here you write the part of src/tradingresearch/report.py the `TODO(w9l1.1)` lines describe: one entry \
+per card with a graded trade, each holding the numbers its printed card shows (counts, rates with their Wilson \
+intervals, means with their cluster-bootstrap intervals, the MDE, P1 and its 2x2), never an id, a ticker or a word \
+of text; then the text form with sorted keys, a two-space indent, NaN refused and one trailing newline. The capture \
+applies the reference solution instead."""
+
+[[part.step]]
+title = "Verify again: PASS"
+run = "tr lab verify"
+shown = ".venv/bin/tr lab verify"
+output = "04-verify-pass.txt"
+explain = """PASS, then the observe command of lab w9l1, `python labs/w9/tools/observe.py export`. It prints each \
+invented card as `tr report` prints it with your export's numbers under it, the strings in the document (only arms \
+and horizons) and whether a second call gives the same bytes. Its last part runs `tr report --export`, which the \
+command does not accept yet: that is w9l1.2's exercise."""
+
+[[part.step]]
+title = "Move on"
+run = "tr lab next"
+shown = ".venv/bin/tr lab next"
+output = "05-next.txt"
+explain = """`next` re-runs the check, commits your file as `lab w9l1.1: green` and moves to w9l1.2, whose stub is \
+src/tradingresearch/commands/report.py at week-9-start with three `TODO(w9l1.2)` comments: where the refusal goes, \
+where the export goes and where the two flags are registered. Your report.py stays as you wrote it; w9l1.2's check \
+reads the file the command writes against your own export_text."""
+
+[[part.step]]
+title = "The commit"
+run = "git log --oneline -3; git status --short"
+shown = "git log --oneline -3; git status --short"
+output = "06-after-next.txt"
+explain = """Your green commit sits on the base commit, and the base on the repo you cloned. The loop is the one of \
+weeks 1 to 8. What week 9 adds is a file a stranger can read: the scorecards as aggregates only, the same bytes on \
+every rerun, and a command that refuses to overwrite one without being told to."""

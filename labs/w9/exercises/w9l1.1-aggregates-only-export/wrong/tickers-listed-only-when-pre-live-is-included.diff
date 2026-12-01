@@ -1,0 +1,16 @@
+why: with since None each entry lists its tickers: an export over pre-live sessions publishes what the aggregates-only rule keeps out
+expect: (since=None) holds the string
+before: NEW
+diff --git a/src/tradingresearch/report.py b/src/tradingresearch/report.py
+--- a/src/tradingresearch/report.py
++++ b/src/tradingresearch/report.py
+@@ -380,7 +380,8 @@ def export(card_list: list[Card], since: date | None) -> dict:
+     """The aggregate scorecards: one entry per (arm, horizon) card with a graded trade, in report order; `stream_from`
+     is null when pre-live sessions are included."""
+     return {"schema": EXPORT_SCHEMA, "stream_from": since and since.isoformat(),
+-            "arms": [card_export(c) for c in card_list if c.trades]}
++            "arms": [card_export(c) | ({"tickers": sorted({t.thesis_id.split("_")[1] for t in c.trades})}
++                     if since is None else {}) for c in card_list if c.trades]}
+ 
+ 
+ def export_text(card_list: list[Card], since: date | None) -> str:

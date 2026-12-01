@@ -1,0 +1,15 @@
+why: binaries are known by a list of suffixes, not by their bytes: a binary file with another suffix is scanned as text and its bytes reported as secrets
+expect: hidden repo, complete
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -132,7 +132,7 @@ def check_secrets(root: Path) -> Result:
+         if not path.is_file():
+             continue
+         data = path.read_bytes()
+-        if b"\0" in data:
++        if path.suffix in (".png", ".bin", ".jpg", ".gif", ".ico", ".pdf", ".zip"):
+             continue  # binary
+         scanned += 1
+         for n, line in enumerate(data.decode("utf-8", "replace").splitlines(), 1):

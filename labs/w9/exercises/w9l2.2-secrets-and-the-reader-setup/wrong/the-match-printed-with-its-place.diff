@@ -1,0 +1,15 @@
+why: each hit also shows the matched string, so the release check prints the very secret it found
+expect: the secret-shaped string itself was printed
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -136,7 +136,7 @@
+             continue  # binary
+         scanned += 1
+         for n, line in enumerate(data.decode("utf-8", "replace").splitlines(), 1):
+-            hits += [f"{rel}:{n} ({name})" for name, pattern in SECRETS.items() if pattern.search(line)]
++            hits += [f"{rel}:{n} ({name} {m[0]})" for name, pattern in SECRETS.items() if (m := pattern.search(line))]
+     if hits:
+         return False, f"{len(hits)} secret-shaped strings: {_named(hits)}"
+     return True, f"no secret-shaped string in {scanned} tracked text files"

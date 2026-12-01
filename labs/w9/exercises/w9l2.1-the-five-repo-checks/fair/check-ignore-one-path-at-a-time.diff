@@ -1,0 +1,15 @@
+why: one git call per path gives the same answer as one call for all five
+expect: green
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -109,8 +109,7 @@
+ 
+ 
+ def check_gitignore(root: Path) -> Result:
+-    ignored = set(_git(root, "check-ignore", "--no-index", "--", *IGNORED).splitlines())
+-    unignored = [p for p in IGNORED if p not in ignored]
++    unignored = [p for p in IGNORED if not _git(root, "check-ignore", "--no-index", "--", p).strip()]
+     if unignored:
+         return False, f".gitignore does not cover: {', '.join(unignored)}"
+     return True, f".gitignore covers {', '.join(IGNORED)}"

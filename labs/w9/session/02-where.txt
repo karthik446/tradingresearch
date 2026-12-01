@@ -1,0 +1,4 @@
+lab
+ M src/tradingresearch/report.py
+<sha> lab: week 9 base (week-9-start)
+<sha> the repo as you cloned it (capture scratch copy)

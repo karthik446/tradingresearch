@@ -1,0 +1,26 @@
+why: the two help lines say it in other words and the fixture is regenerated from the new help: the fixture is whatever the help prints
+expect: green
+diff --git a/src/tradingresearch/commands/report.py b/src/tradingresearch/commands/report.py
+--- a/src/tradingresearch/commands/report.py
++++ b/src/tradingresearch/commands/report.py
+@@ -36,6 +36,6 @@ def register(sub) -> None:
+     p.add_argument("--include-pre-live", action="store_true",
+                    help=f"also count theses and runs before the live stream ({sessions.FIRST_SESSION}): dev runs")
+     p.add_argument("--export", type=Path, metavar="PATH",
+-                   help="also write the graded scorecards' aggregates as JSON (no ticker, id or text)")
+-    p.add_argument("--force", action="store_true", help="with --export: overwrite an existing PATH")
++                   help="write the aggregate scorecards to PATH as JSON")
++    p.add_argument("--force", action="store_true", help="let --export replace an existing file")
+     p.set_defaults(func=cmd_report)
+diff --git a/tests/fixtures/help/report.txt b/tests/fixtures/help/report.txt
+--- a/tests/fixtures/help/report.txt
++++ b/tests/fixtures/help/report.txt
+@@ -11,6 +11,5 @@ options:
+                         has a thesis)
+   --include-pre-live    also count theses and runs before the live stream
+                         (2026-11-17): dev runs
+-  --export PATH         also write the graded scorecards' aggregates as JSON
+-                        (no ticker, id or text)
+-  --force               with --export: overwrite an existing PATH
++  --export PATH         write the aggregate scorecards to PATH as JSON
++  --force               let --export replace an existing file

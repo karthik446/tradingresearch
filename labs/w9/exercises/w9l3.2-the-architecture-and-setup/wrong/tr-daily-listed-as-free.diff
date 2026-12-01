@@ -1,0 +1,15 @@
+why: `tr daily` is listed as free because a run can be cheap; without --dry-run it calls the models
+expect: [setup] `free` lists 'tr daily': it is not free
+before: NEW
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -161,7 +161,7 @@ the repo itself.
+ [setup]
+ provider_keys = { openrouter = "OPENROUTER_API_KEY", anthropic = "ANTHROPIC_API_KEY" }
+ judge_key = "OPENROUTER_API_KEY"
+-free = ["tr screen", "tr report", "tr reconcile --dry-run"]
++free = ["tr screen", "tr report", "tr daily"]
+ places_orders = false
+ ```
+ 

@@ -1,0 +1,15 @@
+why: lines are numbered from 0, so every hit names the line above the one an editor shows
+expect: settings.py:2 (sk_ant_key)' does not name
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -135,7 +135,7 @@
+         if b"\0" in data:
+             continue  # binary
+         scanned += 1
+-        for n, line in enumerate(data.decode("utf-8", "replace").splitlines(), 1):
++        for n, line in enumerate(data.decode("utf-8", "replace").splitlines()):
+             hits += [f"{rel}:{n} ({name})" for name, pattern in SECRETS.items() if pattern.search(line)]
+     if hits:
+         return False, f"{len(hits)} secret-shaped strings: {_named(hits)}"

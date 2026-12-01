@@ -1,0 +1,17 @@
+why: a `tr open` box after thesis; `tr daily` has no open step
+expect: which is not the evening
+before: NEW
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -104,6 +104,10 @@ module = "src/tradingresearch/analyze.py"
+ command = "tr thesis"
+ module = "src/tradingresearch/thesis.py"
+ 
++[[architecture.box]]
++command = "tr open"
++module = "src/tradingresearch/analyze.py"
++
+ [[architecture.box]]
+ command = "tr reconcile"
+ module = "src/tradingresearch/reconcile_run.py"

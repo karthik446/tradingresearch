@@ -1,0 +1,14 @@
+why: `--cached` is what `git ls-files` lists by default
+expect: green
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -127,7 +127,7 @@
+ def check_secrets(root: Path) -> Result:
+     """Secret-shaped strings in tracked text files, named by file, line and pattern; never the match itself."""
+     hits, scanned = [], 0
+-    for rel in filter(None, _git(root, "ls-files", "-z").split("\0")):
++    for rel in filter(None, _git(root, "ls-files", "--cached", "-z").split("\0")):
+         path = root / rel
+         if not path.is_file():
+             continue

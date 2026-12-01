@@ -1,0 +1,15 @@
+why: the playbook box is drawn as `tr playbook`, a name from the diagram, not a command `tr --help` lists
+expect: is not a command `tr --help` lists
+before: NEW
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -117,7 +117,7 @@ command = "tr report"
+ module = "src/tradingresearch/report.py"
+ 
+ [[architecture.box]]
+-command = "tr learn"
++command = "tr playbook"
+ module = "src/tradingresearch/adopt.py"
+ 
+ [[architecture.part]]

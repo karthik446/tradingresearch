@@ -1,0 +1,15 @@
+why: a card whose judged trades are all unknown publishes p1 as null, as if no trade had a P1 result; its unknown count is lost
+expect: challenger short: p1 is null
+before: NEW
+diff --git a/src/tradingresearch/report.py b/src/tradingresearch/report.py
+--- a/src/tradingresearch/report.py
++++ b/src/tradingresearch/report.py
+@@ -343,6 +343,8 @@ def _p1(trades: tuple[Trade, ...]) -> dict | None:
+     if not judged:
+         return None
+     decided = [t for t in judged if t.p1 != "unknown"]
++    if not decided:
++        return None
+     met = _wilson(sum(t.p1 == "met" for t in decided), len(decided)) if decided else {**_rate(0, 0), "ci95": None}
+     return {**met, "unknown": len(judged) - len(decided), "two_by_two": two_by_two(trades)}
+ 

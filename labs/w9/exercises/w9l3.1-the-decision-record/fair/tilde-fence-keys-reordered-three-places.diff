@@ -1,0 +1,28 @@
+why: a ~~~toml fence, the keys in another order and the bounds as the decide line prints them, to 3 places
+expect: green
+diff --git a/docs/decisions/rc-1.md b/docs/decisions/rc-1.md
+--- a/docs/decisions/rc-1.md
++++ b/docs/decisions/rc-1.md
+@@ -33,15 +33,15 @@ Nothing in code this week. The rules and `tr daily` stay as they were at the sta
+ the journal and in this record, and moving the challenger's rule into the champion is a change of its own, with its
+ own record.
+ 
+-```toml
++~~~toml
+ [rc_1]
+-journal = "d"
+ status = "adopted"
+-pairs = 20
++journal = "d"
+ n_planned = 20
+-delta_lower = 0.15
+-guard_lower = -0.08
++pairs = 20
+ day60_closed = false
+-written = true
++guard_lower = -0.083
++delta_lower = 0.152
+ tr_daily = "unchanged"
+-```
++written = true
++~~~

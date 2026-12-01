@@ -1,0 +1,35 @@
+why: the champion's day and short cards are pooled into one row, horizon `all`
+expect: no card champion all in the export
+before: NEW
+diff --git a/docs/writeup.md b/docs/writeup.md
+--- a/docs/writeup.md
++++ b/docs/writeup.md
+@@ -37,8 +37,8 @@ names_interval = true
+ 
+ [[writeup.row]]
+ arm = "champion"
+-horizon = "day"
+-n = 14
++horizon = "all"
++n = 15
+ win_rate = 0.43
+ win_ci_lower = 0.21
+ win_ci_upper = 0.67
+@@ -47,17 +47,6 @@ mean_ci_lower = -0.48
+ mean_ci_upper = 0.43
+ open_trades = 1
+ 
+-[[writeup.row]]
+-arm = "champion"
+-horizon = "short"
+-n = 1
+-win_rate = 0.0
+-win_ci_lower = 0.0
+-win_ci_upper = 0.79
+-mean_r = -1.53
+-mean_ci = "insufficient"
+-open_trades = 2
+-
+ [[writeup.row]]
+ arm = "challenger"
+ horizon = "day"

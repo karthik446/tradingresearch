@@ -1,0 +1,24 @@
+why: export keeps every card and gives an ungraded one null statistics
+expect: expected only cards with a graded trade
+before: NEW
+diff --git a/src/tradingresearch/report.py b/src/tradingresearch/report.py
+--- a/src/tradingresearch/report.py
++++ b/src/tradingresearch/report.py
+@@ -373,14 +373,15 @@ def card_export(c: Card) -> dict:
+     return {"arm": c.arm, "horizon": c.horizon, "n": len(c.trades), "theses": sum(s.values()),
+             "states": {state.lower(): s[state] for state in STATES},
+             "fill_rate": _rate(c.filled, c.filled + s["EXPIRED"]), "abstention": _rate(c.no_trades, c.answered),
+-            **_stats(c.trades)}
++            **(_stats(c.trades) if c.trades else dict.fromkeys(
++                ("win_rate", "mean_r_net", "real_minus_shadow", "median_mfe_r", "median_mae_r", "mde", "p1")))}
+ 
+ 
+ def export(card_list: list[Card], since: date | None) -> dict:
+     """The aggregate scorecards: one entry per (arm, horizon) card with a graded trade, in report order; `stream_from`
+     is null when pre-live sessions are included."""
+     return {"schema": EXPORT_SCHEMA, "stream_from": since and since.isoformat(),
+-            "arms": [card_export(c) for c in card_list if c.trades]}
++            "arms": [card_export(c) for c in card_list]}
+ 
+ 
+ def export_text(card_list: list[Card], since: date | None) -> str:

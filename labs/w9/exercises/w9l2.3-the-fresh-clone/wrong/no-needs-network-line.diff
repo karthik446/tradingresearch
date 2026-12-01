@@ -1,0 +1,14 @@
+why: the run starts without saying it needs the network, so a reader offline sees only a failing uv sync
+expect: needs-network line is printed 0 times
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -178,7 +178,6 @@
+ 
+ def check_fresh_clone(root: Path) -> Result:
+     """Clone HEAD into a temp dir, `uv sync --frozen`, the gate and the tests there; the temp dir is removed after."""
+-    print("fresh-clone: needs network for `uv sync --frozen`; no key and no model call")
+     head = _git(root, "rev-parse", "HEAD").strip()
+     with tempfile.TemporaryDirectory(prefix="tr-release-") as tmp:
+         clone, data = Path(tmp) / "repo", Path(tmp) / "data"

@@ -1,0 +1,14 @@
+why: `is_file()` instead of `exists()`: a LICENSE folder is as missing as no LICENSE
+expect: green
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -82,7 +82,7 @@
+ 
+ def check_license(root: Path) -> Result:
+     path = root / "LICENSE"
+-    if not path.exists():
++    if not path.is_file():
+         return False, "LICENSE missing"
+     if not path.read_text().startswith("MIT License"):
+         return False, "LICENSE does not start `MIT License`"

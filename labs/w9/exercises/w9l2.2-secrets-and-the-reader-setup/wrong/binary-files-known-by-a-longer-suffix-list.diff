@@ -1,0 +1,17 @@
+why: binaries are known by a longer list of suffixes, still not by their bytes: a binary with no suffix or an unusual one is scanned as text and its bytes reported as secrets
+expect: hidden repo, complete
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -132,8 +132,8 @@ def check_secrets(root: Path) -> Result:
+         if not path.is_file():
+             continue
+         data = path.read_bytes()
+-        if b"\0" in data:
+-            continue  # binary
++        if path.suffix.lower() in {".png", ".jpg", ".jpeg", ".gif", ".bin", ".dat", ".db", ".sqlite", ".pdf", ".zip", ".gz"}:
++            continue
+         scanned += 1
+         for n, line in enumerate(data.decode("utf-8", "replace").splitlines(), 1):
+             hits += [f"{rel}:{n} ({name})" for name, pattern in SECRETS.items() if pattern.search(line)]

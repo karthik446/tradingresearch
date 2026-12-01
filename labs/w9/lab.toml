@@ -1,0 +1,60 @@
+# Week 9 labs: the base, titles, pages, the unlock policy and the suite gate `tr lab` uses.
+#
+# base: the first `tr lab start` of this week makes the repo's files equal to the author's code at this tag (labs/
+# and the runner's own files excepted) and commits it as `lab: week 9 base (week-9-start)`.
+#
+# [unlock] counts FAILED runs of `tr lab verify` on the current exercise. A run where the check could not start
+# (syntax or import error, no tests collected) is not a failed run and does not count.
+#   hints = [2, 5]   hint 1 unlocks after 2 failed runs, hint 2 after 5.
+#   solution = 10    `tr lab solution` unlocks after 10 failed runs, or as soon as the check is green.
+#
+# [suite] deselect: the end-of-lab gate (`tr lab next` on a lab's last exercise) passes these node ids to pytest as
+# --deselect (a node id without its [param] deselects every case), plus the ids in that lab's own [labs.<id>.suite].
+# Plain `python -m pytest -q` still runs them.
+base = "week-9-start"
+
+[unlock]
+hints = [2, 5]
+solution = 10
+
+[suite]
+deselect = [
+    # Needs the retrieval index under data/retrieval (environment, not the labs); weeks 6, 7 and 8 deselect it for
+    # the same reason. Nothing of week 9 is here: the shipped help test reads the learner's own
+    # tests/fixtures/help/report.txt, which w9l1.2 updates with the two new flags.
+    "tests/test_week6.py::test_every_gold_quote_resolves_in_the_local_index",
+]
+
+[labs.w9l1]
+title = "The scorecard export"
+page = "pages/w9l1.md"
+goal = "Publish the scorecards as data: report.export turns the cards tr report prints into aggregates only (no thesis id, no ticker), written as byte-identical JSON, and tr report --export PATH writes that file, refusing to overwrite one that exists unless --force."
+section = [2]
+
+[labs.w9l2]
+title = "The release check as code"
+page = "pages/w9l2.md"
+goal = "Turn the release checklist into ci/release_check.py: one ok or FAIL line per check (licence, README licences and disclaimer, .gitignore, tracked data, secret-shaped strings, reader setup) and, with --fresh-clone, HEAD cloned, synced and tested in a temp folder."
+section = [5]
+
+[labs.w9l3]
+title = "The record: decision, architecture, write-up"
+page = "pages/w9l3.md"
+goal = "Write the week's three records with their claims in typed tables: the rc_1 decision over an invented journal, the README's architecture and reader setup checked against the code, and the write-up's numbers checked against an invented export."
+section = [3, 4, 6]
+
+# What labs/tools/prove.py checks after the last exercise: these files must equal the tag byte for byte (the runner
+# ignores this table). Lab w9l1 rebuilds the whole week-9 change to them: the export section of report.py, the two
+# flags of the report command and the help fixture that names them. Lab w9l2 writes ci/release_check.py whole. The
+# week-9-end files no lab writes: LICENSE, CHANGES.md, docs/runbook.md, tests/test_release.py, tests/test_report.py's
+# export cases (the tag's own tests of this code; the lab's checks replace them). Lab w9l3 writes README.md,
+# docs/decisions/rc-1.md and docs/writeup.md in the learner's own words, so they are not compared with the tag either:
+# the tag's README carries the author's own figures, and its checks read only the typed tables (pages/w9l3.md).
+[end]
+tag = "week-9-end"
+files = [
+    "src/tradingresearch/report.py",
+    "src/tradingresearch/commands/report.py",
+    "tests/fixtures/help/report.txt",
+    "ci/release_check.py",
+]

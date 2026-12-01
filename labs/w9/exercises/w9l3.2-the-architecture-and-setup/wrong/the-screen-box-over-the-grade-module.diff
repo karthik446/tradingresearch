@@ -1,0 +1,15 @@
+why: the screen box names grade.py, a module the screen command never imports
+expect: is not among the modules
+before: NEW
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -94,7 +94,7 @@ The claims below are checked against the code by the week-9 labs.
+ ```toml
+ [[architecture.box]]
+ command = "tr screen"
+-module = "src/tradingresearch/screen.py"
++module = "src/tradingresearch/grade.py"
+ 
+ [[architecture.box]]
+ command = "tr analyze"

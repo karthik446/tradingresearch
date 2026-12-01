@@ -1,0 +1,15 @@
+why: fill rate divides by every thesis instead of filled plus expired
+expect: champion day: fill_rate is
+before: NEW
+diff --git a/src/tradingresearch/report.py b/src/tradingresearch/report.py
+--- a/src/tradingresearch/report.py
++++ b/src/tradingresearch/report.py
+@@ -372,7 +372,7 @@ def card_export(c: Card) -> dict:
+     s = Counter(c.states)
+     return {"arm": c.arm, "horizon": c.horizon, "n": len(c.trades), "theses": sum(s.values()),
+             "states": {state.lower(): s[state] for state in STATES},
+-            "fill_rate": _rate(c.filled, c.filled + s["EXPIRED"]), "abstention": _rate(c.no_trades, c.answered),
++            "fill_rate": _rate(c.filled, sum(s.values())), "abstention": _rate(c.no_trades, c.answered),
+             **_stats(c.trades)}
+ 
+ 

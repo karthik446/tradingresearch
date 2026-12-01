@@ -1,0 +1,15 @@
+why: check_readme_licences passes a repo with no README.md, as if there were nothing to check
+expect: no README.md: printed `ok readme_licences
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -92,7 +92,7 @@
+ def check_readme_licences(root: Path) -> Result:
+     text = _readme(root)
+     if text is None:
+-        return False, "README.md missing"
++        return True, "no README.md to check"
+     missing = [name for name, pattern in LICENCES.items() if not re.search(pattern, text)]
+     if missing:
+         return False, f"README.md does not name: {', '.join(missing)}"

@@ -1,0 +1,15 @@
+why: the checkout uses the first 12 characters of the commit id, which can name more than one object as a repo grows; the full id names HEAD alone
+expect: does not check out HEAD
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -184,7 +184,7 @@ def check_fresh_clone(root: Path) -> Result:
+         clone, data = Path(tmp) / "repo", Path(tmp) / "data"
+         env = {k: v for k, v in os.environ.items() if k not in UNSET} | {"TR_DATA_DIR": str(data)}
+         steps = [(["git", "clone", "--quiet", str(root), str(clone)], Path(tmp)),
+-                 (["git", "checkout", "--quiet", "--detach", head], clone),
++                 (["git", "checkout", "--quiet", "--detach", head[:12]], clone),
+                  (["uv", "sync", "--frozen"], clone),
+                  (["uv", "run", "--frozen", "python", "ci/gate.py"], clone),
+                  (["uv", "run", "--frozen", "pytest", "-q", "-x", NO_INDEX_TEST], clone)]

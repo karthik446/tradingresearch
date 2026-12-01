@@ -1,0 +1,12 @@
+why: NaN is let through and written as the bare word NaN, which is not JSON
+expect: expected a ValueError: NaN is not JSON
+before: NEW
+diff --git a/src/tradingresearch/report.py b/src/tradingresearch/report.py
+--- a/src/tradingresearch/report.py
++++ b/src/tradingresearch/report.py
+@@ -385,4 +385,4 @@ def export(card_list: list[Card], since: date | None) -> dict:
+ 
+ def export_text(card_list: list[Card], since: date | None) -> str:
+     """Sorted keys, 2-space indent, trailing newline: a rerun on the same data is byte-identical."""
+-    return json.dumps(export(card_list, since), indent=2, sort_keys=True, allow_nan=False) + "\n"
++    return json.dumps(export(card_list, since), indent=2, sort_keys=True) + "\n"

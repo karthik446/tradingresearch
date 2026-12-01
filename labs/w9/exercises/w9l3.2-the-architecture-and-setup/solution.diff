@@ -1,0 +1,115 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -66,3 +66,111 @@ the shell. `TR_ENV_FILE=<path>` reads another file instead (the LaunchAgent uses
+ | `TR_FEED` | `sip` (default) or `iex` |
+ 
+ Only the chosen provider's key is needed; a missing one stops the command with one line naming it.
++
++## Reference architecture
++
++One evening after the close, `tr daily` runs the steps in order, and two commands read what it wrote. Every step
++reads from and writes to one SQLite journal, so a step that fails can be rerun without redoing the ones before it.
++
++```
++  tr daily, after the close
++  +--------+    +---------+    +--------+    +-----------+    +-------+
++  | screen | -> | analyze | -> | thesis | -> | reconcile | -> | grade |
++  +--------+    +---------+    +--------+    +-----------+    +-------+
++       \             \              \               \              \
++        +-------------+--------------+---------------+--------------+--> the journal (SQLite)
++                                                                          |
++                                     tr report (the scorecards)  <--------+
++                                     tr learn  (the playbook, rule changes)
++```
++
++- **screen** picks the day's candidates from bars and filings; no model call.
++- **analyze** and **thesis** are the two model steps, both through one provider interface.
++- **reconcile** settles the paper theses against later bars; **grade** runs the claim checks and the judge.
++- **report** prints and exports the scorecards; **learn** applies a pre-registered rule change once.
++
++The claims below are checked against the code by the week-9 labs.
++
++```toml
++[[architecture.box]]
++command = "tr screen"
++module = "src/tradingresearch/screen.py"
++
++[[architecture.box]]
++command = "tr analyze"
++module = "src/tradingresearch/analyze.py"
++
++[[architecture.box]]
++command = "tr thesis"
++module = "src/tradingresearch/thesis.py"
++
++[[architecture.box]]
++command = "tr reconcile"
++module = "src/tradingresearch/reconcile_run.py"
++
++[[architecture.box]]
++command = "tr grade"
++module = "src/tradingresearch/grade.py"
++
++[[architecture.box]]
++command = "tr report"
++module = "src/tradingresearch/report.py"
++
++[[architecture.box]]
++command = "tr learn"
++module = "src/tradingresearch/adopt.py"
++
++[[architecture.part]]
++module = "src/tradingresearch/providers/__init__.py"
++adr = "docs/adr/ADR-014-provider-interface.md"
++
++[[architecture.part]]
++module = "src/tradingresearch/checks.py"
++adr = "docs/adr/ADR-001-claim-checks.md"
++
++[[architecture.part]]
++module = "src/tradingresearch/guards.py"
++adr = "docs/adr/ADR-010-guardrails.md"
++```
++
++## Reader setup
++
++### Accounts and keys
++
++You need an Alpaca account for market data (a paper account is enough): its key goes in `APCA_API_KEY_ID` and
++`APCA_API_SECRET_KEY`. For the model calls you need one provider: OpenRouter with `OPENROUTER_API_KEY`, or Anthropic
++with `ANTHROPIC_API_KEY` and `TR_PROVIDER=anthropic`. The judge that grades the theses goes through OpenRouter
++whichever provider you pick, so grading needs the OpenRouter key too.
++
++### What runs without a key
++
++Screening, the report and a dry run of reconcile cost nothing: they make no model call. Every command that calls a
++model is billed by your provider, so try the free ones first.
++
++### US-only
++
++The repo is US-only: US-listed stocks, Alpaca's US market data and the New York session calendar. Other markets are
++not supported.
++
++### No orders
++
++Nothing here places an order, paper or live. The theses are written to the journal and settled against later bars by
++the repo itself.
++
++```toml
++[setup]
++provider_keys = { openrouter = "OPENROUTER_API_KEY", anthropic = "ANTHROPIC_API_KEY" }
++judge_key = "OPENROUTER_API_KEY"
++free = ["tr screen", "tr report", "tr reconcile --dry-run"]
++places_orders = false
++```
++
++## Licences
++
++The code is under the MIT licence (`LICENSE`). The written material, the docs and the ADRs, is under CC BY-NC 4.0. The
++data files the repo ships are under CDLA-Permissive-2.0.
++
++## Disclaimer
++
++This is a research and teaching project. Its theses, scorecards and decisions are not financial advice, and nothing in
++it recommends buying or selling anything.

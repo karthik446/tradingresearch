@@ -1,0 +1,5 @@
+FAIL w9l3.1 (try 1): The decision record for rc_1
+  docs/decisions/rc-1.md: no ```toml block in the record: the graded fields are written as TOML
+  tables in a fenced block; the call goes in a ```toml block holding an [rc_1] table
+  hint 1 unlocks after 2 failed runs; hint 2 unlocks after 5 failed runs; the solution unlocks after
+  10 failed runs or when the check is green

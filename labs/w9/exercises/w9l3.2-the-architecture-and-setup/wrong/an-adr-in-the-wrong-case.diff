@@ -1,0 +1,15 @@
+why: the guards part's ADR written docs/adr/adr-010-guardrails.md; the folder spells it ADR-010
+expect: is not a file under docs/adr/
+before: NEW
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -130,7 +130,7 @@ adr = "docs/adr/ADR-001-claim-checks.md"
+ 
+ [[architecture.part]]
+ module = "src/tradingresearch/guards.py"
+-adr = "docs/adr/ADR-010-guardrails.md"
++adr = "docs/adr/adr-010-guardrails.md"
+ ```
+ 
+ ## Reader setup

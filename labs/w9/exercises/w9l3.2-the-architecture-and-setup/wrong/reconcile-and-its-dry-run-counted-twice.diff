@@ -1,0 +1,15 @@
+why: reconcile is listed with and without --dry-run, one command written twice
+expect: names 2 distinct commands
+before: NEW
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -161,7 +161,7 @@ the repo itself.
+ [setup]
+ provider_keys = { openrouter = "OPENROUTER_API_KEY", anthropic = "ANTHROPIC_API_KEY" }
+ judge_key = "OPENROUTER_API_KEY"
+-free = ["tr screen", "tr report", "tr reconcile --dry-run"]
++free = ["tr screen", "tr reconcile", "tr reconcile --dry-run"]
+ places_orders = false
+ ```
+ 

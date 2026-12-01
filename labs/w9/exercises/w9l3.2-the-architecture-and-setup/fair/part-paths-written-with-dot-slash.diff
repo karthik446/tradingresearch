@@ -1,0 +1,16 @@
+why: the guards part's module and ADR written with ./, each name spelled as its folder spells it
+expect: green
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -129,8 +129,8 @@ module = "src/tradingresearch/checks.py"
+ adr = "docs/adr/ADR-001-claim-checks.md"
+ 
+ [[architecture.part]]
+-module = "src/tradingresearch/guards.py"
+-adr = "docs/adr/ADR-010-guardrails.md"
++module = "./src/tradingresearch/guards.py"
++adr = "./docs/adr/ADR-010-guardrails.md"
+ ```
+ 
+ ## Reader setup

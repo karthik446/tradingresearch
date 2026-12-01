@@ -1,0 +1,15 @@
+why: the guide-text licence is matched with any version number, so a README that still names the older CC BY-NC 3.0 passes
+expect: README.md with `CC BY-NC 3.0`, an older version
+before: NEW
+diff --git a/ci/release_check.py b/ci/release_check.py
+--- a/ci/release_check.py
++++ b/ci/release_check.py
+@@ -18,7 +18,7 @@ from pathlib import Path
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+ 
+-LICENCES = {"MIT (code)": r"\bMIT\b", "CC BY-NC 4.0 (guide text)": r"CC BY-NC 4\.0",
++LICENCES = {"MIT (code)": r"\bMIT\b", "CC BY-NC 4.0 (guide text)": r"CC BY-NC \d\.\d",
+             "CDLA-Permissive-2.0 (dataset)": r"CDLA-Permissive-2\.0"}
+ DISCLAIMER = "not financial advice"
+ SECTIONS = ("reference architecture", "reader setup")

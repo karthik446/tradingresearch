@@ -1,0 +1,16 @@
+why: the reader's prose says the same in other words; prose is not graded
+expect: green
+diff --git a/docs/decisions/rc-1.md b/docs/decisions/rc-1.md
+--- a/docs/decisions/rc-1.md
++++ b/docs/decisions/rc-1.md
+@@ -24,8 +24,8 @@ margin.
+ 
+ ## The decision
+ 
+-Adopted. Both bounds pass on the planned 20 pairs, and `tr learn --decide rc_1` wrote the decision to the journal,
+-where it is final. The `[pending]` the status line showed before that was the stored label, not the rule's answer.
++The change is adopted: on the 20 planned pairs the delta's lower bound is above zero and the guard's is inside the
++margin. `tr learn --decide rc_1` wrote that to the journal, and a written decision is final. The `[pending]` the status line showed before that was the stored label, not the rule's answer.
+ 
+ ## What changes
+ 

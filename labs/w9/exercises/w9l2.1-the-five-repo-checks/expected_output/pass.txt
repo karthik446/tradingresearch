@@ -1,0 +1,27 @@
+PASS w9l2.1: Five repo checks: licence, README licences, disclaimer, .gitignore, tracked data
+observe: python labs/w9/tools/observe.py release
+  | == your CHECKS on the shown repo (labs/w9/data/repo.json, committed with git in a scratch
+  | folder) ==
+  | ok license: LICENSE is the MIT licence
+  | ok readme_licences: README.md names MIT (code), CC BY-NC 4.0 (guide text), CDLA-Permissive-2.0
+  | (dataset)
+  | ok disclaimer: README.md carries a `not financial advice` paragraph
+  | ok gitignore: .gitignore covers data/x.db, data-dev/x, .env, .idea/x, data/traces/x
+  | ok tracked_data: no tracked .env, data/ or data-dev/ file
+
+  | == one break per check, each in a fresh copy of the shown repo ==
+  | LICENSE starts `Apache License`
+  |   FAIL license: LICENSE does not start `MIT License`
+  | README.md says CC BY 4.0, not CC BY-NC 4.0
+  |   FAIL readme_licences: README.md does not name: CC BY-NC 4.0 (guide text)
+  | README.md without its `Not financial advice` sentence
+  |   FAIL disclaimer: README.md has no paragraph containing `not financial advice`
+  | .gitignore without its `.idea/` line
+  |   FAIL gitignore: .gitignore does not cover: .idea/x
+  | data-dev/x committed
+  |   FAIL tracked_data: tracked private files: data-dev/x
+  | a secret-shaped sk_or_key string committed on line 2 of src/fakeco/settings.py
+  |   secrets: not in CHECKS yet (w9l2.2)
+  | APCA_API_KEY_ID moved from the reader setup to a later section
+  |   readme_setup: not in CHECKS yet (w9l2.2)
+next: `tr lab next` commits it and moves on; `tr lab solution` shows the reference to compare

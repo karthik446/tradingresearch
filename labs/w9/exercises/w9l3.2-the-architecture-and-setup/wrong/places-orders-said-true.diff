@@ -1,0 +1,15 @@
+why: places_orders is true because the journal holds trades; they are paper records settled by the repo, no order is sent
+expect: `places_orders` is true
+before: NEW
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -162,7 +162,7 @@ the repo itself.
+ provider_keys = { openrouter = "OPENROUTER_API_KEY", anthropic = "ANTHROPIC_API_KEY" }
+ judge_key = "OPENROUTER_API_KEY"
+ free = ["tr screen", "tr report", "tr reconcile --dry-run"]
+-places_orders = false
++places_orders = true
+ ```
+ 
+ ## Licences

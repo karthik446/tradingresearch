@@ -1,0 +1,15 @@
+why: clusters counts trades, not distinct entry sessions
+expect: champion day: mean_r_net is
+before: NEW
+diff --git a/src/tradingresearch/report.py b/src/tradingresearch/report.py
+--- a/src/tradingresearch/report.py
++++ b/src/tradingresearch/report.py
+@@ -333,7 +333,7 @@ def _wilson(k: int, n: int) -> dict:
+ 
+ def _boot(value: float, boot: ClusterBootstrap | None, trades: list[Trade] | tuple[Trade, ...]) -> dict:
+     """A mean and its cluster-bootstrap interval; ci95 is null under MIN_CLUSTERS entry sessions (`insufficient`)."""
+-    return {"value": value, "clusters": cluster_count(trades),
++    return {"value": value, "clusters": len(trades),
+             "ci95": None if boot is None else [boot.ci.lower, boot.ci.upper]}
+ 
+ 

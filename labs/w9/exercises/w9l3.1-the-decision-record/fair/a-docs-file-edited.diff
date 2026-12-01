@@ -1,0 +1,11 @@
+why: an unrelated edit to a doc; the check compares the code and prompts only
+expect: green
+diff --git a/docs/scope.md b/docs/scope.md
+--- a/docs/scope.md
++++ b/docs/scope.md
+@@ -1,4 +1,5 @@
+ # Scope: tradingresearch (one page)
++The rc_1 decision is recorded in docs/decisions/rc-1.md.
+ 
+ **User.** One person who wants a short, checkable read of a US large-cap stock after the close: what the price,
+ trend, levels and latest filings say, each statement traceable to a number computed by code.

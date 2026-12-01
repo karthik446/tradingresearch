@@ -1,0 +1,17 @@
+why: the report box is left out because `tr daily` does not run it
+expect: which is not the evening
+before: NEW
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -112,10 +112,6 @@ module = "src/tradingresearch/reconcile.py"
+ command = "tr grade"
+ module = "src/tradingresearch/grade.py"
+ 
+-[[architecture.box]]
+-command = "tr report"
+-module = "src/tradingresearch/report.py"
+-
+ [[architecture.box]]
+ command = "tr learn"
+ module = "src/tradingresearch/adopt.py"

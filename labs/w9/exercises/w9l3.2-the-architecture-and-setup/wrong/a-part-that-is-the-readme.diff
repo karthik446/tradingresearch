@@ -1,0 +1,15 @@
+why: the providers part names README.md, a file that exists but is no module
+expect: is not a file of the package
+before: NEW
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -121,7 +121,7 @@ command = "tr learn"
+ module = "src/tradingresearch/adopt.py"
+ 
+ [[architecture.part]]
+-module = "src/tradingresearch/providers/__init__.py"
++module = "README.md"
+ adr = "docs/adr/ADR-014-provider-interface.md"
+ 
+ [[architecture.part]]
