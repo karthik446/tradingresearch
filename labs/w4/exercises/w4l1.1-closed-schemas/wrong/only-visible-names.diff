@@ -1,6 +1,6 @@
 why: names enumerates only the row names the examples use, so every other indicator row is out of reach
 expect: get_indicators's schema refuses {"names": ["sma_50"]}
-before: GREEN (Codex review)
+before: GREEN (reviewer)
 --- a/src/tradingresearch/tools.py
 +++ b/src/tradingresearch/tools.py
 @@ -27,7 +27,7 @@

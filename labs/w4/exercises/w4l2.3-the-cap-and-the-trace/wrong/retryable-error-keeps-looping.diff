@@ -1,0 +1,14 @@
+why: a call that still fails with a retryable error after the adapter's retries is skipped and the loop calls again, so a provider outage ends with some later error or max_tool_turns, not its own http_503
+expect: the sample ends failed, error http_400 after
+before: NEW
+--- a/src/tradingresearch/analyze.py
++++ b/src/tradingresearch/analyze.py
+@@ -405,6 +405,8 @@
+                            trial_id)
+         sink.write(span)
+         spans.append(span)
++        if span.error is not None and span.error.retryable:
++            continue
+         if span.error is not None:
+             error = span.error
+             break

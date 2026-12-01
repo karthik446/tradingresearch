@@ -5,11 +5,13 @@ order inside a list kept.
 
 Two kinds of samples. Loop samples come from analyze_with_tools on FAKEA with replayed replies (tools/fakea.py): the
 recorded `turn1` asks for get_sources, a tool week 4 does not offer, so its result is an error; `three_calls` asks for
-each shipped tool once. Hand-built samples carry ToolSpans written here, (tool, arguments, result, raised) in order,
-to reach the cases a replay does not: a raised tool, repeats, and more calls than the cap. The replay answers HTTP
-400 from request 13 on.
+each shipped tool once; `loop_of` edits the replies so each round asks for the calls given, with a model call between
+rounds as in a real loop, to count repeats and the cap over the whole loop. Hand-built samples carry ToolSpans written
+here, (tool, arguments, result, raised) in order, to reach the cases a replay does not: a raised tool, repeats, and
+more calls than the cap. The replay answers HTTP 400 from request 13 on.
 """
 
+import json
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -109,8 +111,9 @@ def test_the_grader_is_registered_as_code_with_a_cap_of_twice_the_tools():
 
 
 @pytest.mark.parametrize("result,raised", [
-    (ERROR, False), ('{"error": "no row named sma_500"}', False), (CLEAN, True), (None, True)],
-    ids=["error-object", "error-as-json-text", "raised-with-a-result", "raised"])
+    (ERROR, False), ('{"error": "no row named sma_500"}', False), ('{ "error" : "no row named sma_500" }', False),
+    (CLEAN, True), (None, True)],
+    ids=["error-object", "error-as-json-text", "error-as-spaced-json-text", "raised-with-a-result", "raised"])
 def test_an_error_object_or_a_raised_tool_is_a_tool_error(result, raised):
     fails_with(sample_of([("get_indicators", '{"names": ["close"]}', result, raised)]), "tool_error",
                "a call that raised, or whose result is an {\"error\": ...} object, stored parsed or as the JSON "
@@ -162,6 +165,42 @@ def test_arguments_that_are_not_json_are_graded_too():
 def test_the_cap_passes_at_max_calls_and_fails_one_over():
     passes(sample_of(distinct(6)), "6 distinct clean calls is max_calls, the cap itself")
     fails_with(sample_of(distinct(7)), "too_many_calls", "7 distinct clean calls is one over max_calls = 6")
+
+
+def loop_of(*rounds):
+    """A loop sample from analyze_with_tools over FAKEA: one model reply per round asking for that round's calls,
+    (tool, arguments) each, every result a row, then the recorded final answer. The sample's spans hold a model call
+    before each round, as a real loop's do."""
+    def edit(n: int, body: dict) -> dict:
+        message = body["choices"][0]["message"]
+        if n < len(rounds):
+            template = message["tool_calls"][0]
+            message["tool_calls"] = [
+                {**template, "index": i, "id": f"toolu_round{n}_{i}", "function": {"name": name, "arguments": args}}
+                for i, (name, args) in enumerate(rounds[n])]
+        return body
+    sample = fakea.run(fakea.replaying([], ("three_calls",) * len(rounds) + ("turn2",), edit=edit))
+    made = [len(r) for r in rounds]
+    assert len(sample.model_spans) == len(rounds) + 1 and len(sample.tool_spans) == sum(made), (
+        f"the replayed loop made {len(sample.model_spans)} model calls and {len(sample.tool_spans)} tool calls; the "
+        f"replies ask for {made} calls over {len(rounds)} rounds, then answer (this is the loop of w4l2, not the grader)")
+    return sample
+
+
+def test_repeats_and_the_cap_count_every_round_of_the_loop():
+    a, b, c = (("get_indicators", '{"names": ["close", "rsi_14"]}'), ("get_levels", "{}"),
+               ("get_fundamentals", '{"metrics": ["revenue"]}'))
+    a_again = ("get_indicators", '{ "names" : [ "close", "rsi_14" ] }')  # the same JSON as a, written another way
+    d, e, f, g = (("get_indicators", json.dumps({"names": names}))
+                  for names in (["sma_50"], ["close"], ["rsi_14"], ["close", "sma_50"]))
+    fails_with(loop_of((a, b, c), (a_again,)), "repeated_call",
+               "the second round asks again for what the first call of the first round got, with other spacing; a "
+               "model call between them does not make it a new request, so a repeat counts across the rounds of one "
+               "loop")
+    passes(loop_of((a, b, c), (d, e), (f,)), "6 distinct clean calls over three rounds is max_calls, the cap itself")
+    fails_with(loop_of((a, b, c), (d, e, f), (g,)), "too_many_calls",
+               "7 distinct clean calls over three rounds, none over 3 in one round: max_calls = 6 counts every call "
+               "of the loop, whatever rounds they came in")
 
 
 def test_the_first_fault_in_call_order_is_the_one_reported():

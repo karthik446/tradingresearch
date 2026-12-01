@@ -1,6 +1,6 @@
 why: stops looking for repeats once six distinct calls are seen, so a repeat past the cap is reported as too_many_calls
 expect: the seventh call repeats the first
-before: GREEN (Codex review)
+before: GREEN (reviewer)
 --- a/src/tradingresearch/evals.py
 +++ b/src/tradingresearch/evals.py
 @@ -137,7 +137,7 @@

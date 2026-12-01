@@ -1,6 +1,6 @@
 why: the turn cuts the ticker to five letters, the length of FAKEA, so a longer ticker is asked about under a name that is not its own
 expect: for FAKELONG on
-before: GREEN (Codex review)
+before: GREEN (reviewer)
 --- a/src/tradingresearch/analyze.py
 +++ b/src/tradingresearch/analyze.py
 @@ -375,7 +375,7 @@

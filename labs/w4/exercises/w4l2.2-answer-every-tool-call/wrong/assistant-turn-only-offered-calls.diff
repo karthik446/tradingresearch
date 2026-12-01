@@ -1,0 +1,14 @@
+why: the assistant turn sent back drops the calls to a tool that was not offered, so their tool turns answer calls the model cannot see
+expect: the second request's assistant turn carries the calls []
+before: NEW
+--- a/src/tradingresearch/analyze.py
++++ b/src/tradingresearch/analyze.py
+@@ -411,6 +411,7 @@
+         if not span.tool_calls:
+             break
+-        turns.append(Turn(role="assistant", content=span.text, tool_calls=span.tool_calls))
++        offered = tuple(call for call in span.tool_calls if call.name in {spec.name for spec in TOOLS})
++        turns.append(Turn(role="assistant", content=span.text, tool_calls=offered))
+         for call in span.tool_calls:
+             tool_span, content = _tool_span(ctx, call, trial_id)
+             sink.write(tool_span)

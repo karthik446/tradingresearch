@@ -1,5 +1,5 @@
 why: get_fundamentals allows any argument beside metrics
-expect: get_fundamentals's schema is open: it does not set
+expect: get_fundamentals's schema is open: an argument it does not list
 before: RED (author)
 --- a/src/tradingresearch/tools.py
 +++ b/src/tradingresearch/tools.py

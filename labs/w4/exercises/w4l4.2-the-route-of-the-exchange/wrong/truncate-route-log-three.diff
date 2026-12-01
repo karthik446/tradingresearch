@@ -1,6 +1,6 @@
 why: builds the route from the first three logged turns only, so a provider that served only a later turn is lost
 expect: = 'openrouter:Azure' after turns served by Azure then Azure then Azure then Google
-before: GREEN (Codex review)
+before: GREEN (reviewer)
 --- a/src/tradingresearch/openrouter.py
 +++ b/src/tradingresearch/openrouter.py
 @@ -155,7 +155,7 @@

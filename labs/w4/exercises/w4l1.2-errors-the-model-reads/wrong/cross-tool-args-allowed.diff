@@ -1,0 +1,14 @@
+why: an argument is unknown only when no tool lists it, so another tool's argument passes and the handler answers as if asked for nothing
+expect: run_tool('get_indicators', '{"metrics": ["revenue"]}') answered with
+before: RED (author; red through the get_levels case before, now first red on the cross-tool case)
+--- a/src/tradingresearch/tools.py
++++ b/src/tradingresearch/tools.py
+@@ -94,7 +94,7 @@
+     if not isinstance(args, dict):
+         raise ToolError(f"{spec.name}: arguments must be a JSON object, got {type(args).__name__}")
+     properties = spec.parameters["properties"]
+-    unknown = sorted(set(args) - set(properties))
++    unknown = sorted(set(args) - {key for tool in TOOLS for key in tool.parameters["properties"]})
+     if unknown:
+         allowed = ", ".join(properties) or "none"
+         raise ToolError(f"{spec.name}: unknown argument(s) {', '.join(unknown)}; allowed: {allowed}")

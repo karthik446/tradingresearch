@@ -1,0 +1,13 @@
+why: get_indicators's schema lists a limit argument its handler never reads, so the model sends it and the handler ignores it
+expect: get_indicators's schema lists ['limit'], which its handler never reads
+before: NEW
+--- a/src/tradingresearch/tools.py
++++ b/src/tradingresearch/tools.py
+@@ -30,6 +30,7 @@
+                     "type": "array", "minItems": 1, "items": {"type": "string"},
+                     "description": "Only these row names, e.g. [\"close\", \"rsi_14\"]. Omit for every row.",
+                 },
++                "limit": {"type": "integer", "minimum": 1, "description": "At most this many rows."},
+             },
+             "additionalProperties": False,
+         },

@@ -87,6 +87,16 @@ def test_a_tools_arm_runs_the_loop_and_stores_each_parsed_item(tmp_path):
         f"succeeded sample of a tools arm as they do a fixed arm's")
 
 
+def test_a_tools_arm_is_scored_by_every_grader_of_the_config(tmp_path):
+    result, _, _ = run_arms(tmp_path, ("tools",), ("turn1", "turn2"), graders=("parsed", "claims_valid"), cycle=True)
+    [arm] = finished(result, "one tools arm, graders parsed and claims_valid")
+    got = sorted(s.grader_id for s in arm.run.scores)
+    assert got == ["claims_valid", "claims_valid", "parsed", "parsed"], (
+        f"the config's graders are parsed and claims_valid, and the tools arm's scores come from {got}; expected one "
+        f"score per grader for each of the two succeeded samples: a tools arm is graded by the same graders as a "
+        f"fixed arm, every one of them")
+
+
 def test_the_run_file_holds_every_sample_the_run_made(tmp_path):
     result, _, _ = run_arms(tmp_path, ("tools",), ("turn1", "turn2", "failed"), cycle=True)
     [arm] = finished(result, "one tools arm, FAKEB's first call failing")

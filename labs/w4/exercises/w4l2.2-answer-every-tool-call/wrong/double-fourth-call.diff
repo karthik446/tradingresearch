@@ -1,6 +1,6 @@
 why: the loop answers every call past the third twice, so a reply with five calls gets seven tool turns and seven spans
 expect: the first reply asks for five tools
-before: GREEN (Codex review)
+before: GREEN (reviewer)
 --- a/src/tradingresearch/analyze.py
 +++ b/src/tradingresearch/analyze.py
 @@ -411,7 +411,7 @@

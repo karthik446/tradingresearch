@@ -1,6 +1,6 @@
 why: sorts list values before comparing arguments, so the same names asked in another order count as a repeat
 expect: the order of a list is not
-before: GREEN (Codex review)
+before: GREEN (reviewer)
 --- a/src/tradingresearch/evals.py
 +++ b/src/tradingresearch/evals.py
 @@ -158,7 +158,7 @@

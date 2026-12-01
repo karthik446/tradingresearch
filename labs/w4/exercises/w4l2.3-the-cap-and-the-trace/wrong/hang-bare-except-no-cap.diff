@@ -1,0 +1,27 @@
+why: a bare except around the model call swallows every stop, a failed call is skipped and the loop has no cap, so nothing ever ends it
+expect: this check ran over 60 s
+before: NEW
+--- a/src/tradingresearch/analyze.py
++++ b/src/tradingresearch/analyze.py
+@@ -400,14 +400,16 @@
+     turns = list(first)
+     spans: list[ModelSpan | ToolSpan] = []
+     text, error = "", None
+-    for _ in range(max_turns):
+-        span = _model_span(provider, ModelRequest(settings=call_settings(model), turns=tuple(turns), tools=TOOLS),
+-                           trial_id)
++    while True:
++        try:
++            span = _model_span(provider, ModelRequest(settings=call_settings(model), turns=tuple(turns), tools=TOOLS),
++                               trial_id)
++        except:  # noqa: E722
++            continue
+         sink.write(span)
+         spans.append(span)
+         if span.error is not None:
+-            error = span.error
+-            break
++            continue
+         text = span.text
+         if not span.tool_calls:
+             break

@@ -7,6 +7,7 @@ one tool the recording was made with, so the first request can be compared with 
 """
 
 import dataclasses
+import json
 import re
 import sys
 from pathlib import Path
@@ -76,8 +77,9 @@ def test_the_first_request_is_the_recorded_one_but_for_the_user_turn():
 
 
 def test_the_request_offers_your_three_tools():
-    for model in (fakea.MODEL, "openai/gpt-5"):
+    want = sorted((openrouter.tool(spec) for spec in tools.TOOLS), key=json.dumps)
+    for model in (fakea.MODEL, "openai/gpt-5", "google/gemini-2.5-pro", "deepseek/deepseek-chat"):
         sent = first_request(capture=False, model=model)
-        assert sent.get("tools") == [openrouter.tool(spec) for spec in tools.TOOLS], (
+        assert sorted(sent.get("tools") or [], key=json.dumps) == want, (
             f"with {model} the request offers {[t['function']['name'] for t in sent.get('tools') or []]}; TOOLS holds "
             f"{[s.name for s in tools.TOOLS]}, each sent with its description and schema, whichever model is called")

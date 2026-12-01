@@ -1,0 +1,13 @@
+why: the assistant turn sent back carries only the reply's first three tool calls, so the fourth and fifth tool turns answer calls the model cannot see
+expect: the second request's assistant turn carries the calls ['toolu_lab_1', 'toolu_lab_2', 'toolu_lab_3']
+before: NEW
+--- a/src/tradingresearch/analyze.py
++++ b/src/tradingresearch/analyze.py
+@@ -411,6 +411,6 @@
+         if not span.tool_calls:
+             break
+-        turns.append(Turn(role="assistant", content=span.text, tool_calls=span.tool_calls))
++        turns.append(Turn(role="assistant", content=span.text, tool_calls=span.tool_calls[:3]))
+         for call in span.tool_calls:
+             tool_span, content = _tool_span(ctx, call, trial_id)
+             sink.write(tool_span)

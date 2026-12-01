@@ -1,6 +1,6 @@
 why: the trial span is written with no error, so the trace shows a failed item without saying why
 expect: the trace's trial span has error None; the sample's is http_400
-before: GREEN (Codex review)
+before: GREEN (reviewer)
 --- a/src/tradingresearch/analyze.py
 +++ b/src/tradingresearch/analyze.py
 @@ -424,7 +424,7 @@

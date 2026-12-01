@@ -1,0 +1,13 @@
+why: asks the route of the unpinned client, which never logs a pinned arm's exchanges once the copy keeps its own log
+expect: a pinned arm's exchanges are logged on the pinned client it ran on
+before: NEW
+--- a/src/tradingresearch/experiment.py
++++ b/src/tradingresearch/experiment.py
+@@ -136,6 +136,6 @@
+                 # the route of the exchange's first user turn: the item's prompt, or in tools mode the tools prompt
+                 first_user = an.tools_prompt(ctx) if arm.mode == "tools" else run.items[sample.item_id].prompt
+                 an.store(conn, ctx, sample, run.record.run_id, model=arm.model, prompt_version=arm.prompt,
+-                         route=routed.route_for(first_user))
++                         route=provider.route_for(first_user))
+                 stored += 1
+         results.append(ArmResult(arm, run, path, stored))

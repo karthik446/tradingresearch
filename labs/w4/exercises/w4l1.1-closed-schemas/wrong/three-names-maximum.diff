@@ -1,6 +1,6 @@
 why: names allows at most three items, the most any example asks for, so a fourth name can never be asked for
 expect: get_indicators's schema refuses {"names": ["close", "rsi_14", "sma_50", "atr_14"]}
-before: GREEN (Codex review)
+before: GREEN (reviewer)
 --- a/src/tradingresearch/tools.py
 +++ b/src/tradingresearch/tools.py
 @@ -27,7 +27,7 @@

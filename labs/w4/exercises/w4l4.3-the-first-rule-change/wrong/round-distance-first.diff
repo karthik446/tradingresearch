@@ -1,6 +1,6 @@
 why: rounds the distance to one decimal before its sign is read, so a thesis a hundredth on the wrong side is kept
 expect: refuse(short-horizon long, dist_sma_50_atr -0.01) returned None
-before: GREEN (Codex review)
+before: GREEN (reviewer)
 --- a/src/tradingresearch/rules.py
 +++ b/src/tradingresearch/rules.py
 @@ -55,6 +55,7 @@

@@ -1,6 +1,6 @@
 why: run_tool drops the last row of every answer, so with no arguments one row of each tool never reaches the model
 expect: the three tools return
-before: GREEN (Codex review)
+before: GREEN (reviewer)
 --- a/src/tradingresearch/tools.py
 +++ b/src/tradingresearch/tools.py
 @@ -75,7 +75,7 @@

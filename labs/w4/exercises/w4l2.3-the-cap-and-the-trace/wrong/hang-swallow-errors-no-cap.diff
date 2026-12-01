@@ -1,0 +1,22 @@
+why: a failed call is skipped and the loop has no cap, so a provider that keeps failing or a model that keeps asking never lets it end
+expect: the loop never stopped
+before: NEW
+--- a/src/tradingresearch/analyze.py
++++ b/src/tradingresearch/analyze.py
+@@ -400,14 +400,13 @@
+     turns = list(first)
+     spans: list[ModelSpan | ToolSpan] = []
+     text, error = "", None
+-    for _ in range(max_turns):
++    while True:
+         span = _model_span(provider, ModelRequest(settings=call_settings(model), turns=tuple(turns), tools=TOOLS),
+                            trial_id)
+         sink.write(span)
+         spans.append(span)
+         if span.error is not None:
+-            error = span.error
+-            break
++            continue
+         text = span.text
+         if not span.tool_calls:
+             break

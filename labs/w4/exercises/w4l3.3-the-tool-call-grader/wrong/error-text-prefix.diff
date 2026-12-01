@@ -1,0 +1,17 @@
+why: takes JSON text for an error object only when it starts with {"error", so the same object written with spaces is clean
+expect: tool_calls_ok scored 1.0
+before: NEW
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -148,10 +148,7 @@
+ def _is_error(result: object) -> bool:
+     """A tool result that is an {"error": ...} object, stored as parsed JSON or as the JSON text sent back."""
+     if isinstance(result, str):
+-        try:
+-            result = json.loads(result)
+-        except json.JSONDecodeError:
+-            return False
++        return result.startswith('{"error"')
+     return isinstance(result, dict) and "error" in result
+ 
+ 

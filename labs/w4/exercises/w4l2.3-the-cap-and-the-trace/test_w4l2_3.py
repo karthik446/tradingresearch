@@ -4,10 +4,12 @@ sample with its error, a spending cap's refusal reaches the caller, and every sp
 The replies are the recording or edits of it (tools/fakea.py `answer`): `turn1` asks for a tool every time it is sent,
 so only the cap ends a loop of them; `three_calls` asks for three tools at once; `turn2` is the final JSON; `busy` is an
 HTTP 503 the adapter retries inside one call; `failed` an HTTP 400 it does not retry. The replay itself answers HTTP 400
-from request 13 on (fakea.STOP_AFTER = 12), so a loop with no cap still ends. `fakea.Capped` refuses every call after
-the first the way gigai-core's CallBudget does: BudgetExceeded.
+from request 13 on (fakea.STOP_AFTER = 12), so a loop with no cap that stops at a failed call still ends; a loop that
+goes on after failed calls is stopped by `Guarded` at its 25th model call, and the check fails. `fakea.Capped` refuses
+every call after the first the way gigai-core's CallBudget does: BudgetExceeded.
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -21,11 +23,34 @@ from gigai_core.trace import ListTrace, ModelSpan, ToolSpan, TrialSpan  # noqa: 
 from tradingresearch import analyze as an  # noqa: E402
 from tradingresearch import openrouter, tools  # noqa: E402
 
+GUARD = 2 * fakea.STOP_AFTER  # model calls a loop may make here before the check stops it
+
+
+class Guarded:
+    """The provider under test, stopped at its 25th call. From call 13 on the replay answers every call with an HTTP
+    400, so a loop still calling at call 25 goes on after failed calls and has no cap: it would never end. pytest.fail
+    raises a BaseException, which an `except Exception` in the loop cannot swallow."""
+
+    def __init__(self, provider):
+        self.provider, self.calls = provider, 0
+
+    @property
+    def identity(self):
+        return self.provider.identity
+
+    def invoke(self, request):
+        self.calls += 1
+        if self.calls > GUARD:
+            pytest.fail(f"the loop never stopped: it made {GUARD} model calls, and from call {fakea.STOP_AFTER + 1} "
+                        f"on every one failed with an HTTP 400. A failed call must end it or the turn cap must; this "
+                        f"check stops it here, a real run would never end")
+        return self.provider.invoke(request)
+
 
 def replayed(replies: tuple[str, ...], max_turns: int | None = None, cycle: bool = False, trace=None):
     sent: list[dict] = []
     try:
-        sample = fakea.run(fakea.replaying(sent, replies, cycle=cycle), max_turns=max_turns, trace=trace)
+        sample = fakea.run(Guarded(fakea.replaying(sent, replies, cycle=cycle)), max_turns=max_turns, trace=trace)
     except Exception as exc:  # noqa: BLE001 - reported here
         raise AssertionError(f"analyze_with_tools raised {exc!r} with the replies {replies}: a sample that cannot "
                              f"finish is a failed sample, returned") from None
@@ -69,7 +94,8 @@ def test_the_cap_counts_model_calls_not_tool_calls():
 def test_every_call_offers_the_tools():
     sent, _ = replayed(("turn1",), max_turns=3)
     offered = [len(body.get("tools") or []) for body in sent]
-    assert all(body.get("tools") == [openrouter.tool(s) for s in tools.TOOLS] for body in sent), (
+    want = sorted((openrouter.tool(s) for s in tools.TOOLS), key=json.dumps)
+    assert all(sorted(body.get("tools") or [], key=json.dumps) == want for body in sent), (
         f"the {len(sent)} requests offer {offered} tools: every call offers TOOLS, the last allowed one too. The model "
         f"may need one more row on any call, and a request that drops the tools leaves it no way to ask")
 
@@ -104,11 +130,20 @@ def test_retries_stay_inside_one_model_call():
     assert ended(sample) == "failed, error max_tool_turns", f"the sample ends {ended(sample)}"
 
 
+def test_a_call_that_still_fails_after_its_retries_ends_the_loop():
+    sent, sample = replayed(("turn1", "busy"))
+    assert (ended(sample), len(sample.model_spans)) == ("failed, error http_503", 2), (
+        f"the first reply asks for a tool, then the second call gets HTTP 503 on every try; the sample ends "
+        f"{ended(sample)} after {len(sample.model_spans)} model calls. The adapter already retried that call inside "
+        f"it: a call that still fails is a failed call, so it ends the loop and the sample fails with http_503, and "
+        f"the run shows a provider that was down, not a model that never stopped")
+
+
 def test_a_spending_cap_refusal_reaches_the_caller_and_the_trace_keeps_what_ran():
     sent: list[dict] = []
     trace = ListTrace()
     with pytest.raises(BudgetExceeded):
-        got = fakea.run(fakea.Capped(fakea.replaying(sent, ("three_calls",)), allowed=1), trace=trace)
+        got = fakea.run(Guarded(fakea.Capped(fakea.replaying(sent, ("three_calls",)), allowed=1)), trace=trace)
         pytest.fail(f"the cap refused the second call and analyze_with_tools returned a sample ({ended(got)}): a "
                     f"refusal is not a failed call of this item, it stops the whole run, so it reaches the caller")
     kinds = [type(s).__name__ for s in trace.spans]

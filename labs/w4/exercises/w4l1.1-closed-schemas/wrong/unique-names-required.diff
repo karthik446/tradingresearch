@@ -1,6 +1,6 @@
 why: names requires unique items, a line the handler does not draw: it answers a repeated name
 expect: get_indicators's schema refuses {"names": ["close", "close"]}
-before: GREEN (Codex review)
+before: GREEN (reviewer)
 --- a/src/tradingresearch/tools.py
 +++ b/src/tradingresearch/tools.py
 @@ -27,7 +27,7 @@

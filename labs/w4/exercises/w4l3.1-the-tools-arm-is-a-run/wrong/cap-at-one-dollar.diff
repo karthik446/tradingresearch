@@ -1,6 +1,6 @@
 why: caps every arm's budget at $1 whatever max_usd_per_arm says, so a run planned above $1 stops before its first call under a larger cap
 expect: at 20 times the recorded price
-before: GREEN (Codex review)
+before: GREEN (reviewer)
 --- a/src/tradingresearch/experiment.py
 +++ b/src/tradingresearch/experiment.py
 @@ -123,7 +123,7 @@

@@ -33,6 +33,11 @@ STOP_AFTER = 12  # the replay answers HTTP 400 from the 13th request on, so a lo
 EXTRA = 1.0000123  # `context(extra=True)`: every value times this, so it carries digits past what the table shows
 
 
+class LoopNeverStopped(BaseException):
+    """Raised by `replaying` at request 2 * STOP_AFTER + 1. A BaseException, so a loop's `except Exception` cannot keep
+    it from ending the check: a loop that swallows the HTTP 400s and has no cap would otherwise run forever."""
+
+
 def load(name: str) -> dict:
     return json.loads((DATA / f"{name}.json").read_text())
 
@@ -100,7 +105,8 @@ def answer(kind: str) -> httpx.Response:
 
 def replaying(sent: list[dict], replies: tuple[str, ...] = ("turn1", "turn2"), cycle: bool = False, edit=None):
     """The real adapter, with a retry policy that does not sleep. Request i gets `answer(replies[i])`: the last one
-    again once they run out, or from the start again with `cycle`. From request STOP_AFTER + 1 on it gets an HTTP 400.
+    again once they run out, or from the start again with `cycle`. From request STOP_AFTER + 1 on it gets an HTTP 400,
+    and request 2 * STOP_AFTER + 1 raises LoopNeverStopped.
     `sent` keeps every request body the adapter posted, retries included. `edit(i, body)`, when given, returns the
     body of a 200 reply to request i as sent instead (an edited copy: no cost, another provider, ...)."""
     from tradingresearch.openrouter import API, OpenRouter
@@ -109,6 +115,11 @@ def replaying(sent: list[dict], replies: tuple[str, ...] = ("turn1", "turn2"), c
     def handler(request: httpx.Request) -> httpx.Response:
         n = len(sent)
         sent.append(json.loads(request.content))
+        if n >= 2 * STOP_AFTER:
+            raise LoopNeverStopped(
+                f"the loop never stopped: it sent {n} requests, and from request {STOP_AFTER + 1} on every one got an "
+                f"HTTP 400. A failed call must end it, or the turn cap must; the replay stops it here, a real run would "
+                f"never end")
         if n >= STOP_AFTER:
             return answer("stopped")
         response = answer(replies[n % len(replies)] if cycle else replies[min(n, len(replies) - 1)])

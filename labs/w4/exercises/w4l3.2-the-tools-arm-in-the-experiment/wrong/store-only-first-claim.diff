@@ -1,6 +1,6 @@
 why: stores each sample with only its first claim, so an analysis keeps one of the claims that passed the checks
 expect: stored analysis holds 1 claims
-before: GREEN (Codex review)
+before: GREEN (reviewer)
 --- a/src/tradingresearch/experiment.py
 +++ b/src/tradingresearch/experiment.py
 @@ -135,7 +135,7 @@

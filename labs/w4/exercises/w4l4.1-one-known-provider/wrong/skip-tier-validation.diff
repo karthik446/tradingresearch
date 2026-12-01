@@ -1,6 +1,6 @@
 why: skips the trainable check for any route with a /, so an unknown host at a tier is built as trainable
 expect: route 'openrouter:unknown/flex' was built
-before: GREEN (Codex review)
+before: GREEN (reviewer)
 --- a/src/tradingresearch/records.py
 +++ b/src/tradingresearch/records.py
 @@ -37,7 +37,7 @@

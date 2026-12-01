@@ -1,0 +1,28 @@
+why: compares arguments as JSON within one model reply but as raw text across replies, so the same request written with other spacing in a later round is not a repeat
+expect: the second round asks again for what the first call of the first round got, with other spacing
+before: GREEN (independent re-read)
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -132,14 +132,20 @@
+         if not spans:
+             return Score(value=1.0, explanation="no tool calls")
+         seen: set[tuple[str, str]] = set()
+-        for span in spans:
++        asked: set[tuple[str, str]] = set()
++        for span in sample.spans:
++            if span.kind == "model_call":
++                seen = set()
++            if span.kind != "tool_call":
++                continue
+             name = span.call.name
+             if span.error is not None or _is_error(span.result):
+                 return Score(value=0.0, explanation=f"tool_error: {name} {span.call.arguments}")
+             key = (name, _canonical(span.call.arguments))
+-            if key in seen:
++            if key in seen or (name, span.call.arguments) in asked:
+                 return Score(value=0.0, explanation=f"repeated_call: {name} {span.call.arguments}")
+             seen.add(key)
++            asked.add((name, span.call.arguments))
+         if len(spans) > self.max_calls:
+             return Score(value=0.0, explanation=f"too_many_calls: {len(spans)} > {self.max_calls}")
+         return Score(value=1.0, explanation=f"{len(spans)} tool calls")

@@ -1,0 +1,15 @@
+why: a call to a tool that was not offered is answered but its tool span is dropped, so the sample and the trace hide a call the model made
+expect: the sample keeps tool spans for []; the recorded call to get_sources ran through run_tool
+before: NEW
+--- a/src/tradingresearch/analyze.py
++++ b/src/tradingresearch/analyze.py
+@@ -413,6 +413,7 @@
+         turns.append(Turn(role="assistant", content=span.text, tool_calls=span.tool_calls))
+         for call in span.tool_calls:
+             tool_span, content = _tool_span(ctx, call, trial_id)
+-            sink.write(tool_span)
+-            spans.append(tool_span)
++            if call.name in {spec.name for spec in TOOLS}:
++                sink.write(tool_span)
++                spans.append(tool_span)
+             turns.append(Turn(role="tool", content=content, tool_call_id=call.id))

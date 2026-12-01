@@ -1,0 +1,29 @@
+why: counts the calls of one model reply against max_calls, so seven calls spread over three rounds pass the cap
+expect: 7 distinct clean calls over three rounds
+before: NEW
+--- a/src/tradingresearch/evals.py
++++ b/src/tradingresearch/evals.py
+@@ -132,14 +132,20 @@
+         if not spans:
+             return Score(value=1.0, explanation="no tool calls")
+         seen: set[tuple[str, str]] = set()
+-        for span in spans:
++        in_round = 0
++        for span in sample.spans:
++            if span.kind == "model_call":
++                in_round = 0
++            if span.kind != "tool_call":
++                continue
++            in_round += 1
+             name = span.call.name
+             if span.error is not None or _is_error(span.result):
+                 return Score(value=0.0, explanation=f"tool_error: {name} {span.call.arguments}")
+             key = (name, _canonical(span.call.arguments))
+             if key in seen:
+                 return Score(value=0.0, explanation=f"repeated_call: {name} {span.call.arguments}")
+             seen.add(key)
+-        if len(spans) > self.max_calls:
+-            return Score(value=0.0, explanation=f"too_many_calls: {len(spans)} > {self.max_calls}")
++            if in_round > self.max_calls:
++                return Score(value=0.0, explanation=f"too_many_calls: {in_round} > {self.max_calls}")
+         return Score(value=1.0, explanation=f"{len(spans)} tool calls")

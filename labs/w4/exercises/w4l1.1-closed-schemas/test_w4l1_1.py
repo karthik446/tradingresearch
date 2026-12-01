@@ -17,6 +17,7 @@ import fakea  # noqa: E402
 from tradingresearch import tools  # noqa: E402
 
 THREE = ("get_indicators", "get_levels", "get_fundamentals")  # the stub's names; the checks call the tools by them
+READS = {"get_indicators": {"names"}, "get_levels": set(), "get_fundamentals": {"metrics"}}  # what each handler reads
 # What the recorded model sent to the capture's own tool, get_sources: '{"groups": [...]}'.
 RECORDED = json.loads(fakea.load("turn1.reply")["choices"][0]["message"]["tool_calls"][0]["function"]["arguments"])
 SERVED = {  # calls each handler answers: every one must pass the schema
@@ -75,13 +76,17 @@ def test_every_schema_is_closed_and_every_argument_described():
         p = schema(name)
         assert p.get("type") == "object", f"{name}'s schema has type {p.get('type')!r}: arguments are a JSON object"
         assert p.get("additionalProperties") is False, (
-            f"{name}'s schema is open: it does not set additionalProperties to false, so any argument passes. The "
-            f"recorded model sent {json.dumps(RECORDED)} to its tool; {name} would take the same, its handler would "
-            f"ignore it and answer as if asked for nothing")
+            f"{name}'s schema is open: an argument it does not list still passes. The recorded model sent "
+            f"{json.dumps(RECORDED)} to its tool; {name} would take the same, its handler would ignore it and answer as "
+            f"if asked for nothing")
         props = p.get("properties")
         assert isinstance(props, dict), (
             f"{name}'s schema has no properties object: list the arguments its handler reads (an empty object when it "
             f"reads none), so the model, and run_tool in the next exercise, can see what is allowed")
+        extra = sorted(set(props) - READS[name])
+        assert not extra, (
+            f"{name}'s schema lists {extra}, which its handler never reads: the model is told it may send them, and "
+            f"the handler answers as if they were not there")
         for key, sub in props.items():
             text = sub.get("description") if isinstance(sub, dict) else None
             assert isinstance(text, str) and text.strip(), (

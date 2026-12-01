@@ -5,12 +5,15 @@ The recorded exchange (inside tools/fakea.py `capture_tool`) asks for one tool, 
 labs/w4/data/turn2.request.json. The other replies are edits of the recorded first one (tools/fakea.py `answer`):
 `three_calls` asks get_indicators, get_levels and get_fundamentals at once (ids toolu_lab_1 to toolu_lab_3),
 `one_more` asks get_indicators again (toolu_lab_4). Every reply ends with the recorded final JSON, turn2.reply.json.
+A loop still calling at its 25th model call is stopped by `Guarded`, and the check fails.
 """
 
 import dataclasses
 import json
 import sys
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
 import fakea  # noqa: E402
@@ -21,6 +24,28 @@ from tradingresearch import openrouter, tools  # noqa: E402
 CTX = fakea.context()
 RECORDED = fakea.load("turn2.request")
 FINAL = json.loads(fakea.load("turn2.reply")["choices"][0]["message"]["content"])
+GUARD = 2 * fakea.STOP_AFTER  # model calls a loop may make here before the check stops it
+
+
+class Guarded:
+    """The provider under test, stopped at its 25th call. From call 13 on the replay answers every call with an HTTP
+    400, so a loop still calling at call 25 goes on after failed calls and has no cap: it would never end. pytest.fail
+    raises a BaseException, which an `except Exception` in the loop cannot swallow."""
+
+    def __init__(self, provider):
+        self.provider, self.calls = provider, 0
+
+    @property
+    def identity(self):
+        return self.provider.identity
+
+    def invoke(self, request):
+        self.calls += 1
+        if self.calls > GUARD:
+            pytest.fail(f"the loop never stopped: it made {GUARD} model calls, and from call {fakea.STOP_AFTER + 1} "
+                        f"on every one failed with an HTTP 400. A reply that asks for no tool ends it, and so does a "
+                        f"failed call; this check stops it here, a real run would never end")
+        return self.provider.invoke(request)
 
 
 def replayed(replies: tuple[str, ...], capture: bool = False, trace=None, ctx=None,
@@ -31,10 +56,15 @@ def replayed(replies: tuple[str, ...], capture: bool = False, trace=None, ctx=No
             with fakea.capture_tool():
                 answered = [tools.run_tool(CTX, c["function"]["name"], c["function"]["arguments"])
                             for c in RECORDED["messages"][2]["tool_calls"]]
-                return sent, (fakea.run(fakea.replaying(sent, replies), trace=trace), answered)
-        return sent, fakea.run(fakea.replaying(sent, replies, edit=edit), trace=trace, ctx=ctx)
+                return sent, (fakea.run(Guarded(fakea.replaying(sent, replies)), trace=trace), answered)
+        return sent, fakea.run(Guarded(fakea.replaying(sent, replies, edit=edit)), trace=trace, ctx=ctx)
     except Exception as exc:  # noqa: BLE001 - reported here
         raise AssertionError(f"analyze_with_tools raised {exc!r} with the replies {replies}") from None
+
+
+def assistant_calls(body: dict) -> list[str]:
+    """The ids of the tool calls the request's assistant turns carry, in order."""
+    return [c["id"] for m in body["messages"] if m["role"] == "assistant" for c in m.get("tool_calls") or []]
 
 
 def test_the_second_request_is_the_recorded_one_but_for_the_user_and_tool_turns():
@@ -81,14 +111,24 @@ def test_each_call_gets_its_own_tool_turn_and_span_in_order():
 
 
 def test_a_call_to_a_tool_not_offered_still_gets_its_tool_turn():
-    sent, _ = replayed(("turn1", "turn2"))  # outside capture_tool: the recorded call is to get_sources, not offered
+    sent, sample = replayed(("turn1", "turn2"))  # outside capture_tool: the recorded call is to get_sources, not offered
     [call] = RECORDED["messages"][2]["tool_calls"]
+    asked = assistant_calls(sent[1]) if len(sent) > 1 else []
+    assert asked == [call["id"]], (
+        f"the recorded reply calls {call['function']['name']} ({call['id']}), which TOOLS does not offer; the second "
+        f"request's assistant turn carries the calls {asked}: the reply goes back as the model sent it, every call in "
+        f"it, because a tool turn answers a call the model can see")
     got = [(m.get("tool_call_id"), m["content"]) for body in sent[1:2] for m in body["messages"] if m["role"] == "tool"]
     want = [(call["id"], tools.run_tool(CTX, call["function"]["name"], call["function"]["arguments"]))]
     assert got == want, (
         f"the recorded reply calls {call['function']['name']}, which TOOLS does not offer; the second request's tool "
         f"turns are {str(got)[:160]}: every call gets its tool turn, here run_tool's error naming the tools, or the "
         f"model's call is left unanswered and it cannot correct it")
+    kept = [s.call.id for s in sample.tool_spans]
+    assert kept == [call["id"]], (
+        f"the sample keeps tool spans for {kept}; the recorded call to {call['function']['name']} ran through "
+        f"run_tool and got its error back: every call that ran has its span, the one to a tool not offered too, so a "
+        f"reader of the run sees what the model asked for")
 
 
 def test_each_item_answers_from_its_own_context():
@@ -105,7 +145,8 @@ def test_each_item_answers_from_its_own_context():
 def test_every_call_offers_the_tools():
     sent, _ = replayed(("three_calls", "one_more", "turn2"))
     offered = [len(body.get("tools") or []) for body in sent]
-    assert all(body.get("tools") == [openrouter.tool(s) for s in tools.TOOLS] for body in sent), (
+    want = sorted((openrouter.tool(s) for s in tools.TOOLS), key=json.dumps)
+    assert all(sorted(body.get("tools") or [], key=json.dumps) == want for body in sent), (
         f"the {len(sent)} requests offer {offered} tools: every call offers TOOLS, not only the first. The model may "
         f"need one more row after it read the first ones, and a request without the tools leaves it no way to ask")
 
@@ -130,6 +171,11 @@ def test_a_fourth_and_fifth_call_get_one_tool_turn_and_one_span_each():
 
     sent, sample = replayed(("three_calls", "turn2"), edit=fifth)
     ids = [i for i, _, _ in fakea.THREE_CALLS] + ["toolu_lab_extra", "toolu_lab_extra2"]
+    asked = assistant_calls(sent[1]) if len(sent) > 1 else []
+    assert asked == ids, (
+        f"the first reply asks for five tools ({', '.join(ids)}); the second request's assistant turn carries the "
+        f"calls {asked}: the reply goes back as the model sent it, every call in it, because a tool turn answers a "
+        f"call the model can see")
     got = [m.get("tool_call_id") for body in sent[1:2] for m in body["messages"] if m["role"] == "tool"]
     kept = [s.call.id for s in sample.tool_spans]
     assert got == ids and kept == ids, (

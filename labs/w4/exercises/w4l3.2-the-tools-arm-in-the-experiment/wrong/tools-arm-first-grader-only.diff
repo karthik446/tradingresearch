@@ -1,0 +1,14 @@
+why: hands run_tools only the config's first grader, so a tools arm misses every score after it
+expect: the config's graders are parsed and claims_valid
+before: NEW
+--- a/src/tradingresearch/experiment.py
++++ b/src/tradingresearch/experiment.py
+@@ -122,7 +122,7 @@
+     for arm in config.arms:
+         routed = provider.routed(arm.provider) if arm.provider else provider
+         if arm.mode == "tools":
+-            run = run_tools(config, arm, dataset, by_item, routed, graders, prices, data_dir)
++            run = run_tools(config, arm, dataset, by_item, routed, graders[:1], prices, data_dir)
+         else:
+             run = run_eval(dataset, routed, graders, settings=an.call_settings(arm.model),
+                            budget=CallBudget(max_usd=config.max_usd_per_arm, prices=prices),

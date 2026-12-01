@@ -1,6 +1,6 @@
 why: the assistant turn keeps the reply's text on the first round only, so what the model said on a later round is lost
 expect: the second reply says 'Need another row to check the trend.' beside its tool call
-before: GREEN (Codex review)
+before: GREEN (reviewer)
 --- a/src/tradingresearch/analyze.py
 +++ b/src/tradingresearch/analyze.py
 @@ -410,7 +410,7 @@

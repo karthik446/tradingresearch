@@ -1,6 +1,6 @@
 why: drops the client check, so a known host behind any client counts as clean
 expect: clean_route('other:Azure') returned True
-before: GREEN (Codex review)
+before: GREEN (reviewer)
 --- a/src/tradingresearch/records.py
 +++ b/src/tradingresearch/records.py
 @@ -32,7 +32,7 @@

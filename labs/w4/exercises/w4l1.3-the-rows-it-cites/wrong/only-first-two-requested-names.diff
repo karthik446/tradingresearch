@@ -1,6 +1,6 @@
 why: names keeps only the first two names asked for, the most the example asks, so a third is silently dropped
 expect: get_indicators with {"names": ["close", "rsi_14", "sma_50"]} returns 2 rows
-before: GREEN (Codex review)
+before: GREEN (reviewer)
 --- a/src/tradingresearch/tools.py
 +++ b/src/tradingresearch/tools.py
 @@ -126,7 +126,7 @@

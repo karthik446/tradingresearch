@@ -1,6 +1,6 @@
 why: run_tool refuses every argument, even one the schema allows, so no call with a filter is ever answered
 expect: run_tool('get_indicators', '{"names": ["close"]}') returned {"error"
-before: GREEN (Codex review)
+before: GREEN (reviewer)
 --- a/src/tradingresearch/tools.py
 +++ b/src/tradingresearch/tools.py
 @@ -101,6 +101,8 @@

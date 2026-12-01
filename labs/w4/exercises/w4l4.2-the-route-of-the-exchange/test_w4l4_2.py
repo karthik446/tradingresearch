@@ -236,3 +236,20 @@ def test_the_stored_analysis_carries_the_route_of_the_whole_exchange(tmp_path, m
     assert routes == {"FAKEA": "openrouter:mixed(Azure+Google)", "FAKEB": "openrouter:Google"}, (
         f"stored provider_route per ticker = {routes}; expected FAKEA 'openrouter:mixed(Azure+Google)' and FAKEB "
         f"'openrouter:Google': the analysis stores the route of every turn of its own loop")
+
+
+def test_a_pinned_arm_stores_the_route_of_the_client_it_ran_on(tmp_path, monkeypatch):
+    monkeypatch.setattr(an, "context_tokens", lambda system, prompt: 1600)  # the tokenizer is not on disk
+    sent: list[dict] = []
+    provider = fakea.replaying(sent, ("turn1", "turn2"), cycle=True, edit=pinned_hosts(sent))
+    fakea.experiment(tmp_path / "arms.toml", modes=("tools",))
+    with (tmp_path / "arms.toml").open("a") as fh:
+        fh.write('[arms.provider]\nonly = ["azure"]\n')
+    config = ex.load(tmp_path / "arms.toml")
+    conn = journal.connect(tmp_path / "journal.db")
+    ex.run_arms(conn, config, [fakea.context(), fakea.other()], provider, fakea.prices(), tmp_path)
+    routes = {a.ticker: a.provider_route for a in journal.analyses(conn, SESSION, "main")}
+    assert routes == {"FAKEA": "openrouter:azure", "FAKEB": "openrouter:azure"}, (
+        f"the only arm, a tools arm with [arms.provider] only = [\"azure\"], stored provider_route per ticker = "
+        f"{routes}; expected 'openrouter:azure' for both: a pinned arm's exchanges are logged on the pinned client it "
+        f"ran on, never on the unpinned one, so run_arms (experiment.py, from w4l3.2) asks that client for the route")
