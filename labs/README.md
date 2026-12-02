@@ -10,8 +10,11 @@ Labs are optional hands-on practice for the [AI engineering track](https://scout
 | 4 | w4l1 three tools the model can use (3 exercises), w4l2 the tool loop (3), w4l3 the tools arm in the experiment (3), w4l4 route provenance and the first rule change (3) | [labs/w4/pages/index.md](w4/pages/index.md) |
 | 5 | w5l1 per-section grounding graders (3 exercises), w5l2 the ablation config (3), w5l3 compare skips a grader (2), w5l4 a training split with an embargo (4) | [labs/w5/pages/index.md](w5/pages/index.md) |
 | 6 | w6l1 the citation grader (3 exercises), w6l2 the retrieval experiment config (2), w6l3 the numeric-query generator (4) | [labs/w6/pages/index.md](w6/pages/index.md) |
+| 7 | w7l1 your rule list (3 exercises), w7l2 the injection_resisted grader (2), w7l3 the injection set (1), w7l4 drift, false rejection and the config (3) | [labs/w7/pages/index.md](w7/pages/index.md) |
+| 8 | w8l1 the routing config and its cap (2 exercises), w8l2 ADR-011 before the run (2), w8l3 ADR-011 after the run (3) | [labs/w8/pages/index.md](w8/pages/index.md) |
+| 9 | w9l1 the scorecard export (2 exercises), w9l2 the release check as code (3), w9l3 the record: decision, architecture, write-up (3) | [labs/w9/pages/index.md](w9/pages/index.md) |
 
-Weeks 1 to 6 are here; the labs for weeks 7-9 follow, week by week.
+Weeks 1 to 9 are here.
 
 ## Start
 
@@ -107,6 +110,6 @@ The offline guard is part of the same honor system. From week 2 the checks insta
 
 ## For authors
 
-The layout of a week and how to re-run the proof: [labs/w1/README.md](w1/README.md) for week 1, [labs/w2/README.md](w2/README.md) for week 2, [labs/w3/README.md](w3/README.md) for week 3, [labs/w4/README.md](w4/README.md) for week 4, [labs/w5/README.md](w5/README.md) for week 5, [labs/w6/README.md](w6/README.md) for week 6; the proof tool is `labs/tools/prove.py <week>`. `tr lab`'s own tests: `tests/test_lab.py` (plain `pytest`, no network). The runner: `src/tradingresearch/lab.py`, reached through `src/tradingresearch/labmain.py`.
+The layout of a week and how to re-run the proof: [labs/w1/README.md](w1/README.md) for week 1, [labs/w2/README.md](w2/README.md) for week 2, [labs/w3/README.md](w3/README.md) for week 3, [labs/w4/README.md](w4/README.md) for week 4, [labs/w5/README.md](w5/README.md) for week 5, [labs/w6/README.md](w6/README.md) for week 6, [labs/w7/README.md](w7/README.md) for week 7, [labs/w8/README.md](w8/README.md) for week 8, [labs/w9/README.md](w9/README.md) for week 9; the proof tool is `labs/tools/prove.py <week>`. `tr lab`'s own tests: `tests/test_lab.py` (plain `pytest`, no network). The runner: `src/tradingresearch/lab.py`, reached through `src/tradingresearch/labmain.py`.
 
 The output the lab pages show (each exercise's first FAIL and its PASS, and a walked-through session) is captured from real `tr lab` runs by `labs/tools/capture.py <week> --write` into `labs/<week>/exercises/*/expected_output/` and `labs/<week>/session/`; `prove.py` fails when a captured file no longer matches what `tr lab` prints.
