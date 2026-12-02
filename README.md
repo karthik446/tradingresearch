@@ -50,6 +50,14 @@ Week 7 as measured (ADR-010, `experiments/injection.toml`, 30 blind injections, 
 
 Week 8 as measured (ADR-011, `experiments/routing.toml`, 60 ticker-days per arm, pipeline arms on Anthropic's API): routing the analyze step to Haiku 5.5 cut its cost by 92% and the cost per ticker-day by 41% ($0.0385 to $0.0225). `all_claims_valid` went from 0.767 to 0.800 with a 95% interval of -0.100 to +0.167, so the registered rule (lower bound at least -0.15) passes, but the interval is wide and 20 of 60 items disagreed between the arms, above the 0.22 the pre-registration had planned for, so the live loop stays on Sonnet 5.5. The prompt cache worked (12.7% off the analysis, 17.7% off the thesis); the fallback model was never used. The run spent $5.61. The replication (ADR-011 Amendment 1, `experiments/routing-replication.toml`, 120 fresh ticker-days of the same 10 tickers, run 2026-11-18 for $7.42) read 0.750 to 0.817, interval -0.017 to +0.150, 30 of 120 items discordant and the fallback never used, so every pre-registered rule holds and the result reads "non-inferior on fresh items; Haiku 5.5 on the analyze step recommended". That is a recommendation for a separate, operator-approved change: `tr daily` still runs Sonnet 5.5 on both steps.
 
+## Learn with this repo: the labs
+
+This repo is the code behind a free course, the [AI engineering track](https://scout.edgelab.one/learn/ai-engineering/): nine weeks that build this pipeline step by step. You can read the course on its own; the repo lets you practise on the real code.
+
+- **The tags.** `week-N-start` and `week-N-end` (N is 1 to 9) mark where each chapter starts and ends. `git checkout week-3-start` is the code at the start of week 3; `git diff week-3-start week-3-end` is the week's work, and `week-N-end` is the reference answer.
+- **The labs.** The branch `labs` adds short exercises on top of the code: `git checkout labs`, `uv sync`, `.venv/bin/tr lab list`, then `.venv/bin/tr lab start w1l1`. Each exercise is a change to one or two files, checked by a test on your machine. Start with the [release `labs-v1.0`](https://github.com/karthik446/tradingresearch/releases/tag/labs-v1.0); [`labs/README.md`](https://github.com/karthik446/tradingresearch/blob/labs/labs/README.md) on that branch has every command. `labs` is not merged into `master`, which stays the author's working branch.
+- **The labs cost $0.** They need no key and make no model call or network call: they replay recorded data on invented tickers and headlines. A real run of an experiment (the chapters give each week's cost) needs your own provider key and spends your money; you never need one to do the labs.
+
 ## Reference architecture
 
 One session's evening, as `tr daily` (`src/tradingresearch/daily.py`) runs it. Every box is a `tr` command; module
