@@ -1,11 +1,11 @@
 usage: tr [-h]
-          {sessions,bars,facts,snapshot,news,screen,analyze,thesis,open,reconcile,grade,daily,report,slo,check,exp,usage,bakeoff,label,learn,split,dataset,retrieval,guards}
+          {sessions,bars,facts,snapshot,news,screen,analyze,thesis,open,reconcile,grade,daily,report,slo,check,show,exp,usage,bakeoff,label,learn,split,dataset,retrieval,guards}
           ...
 
 tradingresearch: educational, not investment advice
 
 positional arguments:
-  {sessions,bars,facts,snapshot,news,screen,analyze,thesis,open,reconcile,grade,daily,report,slo,check,exp,usage,bakeoff,label,learn,split,dataset,retrieval,guards}
+  {sessions,bars,facts,snapshot,news,screen,analyze,thesis,open,reconcile,grade,daily,report,slo,check,show,exp,usage,bakeoff,label,learn,split,dataset,retrieval,guards}
     sessions            NYSE sessions ending at a date
     bars                fetch and store daily bars
     facts               framed EDGAR facts for one concept
@@ -31,6 +31,8 @@ positional arguments:
                         data; exit 1 on a breach
     check               every claim of an analysis beside the source values it
                         cites
+    show                one saved analysis: header, snapshot, claims and their
+                        sources (no model call)
     exp                 experiments as config
     usage               the OpenRouter key's total spend so far (log it before
                         and after paid runs)

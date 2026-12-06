@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **`tr show <analysis_id>`.** Prints one saved analysis readably, free and read-only: the header (id, ticker,
+  session, created_at, arm, prompt, model, route, terms, run, trace, context_tokens), a snapshot line (the regime
+  plus the indicator values the claims cite), `tr check`'s `drop arm:` line when rows were hidden, each claim with its
+  first `{value}` filled in and the unit (not repeated when the text writes it) and the model's own id beside the
+  stored one (`cl_... (c7)`, matched from the run file, so an inference's `steps` naming `c7` can be followed), a
+  fact's sources as `src_... name = value unit` read from the run file's SOURCES table as `tr check` reads them, an
+  inference's `from:` and `steps:`, then the counts. A missing run file prints raw source ids and one line saying so
+  (exit 0); an unknown id exits non-zero with `no analysis <id> in <journal>`. `tr check` is unchanged.
+
 - COST-3b (2026-11-18): the OpenRouter account as a reading. `openrouter.key_reading()` / `credits()` (free GETs); `tr usage --account` compares the traced spend since the last `key_reading` ledger row with the key's own counter (a gap over `--alert-usd` $0.025 is re-read 60 s later and alerts only when two reads agree), alerts under `--min-credit-usd` ($1.80 = 3 x the daily budget), exit 1 on either; `tr slo --account` adds a `credits` reading (plain `tr slo` unchanged); a paid `tr daily` on OpenRouter plans the evening silently, reads the balance once before its first paid call and records every paid step `stopped credits: ...` with nothing spent when the balance is under the estimate, and a champion step refused with `insufficient_credits` skips the teacher step. Motivated by the 2026-11-17 W7RefB `BudgetExceeded` run ($1.029382 spent, no result, which a settled key-vs-trace gap would have flagged) and the COST-SPIKE 14:50 addendum (the live run at $0.365 left paid for 7 refused theses while the teacher step kept spending). Runbook "Credits", slo-review and ADR-004 addenda.
 
 - **Week 8 replication result (ADR-011 Amendment 1, "Result (replication)").** The pre-registered second `sonnet`

@@ -98,7 +98,9 @@ paths are under `src/tradingresearch/`.
 - **`tr analyze`** (`analyze.py`): code builds the SOURCES table, the model writes tagged claims, each citing rows by
   `source_ids`, and `validate_claims` rejects any claim it cannot trace (ADR-001). The `claims_valid` grader (defined
   in `analyze.py`, registered in `evals.py`) is the share of claims that pass. `tr check` (`commands/check.py`)
-  prints every claim beside the source values it cites.
+  prints every claim beside the source values it cites. `tr show <analysis_id>` (`commands/show.py`) prints one saved
+  analysis readably (header, snapshot line, each claim with the model's own id and the source values it cites, the
+  counts); free, no model call.
 - **`tr thesis` / `tr open`** (`thesis.py`, `commands/thesis.py`): one stored analysis becomes 0-3 theses (one per
   horizon) or no-trade rows, each checked against the thesis rules and the stop floor before it is written. `tr
   open` lists theses whose last event is PROPOSED or OPEN.
