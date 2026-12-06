@@ -127,6 +127,7 @@ uv run tr usage --account           # the traced spend against the key's own cou
 uv run tr slo                       # the SLOs for the latest live session tr daily ran for; exit 1 on a breach
 uv run tr slo --account             # the same, plus the `credits` reading (3 x the daily budget left at OpenRouter)
 uv run tr report                    # per-horizon scorecards from 2026-11-17; --horizon / --arm pick one
+uv run tr show ANALYSIS_ID          # one saved analysis: header, snapshot, claims and the sources they cite; free
 ```
 
 - **Live stream.** Live sessions start at `sessions.FIRST_SESSION` (2026-11-17). Earlier `tr daily` runs, theses and
