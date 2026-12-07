@@ -240,7 +240,8 @@ def test_a_champion_step_refused_for_credit_skips_the_teacher_step(conn, runs_di
 
 
 def test_the_credit_reader_exists_only_for_a_paid_run_on_openrouter_with_a_key(monkeypatch):
-    openrouter = SimpleNamespace(provider="openrouter", openrouter_key=Secret("placeholder-not-a-key"))
+    openrouter = SimpleNamespace(provider="openrouter", openrouter_key=Secret("placeholder-not-a-key"),
+                                 anthropic_key=Secret(""))  # model_key also checks the other slot's prefix
     assert credit_reader(openrouter, paid=False) is None
     assert credit_reader(SimpleNamespace(provider="anthropic", openrouter_key=Secret("x")), paid=True) is None
     assert credit_reader(SimpleNamespace(provider="openrouter", openrouter_key=Secret("")), paid=True) is None

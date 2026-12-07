@@ -19,9 +19,10 @@ from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 
 from . import journal, sessions
-from .config import Settings, settings
+from .config import Settings, model_key, settings
 from .daily import MISSED_WINDOW, TEACHER
 from .providers import openrouter
+from .providers.errors import KeyRejected
 
 DEADLINE = time(17, 30)  # New York: the run's results are in before the evening review
 COST_BUDGET_USD = 0.60  # the cost SLO's target for a session's first paid run, teacher steps apart: COST-SPIKE §2.3
@@ -133,15 +134,19 @@ def credits(cfg: Settings, budget: float = COST_BUDGET_USD,
             read: Callable[[str], openrouter.Credits] | None = None) -> Slo:
     """`tr slo --account` only: the OpenRouter balance (GET /credits, a free read over the network) against
     `CREDIT_DAYS` x the daily budget, so a low account is a reading before a run is refused for it (COST-3b). No data
-    under provider anthropic (no account endpoint), with no key, or when the read fails."""
+    under provider anthropic (no account endpoint), with no key, or when the read fails; a refused key (401 or 403) is
+    not a reading: it ends the command with its one line (`providers.errors.KeyRejected`)."""
     floor = min_credit(budget)
     target = f"at least ${floor:.2f} left at OpenRouter ({CREDIT_DAYS} x the daily budget ${budget:.2f})"
     if cfg.provider == "anthropic":
         return Slo("credits", None, "no data: provider anthropic has no account endpoint", target)
     if not cfg.openrouter_key:
         return Slo("credits", None, "no data: OPENROUTER_API_KEY is not set", target)
+    key = model_key(cfg, "openrouter")
     try:
-        account = (read or openrouter.credits)(cfg.openrouter_key.reveal())
+        account = (read or openrouter.credits)(key)
+    except KeyRejected:
+        raise
     except Exception as error:  # a network or HTTP failure is no reading, never a breach
         return Slo("credits", None, f"no data: credits read failed ({error})", target)
     return Slo("credits", account.left >= floor,
@@ -237,7 +242,10 @@ def run(args: argparse.Namespace, cfg: Settings, now: datetime | None = None) ->
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="slo_check", description=__doc__.splitlines()[0])
     add_arguments(parser)
-    return run(parser.parse_args(argv), settings())
+    try:
+        return run(parser.parse_args(argv), settings())
+    except KeyRejected as error:  # the one line, as `tr slo` ends
+        raise SystemExit(str(error)) from None
 
 
 if __name__ == "__main__":

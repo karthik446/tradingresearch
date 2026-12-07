@@ -164,7 +164,7 @@ uv run tr report                    # per-horizon scorecards from 2026-11-17; --
 | `teachers <session>: skipped: credits: ...` or `... skipped: champion <step> <T> was refused for credit` | The teacher step did not run: the evening was refused, or a champion step got a 402 (the teachers' rows would have no champion row to compare with) | Top up, then rerun with `--teachers` |
 | `ALERT gap $G between the traced calls and the key ...` (`tr usage --account`, exit 1) | Two `/key` reads 60 s apart agree and still differ from the trace by more than `--alert-usd`: a call spent without a trace row, or a trace row without a charge | Compare `tr usage --by call` with the OpenRouter activity page for the window printed; a known cause is the 2026-11-17 `BudgetExceeded` run |
 | `ALERT credits $L left under --min-credit-usd ...` (exit 1) | Under 3 days of the daily budget left | Top up before the next `tr daily` |
-| `failed teacher <model>: ...` | One teacher call failed (e.g. `model call failed: http_400`); exit code unchanged | Nothing; the next `--teachers` run retries it. Repeated: check the slug against OpenRouter |
+| `failed teacher <model>: ...` | One teacher call failed (e.g. `model call failed: http_400`); exit code unchanged, except for a refused key (the `... rejected ...` row below) | Nothing; the next `--teachers` run retries it. Repeated: check the slug against OpenRouter |
 | `stopped teacher <model>: budget: ...` | The next teacher call's worst case would pass `--teacher-max-usd` for the session | Nothing; raise `--teacher-max-usd` only on purpose, then rerun |
 | `teachers <session>: stopped: ...` | The teacher step itself broke (e.g. the journal); the evening's rows are already stored | Read the error; rerun with `--teachers` |
 | `late: the entry window ...` | The run came after 09:30 ET next session | Nothing; that session has no theses |
@@ -173,6 +173,8 @@ uv run tr report                    # per-horizon scorecards from 2026-11-17; --
 | `ANTHROPIC_API_KEY is not set: ...` (or `OPENROUTER_API_KEY is not set: ...`) | `TR_PROVIDER` names a provider whose key is not in the env file; the line ends with `... is set` when the other key is there | Add the key, or set `TR_PROVIDER` to the other provider (or leave it unset) |
 | `<model> is not a Claude model, so ANTHROPIC_API_KEY cannot serve it; only OPENROUTER_API_KEY can ...` | The provider is `anthropic` and the command's model belongs to another vendor (the judge, a non-Claude arm) | Do what the line says: add `OPENROUTER_API_KEY`, or run that command with `TR_PROVIDER=openrouter` |
 | `this step runs on OpenRouter only (it is not Claude): add OPENROUTER_API_KEY to <file>` | A teacher (`--arm teacher`), the judge or the batch judge without an OpenRouter key | Add the key to the file named |
+| `OpenRouter rejected OPENROUTER_API_KEY (401 Unauthorized). Check the key in <file>.` (or `Anthropic rejected ANTHROPIC_API_KEY ...`; `403 Forbidden` for a 403), exit 1 | The provider refused the key, on a model call or a key read (`tr usage`, `--account`, `tr slo --account`, the `tr daily` credit check). A failed call is still recorded, nothing more is sent to that provider (the other provider's calls, e.g. the teachers on OpenRouter after an Anthropic refusal, still go), and the command ends on this line, one line per provider that refused, `tr daily` too even when a teacher got the refusal | Fix the key in the file named (revoked, mistyped or from another account), then rerun |
+| `OPENROUTER_API_KEY holds an Anthropic key (sk-ant-...): move it to ANTHROPIC_API_KEY in <file>.` (or `ANTHROPIC_API_KEY holds an OpenRouter key (sk-or-...) ...`) | The key's prefix belongs to the other provider, so nothing was sent; commands that use no model key still run | Move the key to the slot named |
 | `teachers skipped: this step runs on OpenRouter only ...` | `--teachers` under provider `anthropic` without an OpenRouter key | Nothing for the champion; add the key for the bake-off |
 | `... failed: ... insufficient_credits` | Out of credit, billing refused or a spend limit reached (402; Anthropic's 400 "credit balance" or "You have reached your specified [workspace] API usage limits") | Top up, or raise the spend limit in the Console |
 | a run's reply with `finish_reason: content_filter` | Anthropic declined (`stop_reason: refusal`); billed, so the cost is in the trace, and the parse fails as for any non-JSON reply | Read the reply's `stop_details` in the trace call; it is not retried |
@@ -214,11 +216,13 @@ price table in `providers/anthropic.py` (cache writes and hits included), record
 OpenRouter's are `provider_reported`. US-only routing (`inference_geo: "us"`, a route ending in `/us`) costs 1.1x on
 every token category and is not modelled, so such a call's derived cost is 10% low; our requests never ask for it.
 `tr usage` has no key-spend line for Anthropic (there is no such endpoint): compare the trace total with the Console.
-With provider `anthropic` and no OpenRouter key, it prints `recorded spend $X on Anthropic under <runs dir>: recorded
-by tradingresearch (derived from token counts and the price table, not an Anthropic balance)`, the sum of the calls
-Anthropic served (ending `; N call(s) have no recorded cost (lower bound)` when some have none), and then where the
-balance and the billed spend are: console.anthropic.com (Anthropic's usage and cost API needs an Admin key). It never
-prints a balance. With no model key at all it prints the trace tables and `No model API key found in <file> (tr usage
+Under provider `anthropic` it never reads OpenRouter, even with `OPENROUTER_API_KEY` set. It prints the trace tables,
+`recorded spend $X on Anthropic under <runs dir>: recorded by tradingresearch (derived from token counts and the
+price table, not an Anthropic balance)`, the sum of the calls Anthropic served (ending `; N call(s) have no recorded
+cost (lower bound)` when some have none), and then where the balance and the billed spend are: console.anthropic.com
+(Anthropic's usage and cost API needs an Admin key). It never prints a balance. `TR_PROVIDER=openrouter tr usage`
+reads the OpenRouter key. With `TR_PROVIDER=anthropic` and no Anthropic key, the same lines end on the missing-key
+line, exit 1. With no model key at all it prints the trace tables and `No model API key found in <file> (tr usage
 needs none)`.
 `tr daily` prints the provider on its first line, dry run included. Background for the learner, with links to each
 API's docs: `docs/providers.md`.

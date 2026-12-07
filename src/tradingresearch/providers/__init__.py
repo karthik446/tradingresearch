@@ -35,19 +35,16 @@ def name_for(cfg: Settings, role: str) -> str:
 
 
 def make_provider(cfg: Settings, role: str, *, routing: Routing | None = None) -> OpenRouter | Anthropic:
-    """The role's adapter, built with its provider's key only; a missing key exits with the message of
-    `config.model_key_missing` (`config.openrouter_only` for a teacher or the judge). `routing` (a teacher's host pin)
-    is OpenRouter's alone."""
+    """The role's adapter, built with its provider's key only (`config.model_key`): a key in the wrong slot or a
+    missing one exits with one line (`config.openrouter_only` for a missing key of a teacher or the judge). `routing`
+    (a teacher's host pin) is OpenRouter's alone."""
     name = name_for(cfg, role)
     if name == "anthropic":
         if routing is not None:
             raise SystemExit("an OpenRouter routing table cannot run on TR_PROVIDER=anthropic")
-        if not cfg.anthropic_key:
-            raise SystemExit(config.model_key_missing(cfg, name))
-        return Anthropic(cfg.anthropic_key.reveal())
-    if not cfg.openrouter_key:
-        raise SystemExit(config.openrouter_only() if role in OPENROUTER_ONLY else config.model_key_missing(cfg, name))
-    return OpenRouter(cfg.openrouter_key.reveal(), routing=routing)
+        return Anthropic(config.model_key(cfg, name))
+    missing = config.openrouter_only() if role in OPENROUTER_ONLY else None
+    return OpenRouter(config.model_key(cfg, name, missing), routing=routing)
 
 
 def cannot_serve(cfg: Settings, role: str, model: str) -> str:

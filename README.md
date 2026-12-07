@@ -31,7 +31,7 @@ The desk's daily loop, one command each (`uv run tr <command> --help` has the fl
 | `tr report` | one scorecard per arm and horizon (never pooled): Wilson win rate, mean r_net and real − shadow with a session-cluster bootstrap, MFE/MAE, MDE, P1 2x2, cost per run |
 | `tr learn` | the playbook per horizon and setup type (thin cells flagged, never hidden); `--status` lists pre-registered rule changes with their paired sessions, the §8.3 rule and the MDE; `--decide CHANGE_ID` writes only a final decision; no model call |
 | `tr slo` | the after-close SLOs from the first live session, 2026-11-17 (finished by 17:30 ET, zero missed sessions, fresh bars); exit 1 on a breach |
-| `tr usage` | cost per call, run, arm or day from the trace |
+| `tr usage` | cost per call, run, arm or day from the trace; under provider `anthropic` it never reads OpenRouter (`TR_PROVIDER=openrouter tr usage` reads the OpenRouter key) |
 | `tr bakeoff draw` / `report` | the date-seeded 4-name draw and the per-teacher report for the teacher bake-off |
 
 `uv run python ci/gate.py` is the free CI gate (reconcile goldens and prompt hashes). `tests/test_week2.py` fails by design at `week-2-start`: it is your week-2 acceptance test. Likewise `tests/test_week4.py` is the week-4 acceptance test (tools, the tool loop, ADR-005, the first rule change; runbook "Week 4 acceptance"), `tests/test_week5.py` the week-5 one (per-section grounding, the context ablation, ADR-007, ADR-008; runbook "Week 5 acceptance"), and `tests/test_week6.py` the week-6 one (retrieval scoping, 30 labelled queries, the `citation_accuracy` grader, the retrieval experiment, ADR-009; runbook "Week 6 contract").
@@ -172,7 +172,10 @@ the shell. `TR_ENV_FILE=<path>` reads another file instead (the LaunchAgent uses
 
 With neither key, a command that calls a model stops with one message naming both keys and the file to put them in,
 and listing the commands that work without one. With `TR_PROVIDER` set, a missing key for that provider stops the
-command with one line naming it.
+command with one line naming it. A key in the other provider's slot (an `sk-ant-` key in `OPENROUTER_API_KEY`, or an
+`sk-or-` key in `ANTHROPIC_API_KEY`) stops it before anything is sent, with one line saying where to move it. A key
+the provider refuses (HTTP 401 or 403) ends the command with one line and exit 1, for example
+`OpenRouter rejected OPENROUTER_API_KEY (401 Unauthorized). Check the key in .env.` The key is never printed.
 
 ### What it costs
 

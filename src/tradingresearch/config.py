@@ -15,6 +15,8 @@ DEFAULT_ENV_FILE = REPO / ".env"
 DEFAULT_LEDGER = REPO / "data" / "cost-ledger.jsonl"  # TR_LEDGER: outside TR_DATA_DIR, a deleted scratch dir keeps it
 PROVIDERS = ("openrouter", "anthropic")  # TR_PROVIDER, ADR-014
 MODEL_KEYS = {"openrouter": "OPENROUTER_API_KEY", "anthropic": "ANTHROPIC_API_KEY"}
+KEY_PREFIXES = {"openrouter": "sk-or-", "anthropic": "sk-ant-"}  # how each provider's keys start
+PROVIDER_NAMES = {"openrouter": "OpenRouter", "anthropic": "Anthropic"}
 NEEDS_KEY = ("tr analyze, tr thesis, tr daily (unless --dry-run or --no-model), tr exp run, and tr grade --judge "
              "(the judge and the teachers run on OpenRouter only)")
 WORKS_WITHOUT = ("tr sessions, bars, facts, snapshot, news, screen, open, reconcile, grade (without --judge), report, "
@@ -147,6 +149,35 @@ def model_key_missing(cfg: Settings, provider: str) -> str:
     if other_key:
         line += f"; {MODEL_KEYS[other]} is set: set TR_PROVIDER={other} (or leave it unset) to use it"
     return line
+
+
+def wrong_slot(cfg: Settings, provider: str) -> str | None:
+    """The line for a key in the wrong slot, judged by its prefix only (never the value): `provider`'s slot holds the
+    other provider's key, or it is empty and the other slot holds a key of `provider`'s. None otherwise: a key with
+    its own prefix, or any other prefix, passes."""
+    other = "anthropic" if provider == "openrouter" else "openrouter"
+    own, theirs = getattr(cfg, f"{provider}_key").reveal(), getattr(cfg, f"{other}_key").reveal()
+    if own.startswith(KEY_PREFIXES[other]):
+        slot, owner = provider, other
+    elif not own and theirs.startswith(KEY_PREFIXES[provider]):
+        slot, owner = other, provider
+    else:
+        return None
+    return (f"{MODEL_KEYS[slot]} holds an {PROVIDER_NAMES[owner]} key ({KEY_PREFIXES[owner]}...): move it to "
+            f"{MODEL_KEYS[owner]} in {env_file_shown()}.")
+
+
+def model_key(cfg: Settings, provider: str, missing: str | None = None) -> str:
+    """`provider`'s key, the one place a model key is taken for a call or a read (a model call, `tr usage`, the
+    account and credit reads): a key in the wrong slot exits with `wrong_slot`'s line before anything is sent, an
+    empty one with `missing` (default `model_key_missing`)."""
+    line = wrong_slot(cfg, provider)
+    if line:
+        raise SystemExit(line)
+    key = getattr(cfg, f"{provider}_key")
+    if not key:
+        raise SystemExit(missing or model_key_missing(cfg, provider))
+    return key.reveal()
 
 
 def openrouter_only() -> str:

@@ -26,7 +26,7 @@ from gigai_core.budget import BudgetExceeded
 
 from . import analyze as an, grade as gr, journal, reconcile_run, rules, sessions, teacher as tc, thesis as th, usage
 from .hashing import new_id
-from .providers.errors import CODES, CREDIT_EXHAUSTED
+from .providers.errors import CODES, CREDIT_EXHAUSTED, KeyRejected
 from .records import Analysis, RuleChange
 from .screen import ScreenResult
 
@@ -285,12 +285,15 @@ def check_credits(daily: Daily, steps: Steps, tickers: list[str], now: datetime,
                   challenge: Challenge | None, credits: Callable[[], float]) -> None:
     """Refuse the paid steps when the balance is under their estimate (COST-SPIKE 14:50: a run at $0.365 left paid
     for 7 refused theses). A failed read is one line and the evening goes on: the provider's own 402 is then the
-    stop. Nothing to pay for (all done, gated) reads nothing."""
+    stop. A refused key (401 or 403) is not a failed read: it stops the run, nothing asked of a model. Nothing to pay
+    for (all done, gated) reads nothing."""
     need = estimate(plan(daily, steps, tickers, now, gate, challenge))
     if need == 0:
         return
     try:
         left = credits()
+    except KeyRejected:
+        raise
     except Exception as error:
         print(f"credits: read failed ({reason(error)}); the evening goes on without the check")
         return

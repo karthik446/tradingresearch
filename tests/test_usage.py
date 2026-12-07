@@ -285,7 +285,7 @@ def test_tr_usage_account_without_a_key_or_under_anthropic_writes_no_row(tr_env,
     assert capsys.readouterr().out == RUN_TABLE + (
         f"No model API key found in {tr_env} (tr usage needs none): key usage and the reconcile line are skipped "
         "(trace tables only)\n")
-    tr_env.write_text(f"OPENROUTER_API_KEY={KEY}\n")
+    tr_env.write_text(f"OPENROUTER_API_KEY={KEY}\nANTHROPIC_API_KEY=placeholder-anthropic\n")  # usage checks its slot
     monkeypatch.setenv("TR_PROVIDER", "anthropic")
     main(["usage", "--account"])
     assert capsys.readouterr().out.splitlines()[-1] == (

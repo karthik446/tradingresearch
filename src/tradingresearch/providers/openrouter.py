@@ -24,7 +24,7 @@ from gigai_core.providers import (
 from .. import redact
 from ..records import clean_route
 from ..retry import DEFAULT, HttpError, Policy, retry_after
-from .errors import HttpFailure
+from .errors import STATUS, HttpFailure, key_rejected, not_sent
 
 API = "https://openrouter.ai/api/v1"
 UNKNOWN = "openrouter:unknown"
@@ -183,6 +183,7 @@ class OpenRouter:
         refused = [name for name in ("temperature", "top_p", "seed") if getattr(s, name) is not None]
         if refused:
             raise UnsupportedRequestField(refused)
+        not_sent("OpenRouter")
         body = self.body(request)
         if all(t.role in ("system", "user") for t in request.turns):  # a fresh exchange, not a tool-loop follow-up
             self.routes[exchange_key(request)] = []
@@ -240,8 +241,8 @@ class OpenRouter:
         t0 = time.monotonic()
         response = self._http.post("/chat/completions", json=body)
         latency_ms = int((time.monotonic() - t0) * 1000)
-        if response.status_code == 401:
-            raise AuthenticationRequired("OpenRouter rejected the key (401)")
+        if response.status_code in STATUS:
+            raise key_rejected("OpenRouter", response.status_code)
         if response.status_code != 200:
             raise OpenRouterError(response.status_code, redact.clip(response.text),
                                   retry_after(response.headers.get("Retry-After")))
@@ -287,9 +288,15 @@ class OpenRouter:
 
 
 def get(url: str, *, headers: dict[str, str] | None = None, policy: Policy = DEFAULT) -> dict:
-    """A GET of the model list, the key or the credits, under the shared retry policy."""
+    """A GET of the model list, the key or the credits, under the shared retry policy. A keyed read (`headers`) that
+    gets 401 or 403 is `KeyRejected`, never the reply body; the public model list sends no key, so it never is."""
+    if headers:
+        not_sent("OpenRouter")
+
     def once() -> dict:
         response = httpx.get(url, headers=headers, timeout=30.0)
+        if headers and response.status_code in STATUS:
+            raise key_rejected("OpenRouter", response.status_code)
         if not response.is_success:
             raise HttpError.of("OpenRouter", response)
         return response.json()
@@ -371,6 +378,7 @@ def submit_batch(api_key: str, model: str, requests: list[ModelRequest]) -> str:
     others = sorted({r.settings.model for r in requests} - {model})
     if others:
         raise ValueError(f"one model per batch ({model}); refused: {others}")
+    not_sent("OpenRouter")
     adapter = OpenRouter(api_key)
     try:
         body = {"model": model, "endpoint": BATCH_ENDPOINT,
@@ -378,8 +386,8 @@ def submit_batch(api_key: str, model: str, requests: list[ModelRequest]) -> str:
         response = adapter._http.post("/batches", json=body)
     finally:
         adapter.close()
-    if response.status_code == 401:
-        raise AuthenticationRequired("OpenRouter rejected the key (401)")
+    if response.status_code in STATUS:
+        raise key_rejected("OpenRouter", response.status_code)
     if response.status_code != 202:
         raise OpenRouterError(response.status_code, redact.clip(response.text),
                               retry_after(response.headers.get("Retry-After")))

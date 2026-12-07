@@ -7,13 +7,22 @@ HTTP error is `rejected`. A billed reply is never raised, so its cost reaches th
 ModelResult with `finish_reason="content_filter"` (`kind` names it `refused`) and a reply that is not JSON comes back
 for the caller's parser, on every provider. `code` stays the journal's error string and is the same on every provider
 (`insufficient_credits`, `rate_limited`, `http_<status>`, `model_output_not_json`), so `retry.py`, the daily run and
-the journal treat a failure the same whichever provider raised it. Only 429 and 5xx are retryable."""
+the journal treat a failure the same whichever provider raised it. Only 429 and 5xx are retryable.
+
+A refused key (401 or 403, on a model call or a free read) is `KeyRejected`: one line naming the provider, the key
+variable and the env file, never the key or the reply body. While `tr` runs a command (`watching`) each provider's
+first one is remembered, so the command ends with that line (one per refusing provider) and exit 1 even where a
+caller records the failure and goes on, and every later call to that provider in the command is refused before it is
+sent (`not_sent`); the other provider's calls still go."""
 
 from __future__ import annotations
 
-from gigai_core.providers import OutputNotJSON, ProviderError
+from collections.abc import Iterator
+from contextlib import contextmanager
 
-from .. import redact
+from gigai_core.providers import AuthenticationRequired, OutputNotJSON, ProviderError
+
+from .. import config, redact
 
 CREDIT_EXHAUSTED = "credit_exhausted"
 RATE_LIMITED = "rate_limited"
@@ -23,6 +32,8 @@ REFUSED = "refused"
 REJECTED = "rejected"  # any other HTTP error (400, 403, 404, 413...): never retried
 
 CODES = {CREDIT_EXHAUSTED: "insufficient_credits", RATE_LIMITED: "rate_limited"}
+STATUS = {401: "401 Unauthorized", 403: "403 Forbidden"}  # the statuses that mean the key was refused
+KEY_NAMES = {"OpenRouter": "OPENROUTER_API_KEY", "Anthropic": "ANTHROPIC_API_KEY"}
 
 
 def kind_of(status: int) -> str:
@@ -57,3 +68,48 @@ def kind(outcome: object) -> str | None:
     if getattr(outcome, "finish_reason", None) == "content_filter":
         return REFUSED
     return getattr(outcome, "kind", None)
+
+
+class KeyRejected(AuthenticationRequired):
+    """The provider refused the key (401 or 403). `code` stays the journal's string from before: a 401
+    `model_authentication_required`, a 403 `http_403`."""
+
+    def __init__(self, provider: str, status: int) -> None:
+        super().__init__(f"{provider} rejected {KEY_NAMES[provider]} ({STATUS[status]}). "
+                         f"Check the key in {config.env_file_shown()}.")
+        self.provider = provider
+        self.status = status
+        if status == 403:
+            self.code = f"http_{status}"
+            self.kind = REJECTED
+
+
+_seen: list[KeyRejected] | None = None  # a list while `tr` runs a command (`watching`), else None
+
+
+def key_rejected(provider: str, status: int) -> KeyRejected:
+    """The error to raise for a refused key; in a watched command each provider's first one is remembered."""
+    error = KeyRejected(provider, status)
+    if _seen is not None and all(seen.provider != provider for seen in _seen):
+        _seen.append(error)
+    return error
+
+
+def not_sent(provider: str) -> None:
+    """Refuse a call to `provider` before it is sent once that provider refused the key in this command, so nothing
+    more is asked or spent there; the other provider's calls still go."""
+    for seen in _seen or ():
+        if seen.provider == provider:
+            raise KeyRejected(seen.provider, seen.status)
+
+
+@contextmanager
+def watching() -> Iterator[list[KeyRejected]]:
+    """Remember each provider's first refused key while the block runs (one `tr` command), in the order they came;
+    the list is empty when none was."""
+    global _seen
+    _seen = []
+    try:
+        yield _seen
+    finally:
+        _seen = None
