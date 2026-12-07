@@ -32,7 +32,7 @@ def test_check_agrees_with_the_store_on_both_arms_of_a_drop_pair(tmp_path, capsy
         for (analysis_id,) in ids:
             out = checked(tmp_path, analysis_id, capsys)
             kept = len(journal.get(conn, Analysis, analysis_id).claims)
-            assert out.endswith(f"kept {kept}, rejected {rejected}\n")
+            assert f"\nkept {kept}, rejected {rejected}\nscore  " in out
             if rejected:  # c12 cites eps_diluted_CY2026Q3, an EDGAR row the drop arm never saw
                 assert "\nc12 [fact] REJECTED dropped_source" in out
                 assert "rows not shown to the model (edgar)" in out.splitlines()[1]
@@ -55,7 +55,7 @@ def test_check_keeps_a_retrieval_arms_passage_citation_and_rejects_a_chunk_not_i
     for row in rows:
         out = checked(tmp_path, row["analysis_id"], capsys)
         kept = len(journal.get(conn, Analysis, row["analysis_id"]).claims)
-        assert out.endswith(f"kept {kept}, rejected {replied - kept}\n")
+        assert f"\nkept {kept}, rejected {replied - kept}\nscore  " in out
         if row["ticker"] == "FAKEA":
             assert "\nc13 [fact] ok\n" in out and f"\n    src:  {top.chunk_id} passage\n" in out
             assert kept == replied

@@ -239,6 +239,23 @@ def test_a_refused_key_stops_the_loop_after_the_summary(market, capsys, tmp_path
     assert out.rstrip().splitlines()[-1] == summary(1, failed=1)
 
 
+def test_a_failed_days_line_masks_a_configured_key(market, capsys, monkeypatch):
+    """An error whose text carries a key (here the Alpaca secret from the env file) is printed with the key masked."""
+    market()
+    context_at = an.context_at
+
+    def leaky(conn, http, edgar, ticker, day, *rest):
+        if day == WEEK[1]:
+            raise RuntimeError("upstream said: bad secret placeholder-secret\nsecond line")
+        return context_at(conn, http, edgar, ticker, day, *rest)
+    monkeypatch.setattr(an, "context_at", leaky)
+    with pytest.raises(SystemExit):
+        main(["analyze", "AAPL", "--days", "3", "--session", "2026-11-16"])
+    out = capsys.readouterr().out
+    assert "failed 2026-11-13: upstream said: bad secret [REDACTED:alpaca_secret]\n" in out
+    assert "placeholder-secret" not in out and "second line" not in out
+
+
 # ---------- the real `tr`, through the mock market ----------
 
 HOOK = '''\

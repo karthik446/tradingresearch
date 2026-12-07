@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **`tr check` shows the stored score.** After the claim lines and `kept K, rejected R`, `tr check <id>` prints one
+  line per score record the run file stores for that analysis, read back and never re-graded: grader and version,
+  kind, the value to 3 decimals (for `claims_valid`, also `(kept/total)` when it is exactly that share of the claims),
+  for `claims_valid` the first of its stored rejection reasons in alphabetical order, otherwise the explanation, and
+  the judge (`none` for a code or human grader, the model and spans for a judge). No stored score is one line,
+  `score  none stored for this analysis`. A missing run file, a traceback before, is now the header and
+  `run file <run_id> not found, no claims or score to show`, exit 0. The claim lines are unchanged.
+
 - **Analyze the last N days.** `tr analyze TICKER --days N` analyzes the last N NYSE sessions ending at `--session`,
   oldest first, weekends and holidays skipped by the exchange calendar. The daily bars of the span (with the 300
   sessions the oldest day needs, SPY included) are fetched and stored once; each day is computed only from the bars up

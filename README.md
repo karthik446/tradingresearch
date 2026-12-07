@@ -98,7 +98,11 @@ paths are under `src/tradingresearch/`.
 - **`tr analyze`** (`analyze.py`): code builds the SOURCES table, the model writes tagged claims, each citing rows by
   `source_ids`, and `validate_claims` rejects any claim it cannot trace (ADR-001). The `claims_valid` grader (defined
   in `analyze.py`, registered in `evals.py`) is the share of claims that pass. `tr check` (`commands/check.py`)
-  prints every claim beside the source values it cites.
+  prints every claim beside the source values it cites, then the score the run file stores for that analysis, read
+  back and never re-graded, such as
+  `score  claims_valid v2  kind=code  0.727 (8/11)  first reason: number_in_text  judge: none (code grader)`.
+  A judge grader's score names its model and spans instead. With no stored score it prints
+  `score  none stored for this analysis`; with the run file gone it prints the header and one line saying so.
 
   `--days N` analyzes the last N NYSE sessions ending at `--session`, oldest first, one paid call and one run file
   per session, and `--max-usd` caps each call on its own. `tr analyze AAPL --days 3 --session 2026-11-16` analyzes
