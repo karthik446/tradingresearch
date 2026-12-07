@@ -11,7 +11,7 @@ from gigai_core import open_run
 from gigai_core.comparison import ComparisonRefused
 
 from . import alpaca, analyze as an, anthropic, experiment, journal, openrouter, sessions
-from .config import model_key, require, settings
+from .config import KeyRejected, model_key, require, settings
 from .edgar import Edgar, latest_frames
 from .records import Analysis
 
@@ -102,6 +102,10 @@ def cmd_analyze(args, cfg) -> None:
     try:
         result = an.analyze(conn, ctx, provider, model=args.model, max_usd=args.max_usd,
                             prices=prices_for(cfg, [args.model]), data_dir=cfg.data_dir, prompt_version=args.prompt)
+    except SystemExit:
+        if provider.rejected:  # the run file keeps the failed call; the one line says which key was refused
+            raise provider.rejected from None
+        raise
     finally:
         provider.close()
     a = result.analysis
@@ -167,6 +171,8 @@ def cmd_exp_run(args, cfg) -> None:
                                       prices_for(cfg, sorted({arm.model for arm in config.arms})), cfg.data_dir)
     finally:
         provider.close()
+    if provider.rejected:  # every arm's run file is written, with the failed calls; no comparison of failures
+        raise provider.rejected
     for r in results:
         failed = sum(1 for s in r.run.samples if s.outcome != "succeeded")
         scores = "  ".join(f"{g}={m:.3f} (n={n})" for g, (m, n) in experiment.means(r.run).items())
@@ -189,10 +195,10 @@ def cmd_exp_run(args, cfg) -> None:
 
 
 def cmd_usage(args, cfg) -> None:
-    if cfg.openrouter_key:
-        print(f"openrouter key usage ${openrouter.key_usage(require(cfg.openrouter_key, 'OPENROUTER_API_KEY')):.6f}")
+    key = model_key(cfg)  # the chosen provider's key, the same rule as the model calls
+    if cfg.provider == "openrouter":
+        print(f"openrouter key usage ${openrouter.key_usage(key):.6f}")
         return
-    model_key(cfg)  # neither key, or TR_PROVIDER=openrouter without its key: exits saying what to add
     print(recorded_spend(cfg.data_dir))
     print("Account balance and billed spend: console.anthropic.com (Anthropic has no balance or per-key spend "
           "endpoint for a normal API key; its usage and cost API needs an Admin key, "
@@ -259,11 +265,15 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("config", help="an experiments/*.toml file")
     p.set_defaults(func=cmd_exp_run)
 
-    p = sub.add_parser("usage", help="model-key spend so far: the OpenRouter key's total, or with only an Anthropic "
-                                     "key the spend recorded in the run files (log it before and after paid runs)")
+    p = sub.add_parser("usage", help="model-key spend so far for the chosen provider: the OpenRouter key's total, or "
+                                     "for anthropic the spend recorded in the run files (log it before and after "
+                                     "paid runs)")
     p.set_defaults(func=cmd_usage)
 
     args = parser.parse_args(argv)
     cfg = settings()
     cfg.data_dir.mkdir(parents=True, exist_ok=True)
-    args.func(args, cfg)
+    try:
+        args.func(args, cfg)
+    except KeyRejected as rejected:  # a 401/403 from any provider call or read: one line, exit 1
+        raise SystemExit(str(rejected)) from None

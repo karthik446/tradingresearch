@@ -18,8 +18,11 @@ call a model.
 - A model key: `OPENROUTER_API_KEY` or `ANTHROPIC_API_KEY`. Either one is enough. With only `ANTHROPIC_API_KEY` the
   calls go to Anthropic directly; with both, OpenRouter is used unless you set `TR_PROVIDER=anthropic`.
   `tr analyze`, `tr exp run` and `tr usage` need one; `tr sessions`, `tr bars`, `tr facts`, `tr snapshot`, `tr check`
-  and `uv run pytest` do not. With only an Anthropic key, `tr usage` prints the spend the run files record and points
-  to console.anthropic.com for the balance.
+  and `uv run pytest` do not. `tr usage` follows the same choice: with Anthropic it prints the spend the run files
+  record and points to console.anthropic.com for the balance; `TR_PROVIDER=openrouter tr usage` reads the OpenRouter
+  key. Keys that start `sk-ant-` are Anthropic keys and `sk-or-` OpenRouter keys: a key in the other slot stops the
+  command with a line saying where to move it, and a key the provider refuses (401 or 403) stops it with one line
+  naming the key to check.
 - Alpaca market data: `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` (`tr bars`, `tr snapshot`, `tr analyze`,
   `tr exp run`).
 - SEC EDGAR: `TR_SEC_USER_AGENT`, a name and email (`tr facts`, `tr snapshot`, `tr analyze`, `tr exp run`).

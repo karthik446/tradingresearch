@@ -200,11 +200,32 @@ def test_analyze_and_usage_with_only_an_anthropic_key(env, fake_api, monkeypatch
     assert len(lines) == 2
 
 
-def test_usage_with_an_openrouter_key_is_unchanged(env, monkeypatch, capsys):
-    env(f"OPENROUTER_API_KEY={FAKE_OR}", f"ANTHROPIC_API_KEY={FAKE_AN}", "TR_PROVIDER=anthropic")
+@pytest.mark.parametrize("lines, reads", [
+    ((f"OPENROUTER_API_KEY={FAKE_OR}", f"ANTHROPIC_API_KEY={FAKE_AN}"), "openrouter"),
+    ((f"OPENROUTER_API_KEY={FAKE_OR}", f"ANTHROPIC_API_KEY={FAKE_AN}", "TR_PROVIDER=anthropic"), "anthropic"),
+    ((f"OPENROUTER_API_KEY={FAKE_OR}", f"ANTHROPIC_API_KEY={FAKE_AN}", "TR_PROVIDER=openrouter"), "openrouter"),
+    ((f"OPENROUTER_API_KEY={FAKE_OR}",), "openrouter"),
+    ((f"ANTHROPIC_API_KEY={FAKE_AN}",), "anthropic"),
+])
+def test_usage_follows_the_provider(env, monkeypatch, capsys, lines, reads):
+    env(*lines)
     monkeypatch.setattr(openrouter, "key_usage", lambda key: 1.5 if key == FAKE_OR else pytest.fail("wrong key"))
+    if reads == "anthropic":
+        monkeypatch.setattr(openrouter, "key_usage", lambda key: pytest.fail("read the OpenRouter key"))
     cli.main(["usage"])
-    assert capsys.readouterr().out == "openrouter key usage $1.500000\n"
+    out = capsys.readouterr().out
+    if reads == "openrouter":
+        assert out == "openrouter key usage $1.500000\n"
+    else:
+        assert out.startswith("anthropic spend recorded by tradingresearch") and "console.anthropic.com" in out
+
+
+def test_usage_for_openrouter_with_only_an_anthropic_key_names_the_missing_key(env, monkeypatch):
+    path = env(f"ANTHROPIC_API_KEY={FAKE_AN}", "TR_PROVIDER=openrouter")
+    monkeypatch.setattr(openrouter, "key_usage", lambda key: pytest.fail("read a key"))
+    with pytest.raises(SystemExit) as stop:
+        cli.main(["usage"])
+    assert str(stop.value.code).startswith(f"TR_PROVIDER=openrouter needs OPENROUTER_API_KEY: add it to {path}.")
 
 
 def request(mode="schema"):
@@ -255,3 +276,146 @@ def test_a_rejected_key_is_an_authentication_error_without_the_key(fake_api):
     with pytest.raises(AuthenticationRequired) as failed:
         anthropic.Anthropic(FAKE_AN).invoke(request())
     assert "ANTHROPIC_API_KEY" in str(failed.value) and FAKE_AN not in str(failed.value)
+
+
+# ---------- a refused key (401/403): one line, exit 1 ----------
+
+REJECTED = {"openrouter": "OpenRouter rejected OPENROUTER_API_KEY ({status}). Check the key in {path}.",
+            "anthropic": "Anthropic rejected ANTHROPIC_API_KEY ({status}). Check the key in {path}."}
+STATUS = {401: "401 Unauthorized", 403: "403 Forbidden"}
+ONLY = {"openrouter": f"OPENROUTER_API_KEY={FAKE_OR}", "anthropic": f"ANTHROPIC_API_KEY={FAKE_AN}"}
+
+
+@pytest.fixture
+def refuse(monkeypatch):
+    """Every httpx request in this process is answered here: /models with prices, anything else with the status set
+    on the returned list's first slot (a body that echoes the key, which must never be printed). Returns the paths
+    asked, after the status slot."""
+    asked = [401]
+
+    def handle(self, request):
+        asked.append(request.url.path)
+        if request.url.path.endswith("/models"):
+            return httpx.Response(200, json={"data": [{"id": an.DEFAULT_MODEL, "pricing": {
+                "prompt": "0.000002", "completion": "0.00001"}}]})
+        echo = request.headers.get("authorization", "") + request.headers.get("x-api-key", "")
+        return httpx.Response(asked[0], json={"error": {"message": f"bad key {echo}"}})
+    monkeypatch.setattr(httpx.HTTPTransport, "handle_request", handle)
+    return asked
+
+
+@pytest.mark.parametrize("status", [401, 403])
+def test_usage_with_a_refused_openrouter_key_is_one_line(env, refuse, status):
+    path = env(ONLY["openrouter"])
+    refuse[0] = status
+    with pytest.raises(SystemExit) as stop:
+        cli.main(["usage"])
+    assert stop.value.code == REJECTED["openrouter"].format(status=STATUS[status], path=path)
+    assert refuse[1:] == ["/api/v1/key"]
+
+
+@pytest.mark.parametrize("provider", ["openrouter", "anthropic"])
+@pytest.mark.parametrize("status", [401, 403])
+def test_analyze_with_a_refused_key_records_the_call_and_stops_with_one_line(env, refuse, monkeypatch, tmp_path,
+                                                                               provider, status):
+    from gigai_core.run import open_run
+    path = env(ONLY[provider])
+    refuse[0] = status
+    monkeypatch.setattr(an, "context_tokens", lambda system, prompt: 100)
+    monkeypatch.setattr(cli, "context_for", lambda args, cfg: (journal.connect(cfg.db_path), ctx()))
+    with pytest.raises(SystemExit) as stop:
+        cli.main(["analyze", "AAPL", "--session", "2026-11-13"])
+    line = REJECTED[provider].format(status=STATUS[status], path=path)
+    assert stop.value.code == line
+    [run_file] = (tmp_path / "data" / "runs").glob("*.jsonl")
+    [sample] = open_run(run_file).samples
+    code = "http_403" if status == 403 else "model_authentication_required"
+    assert sample.outcome != "succeeded" and sample.error.code == code
+    text = run_file.read_text()
+    assert sample.error.message == line and FAKE_OR not in text and FAKE_AN not in text
+
+
+@pytest.mark.parametrize("provider", ["openrouter", "anthropic"])
+def test_exp_run_with_a_refused_key_sends_it_once_and_stops_with_one_line(env, refuse, monkeypatch, tmp_path,
+                                                                         capsys, provider):
+    import contextlib
+    from gigai_core.run import open_run
+    path = env(ONLY[provider])
+    monkeypatch.setattr(an, "context_tokens", lambda system, prompt: 100)
+    monkeypatch.setattr(cli, "alpaca_client", lambda cfg: contextlib.nullcontext())
+    monkeypatch.setattr(cli, "edgar_client", lambda cfg: None)
+    monkeypatch.setattr(an, "gather", lambda conn, http, edgar, t, s, data_dir, feed: an.Context(
+        t, s, snapshot(ticker=t, session=s), [source()], [an.Row(SRC, "close", 230.0, "USD")]))
+    with pytest.raises(SystemExit) as stop:
+        cli.main(["exp", "run", "experiments/observe.toml"])
+    assert stop.value.code == REJECTED[provider].format(status=STATUS[401], path=path)
+    assert [p for p in refuse[1:] if not p.endswith("/models")] == [
+        "/api/v1/chat/completions" if provider == "openrouter" else "/v1/messages"]
+    [run_file] = (tmp_path / "data" / "runs").glob("*.jsonl")
+    samples = open_run(run_file).samples
+    assert len(samples) == 20 and {s.error.code for s in samples} == {"model_authentication_required"}
+    assert "arm " not in capsys.readouterr().out  # no comparison of 20 failures
+
+
+TR = os.path.join(os.path.dirname(__file__), "tr_mocked_http.py")
+
+
+@pytest.mark.parametrize("provider, argv", [
+    ("openrouter", ["usage"]),
+    ("openrouter", ["analyze", "AAPL", "--session", "2026-11-13"]),
+    ("anthropic", ["analyze", "AAPL", "--session", "2026-11-13"]),
+    ("openrouter", ["exp", "run", "experiments/observe.toml"]),
+    ("anthropic", ["exp", "run", "experiments/observe.toml"]),
+])
+def test_the_real_tr_prints_one_line_on_a_401(tmp_path, provider, argv):
+    path = tmp_path / "test.env"
+    path.write_text(f"{ONLY[provider]}\n")
+    environ = {k: v for k, v in os.environ.items() if k not in ("TR_PROVIDER", "TR_ENV_FILE", "TR_DATA_DIR")}
+    environ |= {"TR_ENV_FILE": str(path), "TR_DATA_DIR": str(tmp_path / "data")}
+    done = subprocess.run([sys.executable, TR, "401", *argv], env=environ, capture_output=True, text=True, timeout=120,
+                          cwd=os.path.dirname(os.path.dirname(TR)))
+    assert done.returncode == 1
+    assert done.stderr == REJECTED[provider].format(status=STATUS[401], path=path) + "\n"
+    assert FAKE_OR not in done.stdout + done.stderr and FAKE_AN not in done.stdout + done.stderr
+
+
+# ---------- a key in the other provider's slot ----------
+
+@pytest.mark.parametrize("lines, says", [
+    (("OPENROUTER_API_KEY=sk-ant-fake-0001",), "openrouter"),  # the only key, so openrouter is chosen
+    (("OPENROUTER_API_KEY=sk-ant-fake-0001", "TR_PROVIDER=anthropic"), "openrouter"),  # Kar's case
+    (("OPENROUTER_API_KEY=sk-ant-fake-0001", "ANTHROPIC_API_KEY=", "TR_PROVIDER=anthropic"), "openrouter"),
+    (("ANTHROPIC_API_KEY=sk-or-fake-0001",), "anthropic"),
+    (("ANTHROPIC_API_KEY=sk-or-fake-0001", "TR_PROVIDER=openrouter"), "anthropic"),
+    ((f"OPENROUTER_API_KEY={FAKE_OR}", "ANTHROPIC_API_KEY=sk-or-fake-0001", "TR_PROVIDER=anthropic"), "anthropic"),
+])
+@pytest.mark.parametrize("argv", [["usage"], ["analyze", "AAPL", "--session", "2026-11-13"]])
+def test_a_key_in_the_wrong_slot_stops_before_it_is_sent(env, refuse, monkeypatch, lines, says, argv):
+    path = env(*lines)
+    monkeypatch.setattr(cli, "context_for", lambda args, cfg: pytest.fail("gathered data"))
+    with pytest.raises(SystemExit) as stop:
+        cli.main(argv)
+    expected = {
+        "openrouter": f"OPENROUTER_API_KEY holds an Anthropic key (sk-ant-...): move it to ANTHROPIC_API_KEY in {path}.",
+        "anthropic": f"ANTHROPIC_API_KEY holds an OpenRouter key (sk-or-...): move it to OPENROUTER_API_KEY in {path}.",
+    }[says]
+    assert stop.value.code == expected and refuse[1:] == []
+
+
+@pytest.mark.parametrize("lines, key", [
+    ((f"OPENROUTER_API_KEY={FAKE_OR}", f"ANTHROPIC_API_KEY={FAKE_AN}"), FAKE_OR),
+    ((f"OPENROUTER_API_KEY={FAKE_OR}", f"ANTHROPIC_API_KEY={FAKE_AN}", "TR_PROVIDER=anthropic"), FAKE_AN),
+    (("OPENROUTER_API_KEY=other-format-0001",), "other-format-0001"),
+    (("ANTHROPIC_API_KEY=other-format-0002",), "other-format-0002"),
+    ((f"OPENROUTER_API_KEY={FAKE_OR}", "ANTHROPIC_API_KEY=sk-or-fake-0001"), FAKE_OR),  # the unused slot is not read
+])
+def test_keys_with_the_right_or_another_prefix_pass(env, lines, key):
+    from tradingresearch.config import model_key
+    env(*lines)
+    assert model_key(settings()) == key
+
+
+def test_commands_without_a_model_key_ignore_a_misplaced_one(env, capsys):
+    env("OPENROUTER_API_KEY=sk-ant-fake-0001", "ANTHROPIC_API_KEY=sk-or-fake-0001")
+    cli.main(["sessions", "--session", "2026-11-13", "--count", "2"])
+    assert capsys.readouterr().out.splitlines()[-1].startswith("2026-11-13 ")

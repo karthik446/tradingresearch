@@ -13,6 +13,8 @@ from gigai_core.providers import (
     TokenUsage, UnsupportedRequestField,
 )
 
+from .config import KeyRejected
+
 API = "https://openrouter.ai/api/v1"
 FINISH = {"stop": "stop", "length": "length", "tool_calls": "tool_calls", "content_filter": "content_filter"}
 
@@ -35,6 +37,7 @@ class OpenRouter:
             headers={"Authorization": f"Bearer {api_key}", "X-Title": "tradingresearch"},
         )
         self.routes: dict[str, str] = {}  # last user turn -> the upstream that served it (Analysis.provider_route)
+        self.rejected: KeyRejected | None = None  # set by a 401/403: later calls fail without sending the key again
 
     def route_for(self, prompt: str) -> str:
         return self.routes.get(prompt, "openrouter:unknown")
@@ -48,6 +51,8 @@ class OpenRouter:
         return frozenset({"text", "json", "schema", "system", "messages"})
 
     def invoke(self, request: ModelRequest, *, cancel: threading.Event | None = None) -> ModelResult:
+        if self.rejected:
+            raise self.rejected
         s = request.settings
         refused = [name for name in ("temperature", "top_p", "seed") if getattr(s, name) is not None]
         if refused:
@@ -67,8 +72,9 @@ class OpenRouter:
         t0 = time.monotonic()
         response = self._http.post("/chat/completions", json=body)
         latency_ms = int((time.monotonic() - t0) * 1000)
-        if response.status_code == 401:
-            raise AuthenticationRequired("OpenRouter rejected the key (401)")
+        if response.status_code in (401, 403):
+            self.rejected = KeyRejected("openrouter", response.status_code)
+            raise self.rejected
         if response.status_code != 200:
             raise OpenRouterError(response.status_code, response.text[:300])
         data = response.json()
@@ -120,4 +126,6 @@ def prices(models: list[str]) -> dict[str, Price]:
 def key_usage(api_key: str) -> float:
     """All-time credits used by this key, in USD (GET /key). Read it before and after a paid step."""
     response = httpx.get(f"{API}/key", headers={"Authorization": f"Bearer {api_key}"}, timeout=30.0)
+    if response.status_code in (401, 403):
+        raise KeyRejected("openrouter", response.status_code)
     return float(response.raise_for_status().json()["data"]["usage"])

@@ -20,7 +20,7 @@ from gigai_core.providers import (
     TokenUsage, UnsupportedRequestField,
 )
 
-from .config import env_path
+from .config import KeyRejected, env_path
 
 API = "https://api.anthropic.com/v1"
 VERSION = "2026-10-21"  # the anthropic-version header (platform.claude.com/docs/en/api/versioning)
@@ -121,6 +121,7 @@ class Anthropic:
             headers={"x-api-key": api_key, "anthropic-version": VERSION, "content-type": "application/json"},
         )
         self.routes: dict[str, str] = {}  # last user turn -> the model that served it (Analysis.provider_route)
+        self.rejected: KeyRejected | None = None  # set by a 401/403: later calls fail without sending the key again
 
     def route_for(self, prompt: str) -> str:
         return self.routes.get(prompt, "anthropic:unknown")
@@ -147,6 +148,8 @@ class Anthropic:
         return body
 
     def invoke(self, request: ModelRequest, *, cancel: threading.Event | None = None) -> ModelResult:
+        if self.rejected:
+            raise self.rejected
         s = request.settings
         refused = [name for name in ("temperature", "top_p", "seed") if getattr(s, name) is not None]
         if refused:
@@ -156,9 +159,9 @@ class Anthropic:
         t0 = time.monotonic()
         response = self._http.post("/messages", json=body)
         latency_ms = int((time.monotonic() - t0) * 1000)
-        if response.status_code == 401:
-            raise AuthenticationRequired("Anthropic rejected the key (401): check ANTHROPIC_API_KEY in "
-                                         f"{env_path()}")
+        if response.status_code in (401, 403):
+            self.rejected = KeyRejected("anthropic", response.status_code)
+            raise self.rejected
         if response.status_code != 200:
             raise failure(response)
         data = response.json()

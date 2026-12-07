@@ -6,9 +6,14 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
+from gigai_core.providers import AuthenticationRequired
+
 DEFAULT_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"  # <repo>/.env: src/tradingresearch/config.py
 PROVIDERS = ("openrouter", "anthropic")  # TR_PROVIDER: who serves the model calls
 KEYS = {"openrouter": "OPENROUTER_API_KEY", "anthropic": "ANTHROPIC_API_KEY"}
+NAMES = {"openrouter": "OpenRouter", "anthropic": "Anthropic"}
+PREFIXES = {"openrouter": "sk-or-", "anthropic": "sk-ant-"}  # how each provider's keys start
+STATUS = {401: "401 Unauthorized", 403: "403 Forbidden"}
 NEEDS_KEY = ("tr analyze", "tr exp run", "tr usage")  # the commands that call a model or read model-key spend
 WITHOUT_KEY = ("tr sessions", "tr bars", "tr facts", "tr snapshot", "tr check")
 
@@ -112,15 +117,38 @@ def no_model_key() -> str:
     ])
 
 
+def misplaced(slot: str, owner: str) -> str:
+    """`slot`'s variable holds a key that starts like `owner`'s keys (the prefix only, never the value)."""
+    return (f"{KEYS[slot]} holds an {NAMES[owner]} key ({PREFIXES[owner]}...): move it to {KEYS[owner]} in "
+            f"{env_path()}.")
+
+
 def model_key(cfg: Settings) -> str:
-    """The chosen provider's key, or an exit that says which key to add and where (never a key value)."""
+    """The chosen provider's key, or an exit that says which key to add, or move, and where (never a key value).
+    Every model call and `tr usage` take their key here, so a key in the wrong slot stops before it is sent."""
+    other_provider = "openrouter" if cfg.provider == "anthropic" else "anthropic"
     key, other = ((cfg.anthropic_key, cfg.openrouter_key) if cfg.provider == "anthropic"
                   else (cfg.openrouter_key, cfg.anthropic_key))
+    if key.reveal().startswith(PREFIXES[other_provider]):
+        raise SystemExit(misplaced(cfg.provider, other_provider))
     if key:
         return key.reveal()
+    if other.reveal().startswith(PREFIXES[cfg.provider]):
+        raise SystemExit(misplaced(other_provider, cfg.provider))
     if cfg.provider == "openrouter" and not other:
         raise SystemExit(no_model_key())
-    switch = "openrouter" if cfg.provider == "anthropic" else "anthropic"
-    also = f" {KEYS[switch]} is set: set TR_PROVIDER={switch} (or unset it) to use that one." if other else ""
+    also = (f" {KEYS[other_provider]} is set: set TR_PROVIDER={other_provider} (or unset it) to use that one."
+            if other else "")
     raise SystemExit(f"TR_PROVIDER={cfg.provider} needs {KEYS[cfg.provider]}: add it to {env_path()}. "
                      f"That file is git-ignored and never committed.{also}")
+
+
+class KeyRejected(AuthenticationRequired):
+    """The provider refused the key (401 or 403). An AuthenticationRequired, so gigai-core still records the failed
+    call; `tr` prints it as one line (status only, never the response body) and exits 1."""
+
+    def __init__(self, provider: str, status: int) -> None:
+        super().__init__(f"{NAMES[provider]} rejected {KEYS[provider]} ({STATUS[status]}). "
+                         f"Check the key in {env_path()}.")
+        if status == 403:
+            self.code = "http_403"  # the recorded code a 403 had before; a 401 keeps model_authentication_required
