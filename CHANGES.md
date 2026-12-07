@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Analyze the last N days.** `tr analyze TICKER --days N` analyzes the last N NYSE sessions ending at `--session`,
+  oldest first, weekends and holidays skipped by the exchange calendar. The daily bars of the span (with the 300
+  sessions the oldest day needs, SPY included) are fetched and stored once; each day is computed only from the bars up
+  to it and gets its own paid call, run file and `--max-usd` cap. Each day prints a `day i/N SESSION` header and its
+  usual block; one summary line ends the run (`N analyses, K claims kept, R rejected, recorded spend $X`, plus
+  `, F failed`). A failed day prints `failed SESSION: reason` and the next day runs, then exit 1; a refused model key
+  stops after the summary. `--days` below 1 is one line and exit 1 before any call. Without `--days` nothing changes.
+
 - **Bars without an Alpaca key.** With no Alpaca keys in the env file, `tr bars`, `tr snapshot`, `tr screen`,
   `tr analyze` and `tr exp run` take their daily and 1-minute bars from Yahoo Finance's chart endpoint; with both keys
   nothing changes. `TR_BARS_SOURCE=alpaca` or `yahoo` chooses (a bad value stops with one line naming both);

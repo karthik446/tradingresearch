@@ -103,6 +103,11 @@ def not_sent(provider: str) -> None:
             raise KeyRejected(seen.provider, seen.status)
 
 
+def refused() -> bool:
+    """Whether a provider refused a key so far in this command: a loop of paid calls stops there."""
+    return bool(_seen)
+
+
 @contextmanager
 def watching() -> Iterator[list[KeyRejected]]:
     """Remember each provider's first refused key while the block runs (one `tr` command), in the order they came;

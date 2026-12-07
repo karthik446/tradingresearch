@@ -1,5 +1,6 @@
-usage: tr analyze [-h] [--session SESSION] [--prompt PROMPT] [--model MODEL]
-                  [--arm {main,teacher}] [--teacher MODEL] [--max-usd MAX_USD]
+usage: tr analyze [-h] [--session SESSION] [--days DAYS] [--prompt PROMPT]
+                  [--model MODEL] [--arm {main,teacher}] [--teacher MODEL]
+                  [--max-usd MAX_USD]
                   ticker
 
 positional arguments:
@@ -7,7 +8,12 @@ positional arguments:
 
 options:
   -h, --help            show this help message and exit
-  --session SESSION
+  --session SESSION     the session to analyze, or with --days the last
+                        session of the span (default: the last completed NYSE
+                        session)
+  --days DAYS           how many sessions to analyze: the last N ending at
+                        --session, oldest first, one paid call each (default
+                        1)
   --prompt PROMPT       prompt version: prompts/<version>.txt (default
                         analyze-1; the teacher arm: analyze-3 with the
                         headlines withheld)
@@ -17,4 +23,5 @@ options:
                         endpoint: deepseek/deepseek-v4-pro,
                         qwen/qwen3-235b-a22b-2507,
                         qwen/qwen3-next-80b-a3b-instruct
-  --max-usd MAX_USD
+  --max-usd MAX_USD     cost cap in USD for each model call; with --days each
+                        session's call has its own cap (default 0.25)

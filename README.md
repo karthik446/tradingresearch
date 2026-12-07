@@ -99,6 +99,18 @@ paths are under `src/tradingresearch/`.
   `source_ids`, and `validate_claims` rejects any claim it cannot trace (ADR-001). The `claims_valid` grader (defined
   in `analyze.py`, registered in `evals.py`) is the share of claims that pass. `tr check` (`commands/check.py`)
   prints every claim beside the source values it cites.
+
+  `--days N` analyzes the last N NYSE sessions ending at `--session`, oldest first, one paid call and one run file
+  per session, and `--max-usd` caps each call on its own. `tr analyze AAPL --days 3 --session 2026-11-16` analyzes
+  2026-11-12, 2026-11-13 and 2026-11-16 (the weekend is skipped), printing `day 1/3 2026-11-12` and that day's
+  usual block, then the next two, then one line such as
+  `3 analyses, 3 claims kept, 3 rejected, recorded spend $0.0568`. The daily bars of the whole span are fetched once,
+  from 300 sessions before the oldest day, and each day is computed only from bars up to that day. A day that fails
+  prints `failed SESSION: reason`, the next day still runs, the line ends `, 1 failed` and the exit code is 1; a
+  refused model key stops the loop after that line. Each day equals `tr analyze` for that session alone on the same
+  stored bars. Against a fresh journal a later day's values can differ around the 11th significant digit, because its
+  stored history starts earlier and EMA, RSI and ATR carry it. Its source ids and input hash differ for the same
+  reason. This is not look-ahead.
 - **`tr thesis` / `tr open`** (`thesis.py`, `commands/thesis.py`): one stored analysis becomes 0-3 theses (one per
   horizon) or no-trade rows, each checked against the thesis rules and the stop floor before it is written. `tr
   open` lists theses whose last event is PROPOSED or OPEN.

@@ -416,13 +416,27 @@ class Result:
     trace_path: str
 
 
+LOOKBACK = 300  # sessions of daily bars before a day: sma_200 plus SPY's 252-session volatility median
+
+
 def gather(conn, http, edgar: Edgar, ticker: str, session: date, cache_dir, feed: str) -> Context:
     """The context of one ticker-day; feed `yahoo` fetches from Yahoo Finance (`http` is then yahoo.client())."""
+    fetch_daily(conn, http, ticker, sessions.recent(LOOKBACK, session)[0], session, feed)
+    return context_at(conn, http, edgar, ticker, session, cache_dir, feed)
+
+
+def fetch_daily(conn, http, ticker: str, start: date, end: date, feed: str) -> None:
+    """Fetch the daily bars of `ticker` and SPY over [start, end] in one call to the source, and store them."""
     source = yahoo if feed == yahoo.FEED else alpaca
-    start = sessions.recent(300, session)[0]  # 300 sessions: sma_200 plus SPY's 252-session volatility median
-    frame = source.daily_bars(http, [ticker, "SPY"], start, session, feed=feed, adjustment="split")
+    frame = source.daily_bars(http, [ticker, "SPY"], start, end, feed=feed, adjustment="split")
     for symbol in (ticker, "SPY"):
         alpaca.store_daily(conn, frame[frame["ticker"] == symbol], feed=feed, adjustment="split")
+
+
+def context_at(conn, http, edgar: Edgar, ticker: str, session: date, cache_dir, feed: str) -> Context:
+    """The context of one ticker-day from the stored daily bars up to and including `session` (no later bar is read,
+    SPY's included), that day's 1-minute bars and the facts filed by then; `fetch_daily` stores the bars first."""
+    source = yahoo if feed == yahoo.FEED else alpaca
     bars = alpaca.load_daily(conn, ticker, session, feed=feed)
     spy = alpaca.load_daily(conn, "SPY", session, feed=feed)
     if bars.empty or bars["session"].iloc[-1].date() != session:
