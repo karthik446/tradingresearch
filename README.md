@@ -82,3 +82,11 @@ run it is stored as an analysis with its claims rejected. The spend is the sum o
 that succeeded. Each day equals a single-day `tr analyze --session` run on the same stored bars. Against a fresh
 journal a later day's values can differ around the 11th significant digit, because its stored history starts earlier
 and EMA, RSI and ATR carry it. Its source ids and input hash differ for the same reason. This is not look-ahead.
+
+## Checking an analysis
+
+`tr check <analysis_id>` prints every claim the model wrote, kept or rejected, beside the source values it cites,
+then one line per grader score the run file stores for that reply, read back and never re-graded, for example
+`score  claims_valid v2  kind=code  0.500 (1/2)  first reason: number_in_text  judge: none (code grader)`.
+With no stored score it says `score  none stored for this analysis`; with the run file gone it prints the header
+and `run file <run_id> not found, no claims or score to show`.

@@ -198,17 +198,24 @@ def source_table(prompt: str) -> dict[str, tuple[str, str, str]]:
 
 
 def cmd_check(args, cfg) -> None:
-    """Every claim the model wrote, kept or rejected, beside the source values it cites."""
+    """Every claim the model wrote, kept or rejected, beside the source values it cites, then the grader scores the
+    run file stores for that reply (read back, never re-graded)."""
     conn = journal.connect(cfg.db_path)
     a = journal.get(conn, Analysis, args.analysis_id)
-    run = open_run(cfg.data_dir / "runs" / f"{a.run_id}.jsonl")
+    header = (f"{a.analysis_id}  {a.ticker} {a.session}  prompt={a.prompt_version}  run={a.run_id}  "
+              f"trace={a.sample_trace_id}")
+    run_path = cfg.data_dir / "runs" / f"{a.run_id}.jsonl"
+    if not run_path.exists():
+        print(header)
+        print(f"run file {a.run_id} not found, no claims or score to show")
+        return
+    run = open_run(run_path)
     sample = next(s for s in run.samples if s.trace_id == a.sample_trace_id)
     item = run.items[sample.item_id]
     table = source_table(item.prompt)
     _, rejected = an.validate_claims(sample.output_parsed, item.expected["values"], "an_check")
     why = {r.claim: f"REJECTED {r.reason}: {r.detail}" for r in rejected}
-    print(f"{a.analysis_id}  {a.ticker} {a.session}  prompt={a.prompt_version}  run={a.run_id}  "
-          f"trace={a.sample_trace_id}")
+    print(header)
     for raw in (sample.output_parsed or {}).get("claims", []):
         value = "" if raw.get("value") is None else f"  value={an.plain(raw['value'])} {raw.get('unit') or ''}"
         print(f"{raw.get('id')} [{raw.get('tag')}] {why.get(raw.get('id'), 'ok')}")
@@ -219,6 +226,30 @@ def cmd_check(args, cfg) -> None:
         if raw.get("derived_from"):
             print(f"    from: {', '.join(raw['derived_from'])} ({raw.get('steps')})")
     print(f"kept {len(a.claims)}, rejected {len(rejected)}")
+    total = len((sample.output_parsed or {}).get("claims", []))
+    scores = [s for s in run.scores if s.trace_id == a.sample_trace_id]
+    for s in scores:
+        print(score_line(s, total))
+    if not scores:
+        print("score  none stored for this analysis")
+
+
+def score_line(s, total: int) -> str:
+    """One stored ScoreRecord as one line; `total` is the number of claims in the stored reply. Only the claims_valid
+    code grader's value is a share of those claims and its explanation a list of reasons, so only it gets a
+    (kept/total) fraction and a first reason."""
+    claims_valid = s.grader_id == an.ClaimsValid.id and s.kind == "code"
+    value = f"{s.value:.3f}"
+    kept = round(s.value * total)
+    if claims_valid and total and abs(kept / total - s.value) <= 1e-9:
+        value += f" ({kept}/{total})"
+    parts = ["score", f"{s.grader_id} v{s.grader_version}", f"kind={s.kind}", value]
+    if s.explanation:
+        parts.append(f"first reason: {s.explanation.split(',')[0].strip()}" if claims_valid
+                     else f"explanation: {s.explanation}")
+    parts.append(f"judge: model={s.judge_model} spans={','.join(s.judge_span_ids)}" if s.kind == "model"
+                 else f"judge: none ({s.kind} grader)")
+    return "  ".join(parts)
 
 
 def cmd_exp_run(args, cfg) -> None:
