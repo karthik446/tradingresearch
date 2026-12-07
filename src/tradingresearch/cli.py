@@ -4,14 +4,15 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from datetime import UTC, date, datetime
 from pathlib import Path
 
 from gigai_core import open_run
 from gigai_core.comparison import ComparisonRefused
 
-from . import alpaca, analyze as an, anthropic, experiment, journal, openrouter, sessions
-from .config import KeyRejected, model_key, require, settings
+from . import alpaca, analyze as an, anthropic, experiment, journal, openrouter, sessions, yahoo
+from .config import KeyRejected, alpaca_keys, model_key, require, settings
 from .edgar import Edgar, latest_frames
 from .records import Analysis
 
@@ -27,8 +28,14 @@ def edgar_client(cfg) -> Edgar:
     return Edgar(require(cfg.sec_user_agent, "TR_SEC_USER_AGENT"), cfg.data_dir / "edgar")
 
 
-def alpaca_client(cfg):
-    return alpaca.client(require(cfg.alpaca_key_id, "APCA_API_KEY_ID"), require(cfg.alpaca_secret, "APCA_API_SECRET_KEY"))
+def bars_client(cfg):
+    """The HTTP client for cfg.bars_source: Yahoo needs no key, Alpaca both of its keys."""
+    return yahoo.client() if cfg.bars_source == "yahoo" else alpaca.client(*alpaca_keys(cfg))
+
+
+def source_note(cfg) -> str:
+    """The header-line token that says Yahoo served the bars; Alpaca output keeps its existing lines."""
+    return "  source yahoo" if cfg.bars_source == "yahoo" else ""
 
 
 def make_provider(cfg, models: list[str]):
@@ -61,12 +68,12 @@ def cmd_bars(args, cfg) -> None:
     end = session_arg(args.session)
     start = sessions.recent(args.sessions, end)[0]
     conn = journal.connect(cfg.db_path)
-    with alpaca_client(cfg) as http:
-        frame = alpaca.daily_bars(http, args.tickers, start, end, feed=cfg.feed)
+    with bars_client(cfg) as http:
+        frame = an.bars_api(cfg.bars_source).daily_bars(http, args.tickers, start, end, feed=cfg.feed)
     for ticker in args.tickers:
         rows = frame[frame["ticker"] == ticker]
         alpaca.store_daily(conn, rows, feed=cfg.feed, adjustment="split")
-        print(f"{ticker}: {len(rows)} daily bars {start}..{end} feed={cfg.feed}")
+        print(f"{ticker}: {len(rows)} daily bars {start}..{end} feed={cfg.feed}{source_note(cfg)}")
     print(frame.groupby("ticker").tail(2).to_string(index=False))
 
 
@@ -82,13 +89,15 @@ def cmd_facts(args, cfg) -> None:
 def context_for(args, cfg):
     day = session_arg(args.session)
     conn = journal.connect(cfg.db_path)
-    with alpaca_client(cfg) as http:
-        ctx = an.gather(conn, http, edgar_client(cfg), args.ticker, day, cfg.data_dir, cfg.feed)
+    with bars_client(cfg) as http:
+        ctx = an.gather(conn, http, edgar_client(cfg), args.ticker, day, cfg.data_dir, cfg.feed, cfg.bars_source)
     return conn, ctx
 
 
 def cmd_snapshot(args, cfg) -> None:
     _, ctx = context_for(args, cfg)
+    if source_note(cfg):  # stderr, so the JSON on stdout still pipes
+        print(f"{ctx.ticker} {ctx.session}{source_note(cfg)}", file=sys.stderr)
     if args.prompt:
         print(an.render(ctx))
         print(f"\ncontext_tokens={an.context_tokens(an.system_prompt(an.DEFAULT_PROMPT), an.render(ctx))}")
@@ -110,7 +119,7 @@ def cmd_analyze(args, cfg) -> None:
         provider.close()
     a = result.analysis
     print(f"analysis {a.analysis_id}  {a.ticker} {a.session}  prompt={a.prompt_version}  model={a.model}  "
-          f"route={a.provider_route}")
+          f"route={a.provider_route}{source_note(cfg)}")
     print(f"context_tokens={a.context_tokens}  input_hash={a.input_hash[:19]}…  spent=${result.spent_usd:.4f}")
     print(f"run={result.run_path}")
     for c in a.claims:
@@ -160,9 +169,9 @@ def cmd_exp_run(args, cfg) -> None:
     config = experiment.load(Path(args.config))
     provider = make_provider(cfg, sorted({arm.model for arm in config.arms}))
     conn = journal.connect(cfg.db_path)
-    with alpaca_client(cfg) as http:
+    with bars_client(cfg) as http:
         edgar = edgar_client(cfg)
-        contexts = [an.gather(conn, http, edgar, t, s, cfg.data_dir, cfg.feed)
+        contexts = [an.gather(conn, http, edgar, t, s, cfg.data_dir, cfg.feed, cfg.bars_source)
                     for s in config.sessions for t in config.tickers]
     print(f"experiment {config.name}: {len(contexts)} ticker-days x {len(config.arms)} arm(s), "
           f"graders {', '.join(config.graders)}, cap ${config.max_usd_per_arm:.2f}/arm")
@@ -227,7 +236,7 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("--count", type=int, default=5)
     p.set_defaults(func=cmd_sessions)
 
-    p = sub.add_parser("bars", help="fetch and store daily bars")
+    p = sub.add_parser("bars", help="fetch and store daily bars (Yahoo Finance, or Alpaca when both keys are set)")
     p.add_argument("tickers", nargs="+")
     p.add_argument("--session")
     p.add_argument("--sessions", type=int, default=300)
@@ -277,3 +286,5 @@ def main(argv: list[str] | None = None) -> None:
         args.func(args, cfg)
     except KeyRejected as rejected:  # a 401/403 from any provider call or read: one line, exit 1
         raise SystemExit(str(rejected)) from None
+    except yahoo.YahooError as error:  # 429, 5xx, no data, no connection, bad JSON: one line naming Yahoo, exit 1
+        raise SystemExit(str(error)) from None

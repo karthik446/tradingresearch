@@ -13,9 +13,11 @@ PROVIDERS = ("openrouter", "anthropic")  # TR_PROVIDER: who serves the model cal
 KEYS = {"openrouter": "OPENROUTER_API_KEY", "anthropic": "ANTHROPIC_API_KEY"}
 NAMES = {"openrouter": "OpenRouter", "anthropic": "Anthropic"}
 PREFIXES = {"openrouter": "sk-or-", "anthropic": "sk-ant-"}  # how each provider's keys start
+BARS_SOURCES = ("alpaca", "yahoo")  # TR_BARS_SOURCE: who serves the market data
+FEEDS = ("sip", "iex")  # TR_FEED: Alpaca's feed; Yahoo bars always record feed "yahoo"
 STATUS = {401: "401 Unauthorized", 403: "403 Forbidden"}
 NEEDS_KEY = ("tr analyze", "tr exp run", "tr usage")  # the commands that call a model or read model-key spend
-WITHOUT_KEY = ("tr sessions", "tr bars", "tr facts", "tr snapshot", "tr check")
+WITHOUT_KEY = ("tr sessions", "tr bars", "tr facts", "tr snapshot", "tr check")  # bars need no key either: Yahoo
 
 
 class Secret:
@@ -60,9 +62,10 @@ class Settings:
     alpaca_secret: Secret
     openrouter_key: Secret
     sec_user_agent: str
-    feed: str  # "sip" (default) or "iex", the one-flag fallback
+    feed: str  # "sip" (default) or "iex", the one-flag fallback; "yahoo" when Yahoo serves the bars
     provider: str = "openrouter"  # TR_PROVIDER, or the only model key in the env file
     anthropic_key: Secret = Secret("")
+    bars_source: str = "alpaca"  # TR_BARS_SOURCE, or alpaca when both Alpaca keys are set, else yahoo
 
     @property
     def db_path(self) -> Path:
@@ -81,16 +84,39 @@ def settings() -> Settings:
         "anthropic" if file.get("ANTHROPIC_API_KEY") and not file.get("OPENROUTER_API_KEY") else "openrouter")
     if provider not in PROVIDERS:
         raise SystemExit(f"TR_PROVIDER must be one of {', '.join(PROVIDERS)}, not {provider!r}")
+    source = bars_source(plain("TR_BARS_SOURCE"), file)
+    feed = plain("TR_FEED", "sip")
+    if feed not in FEEDS:
+        raise SystemExit(f"TR_FEED must be sip or iex, not {feed!r} (TR_BARS_SOURCE=yahoo picks Yahoo)")
     return Settings(
         data_dir=Path(plain("TR_DATA_DIR", "data")),
         alpaca_key_id=Secret(file.get("APCA_API_KEY_ID", "")),
         alpaca_secret=Secret(file.get("APCA_API_SECRET_KEY", "")),
         openrouter_key=Secret(file.get("OPENROUTER_API_KEY", "")),
         sec_user_agent=plain("TR_SEC_USER_AGENT"),
-        feed=plain("TR_FEED", "sip"),
+        feed="yahoo" if source == "yahoo" else feed,
         provider=provider,
         anthropic_key=Secret(file.get("ANTHROPIC_API_KEY", "")),
+        bars_source=source,
     )
+
+
+def bars_source(chosen: str, file: dict[str, str]) -> str:
+    """TR_BARS_SOURCE when set; otherwise alpaca when the env file holds both Alpaca keys, else yahoo (no key)."""
+    if chosen:
+        if chosen not in BARS_SOURCES:
+            raise SystemExit(f"TR_BARS_SOURCE must be alpaca or yahoo, not {chosen!r}")
+        return chosen
+    return "alpaca" if file.get("APCA_API_KEY_ID") and file.get("APCA_API_SECRET_KEY") else "yahoo"
+
+
+def alpaca_keys(cfg: Settings) -> tuple[str, str]:
+    """Both Alpaca keys, or an exit that names the missing one and the keyless choice (never a key value)."""
+    for value, name in ((cfg.alpaca_key_id, "APCA_API_KEY_ID"), (cfg.alpaca_secret, "APCA_API_SECRET_KEY")):
+        if not value:
+            raise SystemExit(f"{name} is not set: add it to {env_path()}, or set TR_BARS_SOURCE=yahoo for bars "
+                             "with no key (see the README, Prerequisites)")
+    return cfg.alpaca_key_id.reveal(), cfg.alpaca_secret.reveal()
 
 
 def require(value: Secret | str, name: str) -> str:

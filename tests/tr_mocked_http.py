@@ -38,8 +38,8 @@ def ctx(ticker: str, session: date) -> an.Context:
 
 httpx.HTTPTransport.handle_request = lambda self, request: answer(request)
 an.context_tokens = lambda system, prompt: 100  # the tokenizer would download
-an.gather = lambda conn, http, edgar, ticker, session, data_dir, feed: ctx(ticker, session)
+an.gather = lambda conn, http, edgar, ticker, session, data_dir, feed, source: ctx(ticker, session)
 cli.context_for = lambda args, cfg: (journal.connect(cfg.db_path), ctx(args.ticker, cli.session_arg(args.session)))
-cli.alpaca_client = lambda cfg: contextlib.nullcontext()
+cli.bars_client = lambda cfg: contextlib.nullcontext()
 cli.edgar_client = lambda cfg: None
 cli.main(sys.argv[2:])

@@ -9,7 +9,7 @@ from gigai_core import CoreModel
 from gigai_core.records import Prereg
 from pydantic import AwareDatetime, model_validator
 
-Feed = Literal["sip", "iex"]
+Feed = Literal["sip", "iex", "yahoo"]  # Alpaca's two feeds, or Yahoo Finance
 Horizon = Literal["day", "short", "swing"]
 Direction = Literal["long", "short"]
 ClaimTag = Literal["fact", "inference", "opinion"]
@@ -39,7 +39,7 @@ class SourceRef(CoreModel):
     @model_validator(mode="after")
     def _feed_for_bars(self) -> Self:
         if self.kind.startswith("bars_") and self.feed is None:
-            raise ValueError(f"{self.kind} source needs a feed (sip or iex)")
+            raise ValueError(f"{self.kind} source needs a feed (sip, iex or yahoo)")
         return self
 
 

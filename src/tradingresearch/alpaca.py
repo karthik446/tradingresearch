@@ -76,10 +76,13 @@ def daily_bars(
 
 
 def store_daily(conn: sqlite3.Connection, frame: pd.DataFrame, *, feed: str, adjustment: str) -> int:
-    """Upsert into bars_daily. Bars are not append-only: a re-fetch may correct a bar (SPIKE §2.2)."""
+    """Upsert into bars_daily. Bars are not append-only: a re-fetch may correct a bar (SPIKE §2.2).
+
+    n and vw are stored as NULL when the source has none (Yahoo); Alpaca bars always carry both."""
     fetched_at = datetime.now(UTC).isoformat()
     rows = [
-        (r.ticker, r.session.isoformat(), r.o, r.h, r.l, r.c, int(r.v), int(r.n), r.vw, feed, adjustment, fetched_at)
+        (r.ticker, r.session.isoformat(), r.o, r.h, r.l, r.c, int(r.v), None if pd.isna(r.n) else int(r.n),
+         None if pd.isna(r.vw) else r.vw, feed, adjustment, fetched_at)
         for r in frame.itertuples()
     ]
     with conn:

@@ -15,7 +15,7 @@ from gigai_core.score import Score
 from pydantic import ValidationError
 from tokenizers import Tokenizer
 
-from . import alpaca, indicators, sessions
+from . import alpaca, indicators, sessions, yahoo
 from .edgar import Edgar, fact_source, latest_frames
 from .hashing import digest, new_id
 from .records import Analysis, Claim, IndicatorSnapshot, SourceRef
@@ -307,17 +307,25 @@ class Result:
     trace_path: str
 
 
-def gather(conn, http, edgar: Edgar, ticker: str, session: date, cache_dir, feed: str) -> Context:
+def bars_api(source: str):
+    """The module that fetches bars for `source` (Settings.bars_source, the setting the HTTP client is built from):
+    yahoo for "yahoo", alpaca for "alpaca". Both take the same calls; storing and loading daily bars stay in alpaca
+    (one bars_daily table, keyed by feed)."""
+    return yahoo if source == "yahoo" else alpaca
+
+
+def gather(conn, http, edgar: Edgar, ticker: str, session: date, cache_dir, feed: str, source: str) -> Context:
     start = sessions.recent(300, session)[0]  # 300 sessions: sma_200 plus SPY's 252-session volatility median
-    frame = alpaca.daily_bars(http, [ticker, "SPY"], start, session, feed=feed, adjustment="split")
+    api = bars_api(source)
+    frame = api.daily_bars(http, [ticker, "SPY"], start, session, feed=feed, adjustment="split")
     for symbol in (ticker, "SPY"):
         alpaca.store_daily(conn, frame[frame["ticker"] == symbol], feed=feed, adjustment="split")
     bars = alpaca.load_daily(conn, ticker, session, feed=feed)
     spy = alpaca.load_daily(conn, "SPY", session, feed=feed)
     if bars.empty or bars["session"].iloc[-1].date() != session:
         raise SystemExit(f"no {feed} daily bar for {ticker} on {session}")
-    minutes = alpaca.minute_bars(http, cache_dir / "bars_1m", ticker, session, feed=feed)
-    bars_src = alpaca.bars_source(bars, ticker=ticker, feed=feed, adjustment="split")
+    minutes = api.minute_bars(http, cache_dir / "bars_1m", ticker, session, feed=feed)
+    bars_src = api.bars_source(bars, ticker=ticker, feed=feed, adjustment="split")
     snapshot = build_snapshot(ticker, bars, spy, minutes, bars_src.source_id)
     s_sources, s_rows = snapshot_rows(snapshot)
     e_sources, e_rows = edgar_rows(edgar, ticker, session)

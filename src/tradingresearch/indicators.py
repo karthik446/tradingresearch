@@ -66,8 +66,14 @@ def atr(bars: pd.DataFrame, n: int = 14) -> pd.Series:
 
 
 def vwap_session(minutes: pd.DataFrame) -> float:
-    """Σ(vw·v)/Σv over the regular-session 1-minute bars, using each bar's own vw."""
-    return float((minutes["vw"] * minutes["v"]).sum() / minutes["v"].sum())
+    """Σ(p·v)/Σv over the regular-session 1-minute bars, p = each bar's own vw.
+
+    A bar with no vw (Yahoo has none) uses its typical price (h+l+c)/3, so with Yahoo bars this is an
+    approximation of the session VWAP, not the exchange's, and differs by source."""
+    price = minutes["vw"]
+    if price.isna().any():
+        price = price.fillna((minutes["h"] + minutes["l"] + minutes["c"]) / 3)
+    return float((price * minutes["v"]).sum() / minutes["v"].sum())
 
 
 def snapshot_values(bars: pd.DataFrame, minutes: pd.DataFrame | None = None) -> dict[str, float]:

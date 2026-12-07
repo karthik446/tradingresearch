@@ -342,9 +342,9 @@ def test_exp_run_with_a_refused_key_sends_it_once_and_stops_with_one_line(env, r
     from gigai_core.run import open_run
     path = env(ONLY[provider])
     monkeypatch.setattr(an, "context_tokens", lambda system, prompt: 100)
-    monkeypatch.setattr(cli, "alpaca_client", lambda cfg: contextlib.nullcontext())
+    monkeypatch.setattr(cli, "bars_client", lambda cfg: contextlib.nullcontext())
     monkeypatch.setattr(cli, "edgar_client", lambda cfg: None)
-    monkeypatch.setattr(an, "gather", lambda conn, http, edgar, t, s, data_dir, feed: an.Context(
+    monkeypatch.setattr(an, "gather", lambda conn, http, edgar, t, s, data_dir, feed, bars_source: an.Context(
         t, s, snapshot(ticker=t, session=s), [source()], [an.Row(SRC, "close", 230.0, "USD")]))
     with pytest.raises(SystemExit) as stop:
         cli.main(["exp", "run", "experiments/observe.toml"])
