@@ -6,7 +6,11 @@ import os
 from dataclasses import dataclass
 from pathlib import Path
 
-DEFAULT_ENV_FILE = Path("~/.config/tradingresearch/verify.env")
+DEFAULT_ENV_FILE = Path(__file__).resolve().parents[2] / ".env"  # <repo>/.env: src/tradingresearch/config.py
+PROVIDERS = ("openrouter", "anthropic")  # TR_PROVIDER: who serves the model calls
+KEYS = {"openrouter": "OPENROUTER_API_KEY", "anthropic": "ANTHROPIC_API_KEY"}
+NEEDS_KEY = ("tr analyze", "tr exp run", "tr usage")  # the commands that call a model or read model-key spend
+WITHOUT_KEY = ("tr sessions", "tr bars", "tr facts", "tr snapshot", "tr check")
 
 
 class Secret:
@@ -52,6 +56,8 @@ class Settings:
     openrouter_key: Secret
     sec_user_agent: str
     feed: str  # "sip" (default) or "iex", the one-flag fallback
+    provider: str = "openrouter"  # TR_PROVIDER, or the only model key in the env file
+    anthropic_key: Secret = Secret("")
 
     @property
     def db_path(self) -> Path:
@@ -66,6 +72,10 @@ def settings() -> Settings:
     def plain(name: str, default: str = "") -> str:
         return os.environ.get(name) or file.get(name, default)
 
+    provider = plain("TR_PROVIDER") or (
+        "anthropic" if file.get("ANTHROPIC_API_KEY") and not file.get("OPENROUTER_API_KEY") else "openrouter")
+    if provider not in PROVIDERS:
+        raise SystemExit(f"TR_PROVIDER must be one of {', '.join(PROVIDERS)}, not {provider!r}")
     return Settings(
         data_dir=Path(plain("TR_DATA_DIR", "data")),
         alpaca_key_id=Secret(file.get("APCA_API_KEY_ID", "")),
@@ -73,6 +83,8 @@ def settings() -> Settings:
         openrouter_key=Secret(file.get("OPENROUTER_API_KEY", "")),
         sec_user_agent=plain("TR_SEC_USER_AGENT"),
         feed=plain("TR_FEED", "sip"),
+        provider=provider,
+        anthropic_key=Secret(file.get("ANTHROPIC_API_KEY", "")),
     )
 
 
@@ -82,3 +94,33 @@ def require(value: Secret | str, name: str) -> str:
         raise SystemExit(f"{name} is not set: add it to {os.environ.get('TR_ENV_FILE', DEFAULT_ENV_FILE)} "
                          "(see the README, Prerequisites)")
     return value.reveal() if isinstance(value, Secret) else value
+
+
+def env_path() -> Path:
+    """The env file the keys are read from: TR_ENV_FILE, else <repo>/.env."""
+    return Path(os.environ.get("TR_ENV_FILE", DEFAULT_ENV_FILE))
+
+
+def no_model_key() -> str:
+    """What to do when the env file holds neither model key."""
+    return "\n".join([
+        f"No model API key found. Add OPENROUTER_API_KEY or ANTHROPIC_API_KEY to {env_path()}. "
+        "That file is git-ignored and never committed.",
+        f"Needs a key: {', '.join(NEEDS_KEY)}.",
+        f"Works without one: {', '.join(WITHOUT_KEY)}, and pytest (no key needed).",
+        "Either key is enough. Use TR_PROVIDER=anthropic or openrouter to choose when you have both.",
+    ])
+
+
+def model_key(cfg: Settings) -> str:
+    """The chosen provider's key, or an exit that says which key to add and where (never a key value)."""
+    key, other = ((cfg.anthropic_key, cfg.openrouter_key) if cfg.provider == "anthropic"
+                  else (cfg.openrouter_key, cfg.anthropic_key))
+    if key:
+        return key.reveal()
+    if cfg.provider == "openrouter" and not other:
+        raise SystemExit(no_model_key())
+    switch = "openrouter" if cfg.provider == "anthropic" else "anthropic"
+    also = f" {KEYS[switch]} is set: set TR_PROVIDER={switch} (or unset it) to use that one." if other else ""
+    raise SystemExit(f"TR_PROVIDER={cfg.provider} needs {KEYS[cfg.provider]}: add it to {env_path()}. "
+                     f"That file is git-ignored and never committed.{also}")

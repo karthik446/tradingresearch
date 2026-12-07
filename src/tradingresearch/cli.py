@@ -10,8 +10,8 @@ from pathlib import Path
 from gigai_core import open_run
 from gigai_core.comparison import ComparisonRefused
 
-from . import alpaca, analyze as an, experiment, journal, openrouter, sessions
-from .config import require, settings
+from . import alpaca, analyze as an, anthropic, experiment, journal, openrouter, sessions
+from .config import model_key, require, settings
 from .edgar import Edgar, latest_frames
 from .records import Analysis
 
@@ -29,6 +29,25 @@ def edgar_client(cfg) -> Edgar:
 
 def alpaca_client(cfg):
     return alpaca.client(require(cfg.alpaca_key_id, "APCA_API_KEY_ID"), require(cfg.alpaca_secret, "APCA_API_SECRET_KEY"))
+
+
+def make_provider(cfg, models: list[str]):
+    """The model adapter for `cfg.provider`, built with that provider's key only. A missing key, or a model the
+    provider cannot serve, exits here: before any data fetch or call."""
+    key = model_key(cfg)
+    if cfg.provider == "anthropic":
+        try:
+            for model in models:
+                anthropic.wire_model(model, openrouter_key_set=bool(cfg.openrouter_key))
+        except anthropic.WrongProvider as error:
+            raise SystemExit(str(error)) from error
+        return anthropic.Anthropic(key)
+    return openrouter.OpenRouter(key)
+
+
+def prices_for(cfg, models: list[str]) -> dict:
+    """Per-token prices from the chosen provider: OpenRouter's public model list, or Anthropic's table."""
+    return (anthropic.prices if cfg.provider == "anthropic" else openrouter.prices)(models)
 
 
 def cmd_sessions(args, cfg) -> None:
@@ -78,12 +97,11 @@ def cmd_snapshot(args, cfg) -> None:
 
 
 def cmd_analyze(args, cfg) -> None:
-    key = require(cfg.openrouter_key, "OPENROUTER_API_KEY")
+    provider = make_provider(cfg, [args.model])
     conn, ctx = context_for(args, cfg)
-    provider = openrouter.OpenRouter(key)
     try:
         result = an.analyze(conn, ctx, provider, model=args.model, max_usd=args.max_usd,
-                            prices=openrouter.prices([args.model]), data_dir=cfg.data_dir, prompt_version=args.prompt)
+                            prices=prices_for(cfg, [args.model]), data_dir=cfg.data_dir, prompt_version=args.prompt)
     finally:
         provider.close()
     a = result.analysis
@@ -136,7 +154,7 @@ def cmd_check(args, cfg) -> None:
 
 def cmd_exp_run(args, cfg) -> None:
     config = experiment.load(Path(args.config))
-    key = require(cfg.openrouter_key, "OPENROUTER_API_KEY")
+    provider = make_provider(cfg, sorted({arm.model for arm in config.arms}))
     conn = journal.connect(cfg.db_path)
     with alpaca_client(cfg) as http:
         edgar = edgar_client(cfg)
@@ -144,10 +162,9 @@ def cmd_exp_run(args, cfg) -> None:
                     for s in config.sessions for t in config.tickers]
     print(f"experiment {config.name}: {len(contexts)} ticker-days x {len(config.arms)} arm(s), "
           f"graders {', '.join(config.graders)}, cap ${config.max_usd_per_arm:.2f}/arm")
-    provider = openrouter.OpenRouter(key)
     try:
         results = experiment.run_arms(conn, config, contexts, provider,
-                                      openrouter.prices(sorted({arm.model for arm in config.arms})), cfg.data_dir)
+                                      prices_for(cfg, sorted({arm.model for arm in config.arms})), cfg.data_dir)
     finally:
         provider.close()
     for r in results:
@@ -172,7 +189,27 @@ def cmd_exp_run(args, cfg) -> None:
 
 
 def cmd_usage(args, cfg) -> None:
-    print(f"openrouter key usage ${openrouter.key_usage(require(cfg.openrouter_key, 'OPENROUTER_API_KEY')):.6f}")
+    if cfg.openrouter_key:
+        print(f"openrouter key usage ${openrouter.key_usage(require(cfg.openrouter_key, 'OPENROUTER_API_KEY')):.6f}")
+        return
+    model_key(cfg)  # neither key, or TR_PROVIDER=openrouter without its key: exits saying what to add
+    print(recorded_spend(cfg.data_dir))
+    print("Account balance and billed spend: console.anthropic.com (Anthropic has no balance or per-key spend "
+          "endpoint for a normal API key; its usage and cost API needs an Admin key, "
+          "https://platform.claude.com/docs/en/manage-claude/usage-cost-api).")
+
+
+def recorded_spend(data_dir: Path) -> str:
+    """Each call's derived cost from the run files' model_call spans; anthropic calls only."""
+    paths = sorted((data_dir / "runs").glob("*.jsonl"))
+    costs = [span.call.cost_usd for path in paths for sample in open_run(path).samples for span in sample.spans
+             if span.kind == "model_call" and span.call.identity.provider == "anthropic"]
+    known = [c for c in costs if c is not None]
+    line = (f"anthropic spend recorded by tradingresearch (derived from token counts and the price table, not an "
+            f"Anthropic balance): ${sum(known):.6f} over {len(costs)} call(s) in {len(paths)} run file(s) under "
+            f"{data_dir / 'runs'}")
+    missing = len(costs) - len(known)
+    return line + (f"; {missing} call(s) have no recorded cost and are left out" if missing else "")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -222,7 +259,8 @@ def main(argv: list[str] | None = None) -> None:
     p.add_argument("config", help="an experiments/*.toml file")
     p.set_defaults(func=cmd_exp_run)
 
-    p = sub.add_parser("usage", help="the OpenRouter key's total spend so far (log it before and after paid runs)")
+    p = sub.add_parser("usage", help="model-key spend so far: the OpenRouter key's total, or with only an Anthropic "
+                                     "key the spend recorded in the run files (log it before and after paid runs)")
     p.set_defaults(func=cmd_usage)
 
     args = parser.parse_args(argv)
