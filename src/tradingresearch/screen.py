@@ -12,7 +12,7 @@ import httpx
 import pandas as pd
 from gigai_core import CoreModel
 
-from . import alpaca, indicators, journal, sessions
+from . import alpaca, indicators, journal, sessions, yahoo
 from .edgar import Edgar
 
 CODE_VERSION = f"screen-1+{indicators.CODE_VERSION}"
@@ -60,7 +60,8 @@ def read_universe(path: Path) -> list[str]:
 
 
 def fetch_missing(conn: sqlite3.Connection, http: httpx.Client, tickers: list[str], day: date, feed: str) -> list[str]:
-    """Fetch and store, in one request, the tickers that lack any of the last HISTORY sessions up to `day`."""
+    """Fetch and store, in one request (one per ticker from Yahoo), the tickers that lack any of the last HISTORY
+    sessions up to `day`."""
     start = sessions.recent(HISTORY, day)[0]
     have = dict(conn.execute(
         "SELECT ticker, count(*) FROM bars_daily WHERE feed = ? AND adjustment = 'split' AND session BETWEEN ? AND ? "
@@ -68,7 +69,8 @@ def fetch_missing(conn: sqlite3.Connection, http: httpx.Client, tickers: list[st
     ).fetchall())
     missing = [t for t in tickers if have.get(t, 0) < HISTORY]
     if missing:
-        alpaca.store_daily(conn, alpaca.daily_bars(http, missing, start, day, feed=feed), feed=feed, adjustment="split")
+        source = yahoo if feed == yahoo.FEED else alpaca
+        alpaca.store_daily(conn, source.daily_bars(http, missing, start, day, feed=feed), feed=feed, adjustment="split")
     return missing
 
 

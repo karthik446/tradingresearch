@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+- **Bars without an Alpaca key.** With no Alpaca keys in the env file, `tr bars`, `tr snapshot`, `tr screen`,
+  `tr analyze` and `tr exp run` take their daily and 1-minute bars from Yahoo Finance's chart endpoint; with both keys
+  nothing changes. `TR_BARS_SOURCE=alpaca` or `yahoo` chooses (a bad value stops with one line naming both);
+  `TR_FEED` now takes only `sip` or `iex`, also in one line. Yahoo bars are split-adjusted, have no trade count or
+  VWAP, and are stored, read back and cited as `feed=yahoo`, so they never mix with Alpaca's; `tr bars` and
+  `tr analyze` say `source yahoo` on their header line, `tr snapshot` on stderr (its stdout stays JSON). A session
+  still trading is dropped with one line, never stored as a final bar. Yahoo keeps 1-minute bars for about 30 days:
+  an older session leaves `vwap_session` out and says so. Each Yahoo failure (rate limit, server error, unknown
+  ticker or no data, no connection, a reply that is not chart JSON) is one line and exit 1.
+  News, reconcile, grade, label show, dataset and daily still need the Alpaca keys and say so in one line. The README
+  covers SIP, IEX and Yahoo volume (not comparable across sources) and Yahoo's terms (personal research only).
+  No new dependency: the endpoint is one GET returning JSON, which the existing httpx client, retry policy and
+  error lines already handle; yfinance would add a package and its own HTTP stack, cache and retries for the one call
+  used, and would hide the request URL that each bar's source record cites.
+
 - **Either model key is enough.** With `TR_PROVIDER` unset or empty, the keys in the env file pick the provider:
   `anthropic` when only `ANTHROPIC_API_KEY` is set, `openrouter` otherwise (only its key, both, or neither).
   OpenRouter stays fully supported and `TR_PROVIDER` still wins. With neither key, a command that calls a model

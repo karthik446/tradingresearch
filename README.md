@@ -141,8 +141,35 @@ Cross-cutting:
 
 ### Accounts and keys
 
-- **Alpaca market data:** `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` (a paper account is enough). `tr` calls
-  only Alpaca's market-data host (`DATA_HOST` in `alpaca.py`), never a trading endpoint.
+- **Bars need no key.** Without Alpaca keys, daily and 1-minute bars come from Yahoo Finance's chart endpoint
+  (`yahoo.py`): prices split-adjusted, no trade count or VWAP (`n` and `vw` stay empty). `TR_BARS_SOURCE=alpaca` or
+  `yahoo` chooses; left empty, it is `alpaca` when both Alpaca keys are in the settings file and `yahoo` otherwise, so a
+  setup with keys keeps its Alpaca bars. `TR_FEED` takes only `sip` or `iex` and never picks Yahoo. Under Yahoo the
+  stored rows say `feed=yahoo`, the bars' source record points at the chart URL, `tr bars` and `tr analyze` print
+  `source yahoo` on their header line, and `tr snapshot` prints its `source yahoo` header on stderr, so its stdout
+  stays plain JSON. A session still trading is never stored: Yahoo's row for it holds running values, so a session
+  after the last one closed at least 15 minutes ago is dropped, with one line. Yahoo keeps 1-minute bars for about
+  30 days, so an older session has no `vwap_session` (one line says so), and with Yahoo that value is weighted by each
+  minute's typical price (high + low + close) / 3, an approximation of Alpaca's.
+- **Alpaca market data (optional):** `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` (a paper account is enough). `tr`
+  calls only Alpaca's market-data host (`DATA_HOST` in `alpaca.py`), never a trading endpoint. News, corporate
+  actions and 1-minute bars older than Yahoo keeps come from Alpaca only, so `tr news`, `tr reconcile`, `tr grade`,
+  `tr label show`, `tr dataset` and `tr daily` need the keys; under Yahoo they stop with one line naming them.
+- **Feeds and volume.** Alpaca's `sip` feed (`TR_FEED`, the default) is the consolidated tape of every US exchange;
+  the free plan serves it on historical requests that end at least 15 minutes ago. `iex` is the one exchange IEX, so
+  its volume and trade count are a small part of the market's (Alpaca's FAQ shows AAPL on 2023-09-29: 923,134 shares
+  on IEX against 51,861,083 on the tape, https://docs.alpaca.markets/docs/market-data-faq). Yahoo's volume is the
+  whole market's. Rows from each feed are stored and read apart (`feed` is part of a bar's key), but `rel_volume` and
+  any volume rule are only comparable within one feed: do not compare runs made on different sources.
+- **Yahoo's terms.** Yahoo publishes no keyless market-data API; the chart endpoint is undocumented and may change or
+  stop. Yahoo's Terms of Service (https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html, section 2) forbid
+  collecting data from its services by automated means without Yahoo's prior permission, reusing them for any
+  commercial purpose, and redistributing them; its Developer API Terms
+  (https://legal.yahoo.com/us/en/yahoo/terms/product-atos/apiforydn/index.html) let Yahoo rate-limit at its
+  discretion. The yfinance project, which reads the same endpoint, says in its README
+  (https://github.com/ranaroussi/yfinance) that the Yahoo Finance API "is intended for personal use only". Use Yahoo
+  bars for personal research only, never redistribute them, and use Alpaca or another licensed feed for anything else;
+  that choice and its risk are yours.
 - **SEC EDGAR:** no key; `TR_SEC_USER_AGENT` carries your name and email, as the SEC asks.
 - **A model key: either one is enough.** `ANTHROPIC_API_KEY` alone runs the model calls on Anthropic (all but the
   OpenRouter-only steps below); `OPENROUTER_API_KEY` alone, or both keys, runs them on OpenRouter.
@@ -163,12 +190,13 @@ the shell. `TR_ENV_FILE=<path>` reads another file instead (the LaunchAgent uses
 
 | Variable | Needed for |
 |---|---|
-| `APCA_API_KEY_ID`, `APCA_API_SECRET_KEY` | Alpaca bars and news (a paper account is enough) |
+| `APCA_API_KEY_ID`, `APCA_API_SECRET_KEY` | optional: Alpaca bars and news (a paper account is enough) |
+| `TR_BARS_SOURCE` | where bars come from: `alpaca` or `yahoo`; empty: `alpaca` with both Alpaca keys, else `yahoo` |
 | `TR_SEC_USER_AGENT` | EDGAR: `"Your Name you@example.com"` |
 | `TR_PROVIDER` | who serves the model calls: `openrouter` or `anthropic`; empty: picked from the keys (runbook, "Providers") |
 | `OPENROUTER_API_KEY` | model calls on OpenRouter, and the teachers and the judge whatever the provider |
 | `ANTHROPIC_API_KEY` | model calls on Anthropic |
-| `TR_FEED` | `sip` (default) or `iex` |
+| `TR_FEED` | the Alpaca feed: `sip` (default) or `iex` |
 
 With neither key, a command that calls a model stops with one message naming both keys and the file to put them in,
 and listing the commands that work without one. With `TR_PROVIDER` set, a missing key for that provider stops the
@@ -188,10 +216,11 @@ experiments cost more: the week-8 routing run spent $5.6118 in all ("Week 8: rou
 
 ### US-only
 
-The market data, the screen and the SEC filings cover US-listed equities: bars and news come from Alpaca's US stock
-data (`TR_FEED` `sip` or `iex`), sessions follow the NYSE calendar (`sessions.py`), and EDGAR holds SEC filers'
-filings. The Alpaca account this repo was built with is a US data account. Whether Alpaca opens a data account for you
-where you live is Alpaca's decision; nothing here checks it.
+The market data, the screen and the SEC filings cover US-listed equities: bars come from Alpaca's US stock data
+(`TR_FEED` `sip` or `iex`) or from Yahoo Finance, news from Alpaca, sessions follow the NYSE calendar (`sessions.py`),
+and EDGAR holds SEC filers' filings. Yahoo also lists tickers on other exchanges, but their days would not match the
+NYSE sessions. The Alpaca account this repo was built with is a US data account. Whether Alpaca opens a data account
+for you where you live is Alpaca's decision; nothing here checks it.
 
 ### No orders
 

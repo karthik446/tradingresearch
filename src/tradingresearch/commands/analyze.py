@@ -4,7 +4,7 @@ teacher (SPIKE §9.4)."""
 from __future__ import annotations
 
 from .. import analyze as an, providers, teacher as tc
-from .common import context_for
+from .common import context_for, source_token
 
 
 def cmd_analyze(args, cfg) -> None:
@@ -25,7 +25,7 @@ def cmd_analyze(args, cfg) -> None:
         provider.close()
     a = result.analysis
     print(f"analysis {a.analysis_id}  {a.ticker} {a.session}  arm={a.arm}  prompt={a.prompt_version}  model={a.model}  "
-          f"route={a.provider_route}  terms={a.terms_class}")
+          f"route={a.provider_route}  terms={a.terms_class}{source_token(cfg)}")
     print(f"context_tokens={a.context_tokens}  input_hash={a.input_hash[:19]}…  spent=${result.spent_usd:.4f}")
     print(f"run={result.run_path}")
     for c in a.claims:

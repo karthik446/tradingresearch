@@ -178,15 +178,21 @@ uv run tr report                    # per-horizon scorecards from 2026-11-17; --
 | `teachers skipped: this step runs on OpenRouter only ...` | `--teachers` under provider `anthropic` without an OpenRouter key | Nothing for the champion; add the key for the bake-off |
 | `... failed: ... insufficient_credits` | Out of credit, billing refused or a spend limit reached (402; Anthropic's 400 "credit balance" or "You have reached your specified [workspace] API usage limits") | Top up, or raise the spend limit in the Console |
 | a run's reply with `finish_reason: content_filter` | Anthropic declined (`stop_reason: refusal`); billed, so the cost is in the trace, and the parse fails as for any non-JSON reply | Read the reply's `stop_details` in the trace call; it is not retried |
+| `Yahoo Finance: no daily bars for <T> (unknown ticker or no data in <start>..<end>)`, exit 1 | The bars come from Yahoo (no Alpaca keys, or `TR_BARS_SOURCE=yahoo`) and Yahoo has no such ticker, or no prices in that range | Check the ticker (Yahoo spells share classes with a dash; `tr` maps `BRK.B` to `BRK-B` itself) and the session |
+| `Yahoo Finance: rate limited (429) for <T> ...` / `server error (5xx) ...` / `could not reach Yahoo ...` / `unreadable reply ...`, exit 1 | Yahoo refused, failed or answered something that is not its chart JSON, after the retries below | Wait and rerun; repeated: set Alpaca keys (Yahoo's endpoint is undocumented and may change) |
+| `Yahoo Finance: 1-minute data is unavailable from Yahoo for <T> on <session> ...` | Yahoo keeps about 30 days of 1-minute bars; the snapshot is made without `vwap_session` | Nothing; with Alpaca keys the older minutes come from Alpaca |
+| `Yahoo Finance: dropped the <T> bar for <session>, a session not finished yet ...` (or `no finished daily bars for <T> ...`, exit 1, when that was the only one; `1-minute bars for <session> are not kept ...` for the minutes) | `--session` named a session that had not closed 15 minutes before; Yahoo's row for it holds running values, so it is not stored | Rerun after the close; without `--session` the last closed session is used |
+| `TR_FEED must be sip or iex, not '<value>'` | `TR_FEED` names something other than an Alpaca feed (Yahoo is picked by `TR_BARS_SOURCE`, never by `TR_FEED`) | Set `TR_FEED` to `sip` or `iex`, or leave it out |
+| `this command needs Alpaca market data (news, corporate actions or 1-minute history), which Yahoo Finance does not serve: ...` | `tr news`, `tr reconcile`, `tr grade`, `tr label show`, `tr dataset` or `tr daily` while the bars come from Yahoo | Add both Alpaca keys to the file named and leave `TR_BARS_SOURCE` empty (or `alpaca`) |
 
 ### Retries
 
-Every HTTP call (Alpaca bars and news, EDGAR, OpenRouter and Anthropic model calls, prices and key reads) goes through
-one policy, `retry.DEFAULT`: up to 4 tries, a full-jitter wait of `uniform(0, min(30, 2**retry))` seconds, or the
-server's `Retry-After` (seconds or a date) capped at 30 s, and never more than 300 s in all. Only 429, 5xx (and
-Anthropic's 529, overloaded) and connection or timeout errors are retried; a 400, 401, 402, 403 or 404 fails at once,
-and any reply that arrived is returned with its cost and never retried, whether it parses or not (a refusal or a
-reply cut at `max_tokens` included). An error after retries ends with `(gave up after N tries)` (or `; a
+Every HTTP call (Alpaca or Yahoo bars, Alpaca news, EDGAR, OpenRouter and Anthropic model calls, prices and key
+reads) goes through one policy, `retry.DEFAULT`: up to 4 tries, a full-jitter wait of `uniform(0, min(30, 2**retry))`
+seconds, or the server's `Retry-After` (seconds or a date) capped at 30 s, and never more than 300 s in all. Only 429,
+5xx (and Anthropic's 529, overloaded) and connection or timeout errors are retried; a 400, 401, 402, 403 or 404 fails
+at once, and any reply that arrived is returned with its cost and never retried, whether it parses or not (a refusal
+or a reply cut at `max_tokens` included). An error after retries ends with `(gave up after N tries)` (or `; a
 Xs wait would pass the 300s budget`). A model call that was retried records `retry_count` and `last_error_class` on
 its trace call, and its cost includes any cost a failed try reported; a call that gives up names that amount in its
 error. Repeated `gave up` lines: check the provider's status page before rerunning. Both providers' failures share

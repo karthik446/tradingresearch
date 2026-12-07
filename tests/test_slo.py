@@ -16,6 +16,12 @@ SESSION = date(2026, 11, 18)
 ON_TIME = datetime(2026, 11, 18, 21, 40, tzinfo=UTC)  # 16:40 ET
 
 
+@pytest.fixture(autouse=True)
+def alpaca_bars(monkeypatch):
+    """`tr slo` checks the `tr daily` stream, which needs Alpaca: its bars are on the sip feed, not Yahoo's."""
+    monkeypatch.setenv("TR_BARS_SOURCE", "alpaca")
+
+
 def row(conn, session: date, step: str, at: datetime, status: str = "ok", reason: str = "", daily_id: str = "dy_1",
         ticker: str | None = None, usd: float = 0.0) -> None:
     conn.execute("INSERT INTO daily_run (daily_id, session, step, ticker, status, reason, ids, cost_usd, created_at) "

@@ -20,7 +20,12 @@ PROVIDER_NAMES = {"openrouter": "OpenRouter", "anthropic": "Anthropic"}
 NEEDS_KEY = ("tr analyze, tr thesis, tr daily (unless --dry-run or --no-model), tr exp run, and tr grade --judge "
              "(the judge and the teachers run on OpenRouter only)")
 WORKS_WITHOUT = ("tr sessions, bars, facts, snapshot, news, screen, open, reconcile, grade (without --judge), report, "
-                 "slo, check, exp compare, usage, bakeoff, label, learn, split, dataset, retrieval, guards")
+                 "slo, check, exp compare, usage, bakeoff, label, learn, split, dataset, retrieval, guards (bars, "
+                 "snapshot, screen and the data side of analyze and exp run need no Alpaca keys either: without them "
+                 "the bars come from Yahoo Finance; news, reconcile, grade, label show, dataset and daily still need "
+                 "APCA_API_KEY_ID and APCA_API_SECRET_KEY)")
+BARS_SOURCES = ("alpaca", "yahoo")  # TR_BARS_SOURCE
+FEEDS = ("sip", "iex")  # TR_FEED: Alpaca's feeds; Yahoo is chosen by TR_BARS_SOURCE, never by TR_FEED
 
 
 class Secret:
@@ -65,7 +70,7 @@ class Settings:
     alpaca_secret: Secret
     openrouter_key: Secret
     sec_user_agent: str
-    feed: str  # "sip" (default) or "iex", the one-flag fallback
+    feed: str  # "sip" (default) or "iex", the one-flag fallback; "yahoo" when the bars come from Yahoo Finance
     provider: str = "openrouter"  # who serves every model call but the teachers': TR_PROVIDER, else from the keys
     anthropic_key: Secret = Secret("")
     ledger: Path = DEFAULT_LEDGER  # the append-only cost ledger `analyze.save` adds one row per run to (COST-SPIKE 2.2)
@@ -87,6 +92,16 @@ def pick_provider(chosen: str, openrouter_key: str, anthropic_key: str) -> str:
     return "anthropic" if anthropic_key and not openrouter_key else "openrouter"
 
 
+def pick_bars_source(chosen: str, key_id: str, secret: str) -> str:
+    """TR_BARS_SOURCE when given (validated); unset or empty: `alpaca` when both Alpaca keys are in the env file, else
+    `yahoo` (keyless), so a key holder's bars do not move."""
+    if chosen:
+        if chosen not in BARS_SOURCES:
+            raise SystemExit(f"TR_BARS_SOURCE must be alpaca or yahoo, not {chosen!r}")
+        return chosen
+    return "alpaca" if key_id and secret else "yahoo"
+
+
 def settings() -> Settings:
     """Non-secret settings: the shell environment first, then the env file. Keys: the env file only."""
     env_file = Path(os.environ.get("TR_ENV_FILE", DEFAULT_ENV_FILE))
@@ -98,13 +113,18 @@ def settings() -> Settings:
     chosen = plain("TR_PROVIDER")
     openrouter_key, anthropic_key = file.get("OPENROUTER_API_KEY", ""), file.get("ANTHROPIC_API_KEY", "")
     provider = pick_provider(chosen, openrouter_key, anthropic_key)
+    key_id, secret = file.get("APCA_API_KEY_ID", ""), file.get("APCA_API_SECRET_KEY", "")
+    yahoo = pick_bars_source(plain("TR_BARS_SOURCE"), key_id, secret) == "yahoo"
+    feed = plain("TR_FEED", "sip")
+    if feed not in FEEDS:
+        raise SystemExit(f"TR_FEED must be sip or iex, not {feed!r}")
     return Settings(
         data_dir=Path(plain("TR_DATA_DIR", "data")),
-        alpaca_key_id=Secret(file.get("APCA_API_KEY_ID", "")),
-        alpaca_secret=Secret(file.get("APCA_API_SECRET_KEY", "")),
+        alpaca_key_id=Secret(key_id),
+        alpaca_secret=Secret(secret),
         openrouter_key=Secret(openrouter_key),
         sec_user_agent=plain("TR_SEC_USER_AGENT"),
-        feed=plain("TR_FEED", "sip"),
+        feed="yahoo" if yahoo else feed,  # the `feed` column, so a Yahoo bar never reads as Alpaca's
         provider=provider,
         anthropic_key=Secret(anthropic_key),
         ledger=Path(plain("TR_LEDGER", str(DEFAULT_LEDGER))),
@@ -118,12 +138,20 @@ def env_file_shown() -> str:
     return str(os.environ.get("TR_ENV_FILE", DEFAULT_ENV_FILE))
 
 
-def require(value: Secret | str, name: str) -> str:
-    """The value, or a failure that names the variable (never its value) when it is missing."""
+def require(value: Secret | str, name: str, hint: str = "") -> str:
+    """The value, or a failure that names the variable (never its value) when it is missing, then `hint` if given."""
     if not value:
         raise SystemExit(f"{name} is not set: add it to {env_file_shown()} "
-                         "(cp .env.example .env; see the README, Reader setup)")
+                         f"(cp .env.example .env; see the README, Reader setup){hint}")
     return value.reveal() if isinstance(value, Secret) else value
+
+
+def alpaca_only() -> str:
+    """A command that needs Alpaca market data while the bars come from Yahoo Finance (no Alpaca keys, or
+    TR_BARS_SOURCE=yahoo)."""
+    return ("this command needs Alpaca market data (news, corporate actions or 1-minute history), which Yahoo Finance "
+            f"does not serve: add APCA_API_KEY_ID and APCA_API_SECRET_KEY to {env_file_shown()} and leave "
+            "TR_BARS_SOURCE empty (or set it to alpaca)")
 
 
 def no_model_key() -> str:
