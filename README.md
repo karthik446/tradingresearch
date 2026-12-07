@@ -53,3 +53,32 @@ Each chapter of the build guide starts at a tag (`week-1-start`) and ends at one
 - `experiments/*.toml`: experiments as config (`uv run tr exp run experiments/observe.toml`).
 - `evals/`: your labels, taxonomy and eval specs. `src/tradingresearch/evals.py` is the grader registry.
 - `data/` (or `$TR_DATA_DIR`): journal, bars, EDGAR cache, traces, run files. Never committed.
+
+## Several sessions at once
+
+`tr analyze TICKER --days N` analyzes the last N NYSE sessions ending at `--session` (default: the last completed
+one), oldest first. Weekends and holidays are skipped. The daily bars are fetched once for the whole span. Each day
+then sees only the bars up to and including that day, makes its own paid call under its own `--max-usd` cap, and
+writes its own run file. Each day prints a `day i/N SESSION` line followed by the usual block, and one summary line
+comes at the end:
+
+```
+$ uv run tr analyze AAPL --days 3 --session 2026-12-04
+day 1/3 2026-12-02
+analysis an_...  AAPL 2026-12-02  prompt=analyze-1  model=anthropic/claude-sonnet-5.5  route=...
+...
+day 2/3 2026-12-03
+...
+day 3/3 2026-12-04
+...
+3 analyses, 3 claims kept, 3 rejected, recorded spend $0.0120
+```
+
+A day that fails prints one line, `failed SESSION: <reason>`, for example when that day has no bar, the model call
+fails or does not fit the `--max-usd` cap, or the connection drops. The other days still run, the summary adds
+`, F failed`, and the command exits 1. A key the provider refuses fails its day the same way, then stops the loop
+and ends on its usual one line. A model reply that is not valid claims JSON is not a failed day: as in a single-day
+run it is stored as an analysis with its claims rejected. The spend is the sum of the `spent=` numbers of the days
+that succeeded. Each day equals a single-day `tr analyze --session` run on the same stored bars. Against a fresh
+journal a later day's values can differ around the 11th significant digit, because its stored history starts earlier
+and EMA, RSI and ATR carry it. Its source ids and input hash differ for the same reason. This is not look-ahead.

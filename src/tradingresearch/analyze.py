@@ -314,12 +314,26 @@ def bars_api(source: str):
     return yahoo if source == "yahoo" else alpaca
 
 
+LOOKBACK = 300  # the sessions of history a day needs: sma_200 plus SPY's 252-session volatility median
+
+
 def gather(conn, http, edgar: Edgar, ticker: str, session: date, cache_dir, feed: str, source: str) -> Context:
-    start = sessions.recent(300, session)[0]  # 300 sessions: sma_200 plus SPY's 252-session volatility median
-    api = bars_api(source)
-    frame = api.daily_bars(http, [ticker, "SPY"], start, session, feed=feed, adjustment="split")
+    fetch_daily(conn, http, ticker, session, session, feed, source)
+    return context_on(conn, http, edgar, ticker, session, cache_dir, feed, source)
+
+
+def fetch_daily(conn, http, ticker: str, first: date, last: date, feed: str, source: str) -> None:
+    """One fetch of `ticker` and SPY daily bars for first..last plus the history the oldest day needs, stored once."""
+    start = sessions.recent(LOOKBACK, first)[0]
+    frame = bars_api(source).daily_bars(http, [ticker, "SPY"], start, last, feed=feed, adjustment="split")
     for symbol in (ticker, "SPY"):
         alpaca.store_daily(conn, frame[frame["ticker"] == symbol], feed=feed, adjustment="split")
+
+
+def context_on(conn, http, edgar: Edgar, ticker: str, session: date, cache_dir, feed: str, source: str) -> Context:
+    """The Context for one day from the stored bars: only rows up to and including `session` (no later bar, SPY
+    included), that day's 1-minute bars, and EDGAR facts filed on or before it."""
+    api = bars_api(source)
     bars = alpaca.load_daily(conn, ticker, session, feed=feed)
     spy = alpaca.load_daily(conn, "SPY", session, feed=feed)
     if bars.empty or bars["session"].iloc[-1].date() != session:

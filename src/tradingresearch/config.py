@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -18,6 +19,8 @@ FEEDS = ("sip", "iex")  # TR_FEED: Alpaca's feed; Yahoo bars always record feed 
 STATUS = {401: "401 Unauthorized", 403: "403 Forbidden"}
 NEEDS_KEY = ("tr analyze", "tr exp run", "tr usage")  # the commands that call a model or read model-key spend
 WITHOUT_KEY = ("tr sessions", "tr bars", "tr facts", "tr snapshot", "tr check")  # bars need no key either: Yahoo
+KEY_SHAPED = re.compile(r"(?<![A-Za-z0-9_])sk-(?:or|ant)-[A-Za-z0-9_-]+")  # a model key, configured or not
+MIN_SECRET = 8  # a configured value shorter than this is not masked by value (it would mask ordinary words)
 
 
 class Secret:
@@ -125,6 +128,16 @@ def require(value: Secret | str, name: str) -> str:
         raise SystemExit(f"{name} is not set: add it to {os.environ.get('TR_ENV_FILE', DEFAULT_ENV_FILE)} "
                          "(see the README, Prerequisites)")
     return value.reveal() if isinstance(value, Secret) else value
+
+
+def scrub(text: str, cfg: Settings) -> str:
+    """`text` with each configured key's value, and anything shaped like a model key, replaced by a marker that
+    names the variable, never the value. For error text that is printed."""
+    for name, secret in (("APCA_API_KEY_ID", cfg.alpaca_key_id), ("APCA_API_SECRET_KEY", cfg.alpaca_secret),
+                         (KEYS["openrouter"], cfg.openrouter_key), (KEYS["anthropic"], cfg.anthropic_key)):
+        if len(secret.reveal()) >= MIN_SECRET:
+            text = text.replace(secret.reveal(), f"[REDACTED:{name}]")
+    return KEY_SHAPED.sub("[REDACTED]", text)
 
 
 def env_path() -> Path:

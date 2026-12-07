@@ -12,7 +12,7 @@ from gigai_core import open_run
 from gigai_core.comparison import ComparisonRefused
 
 from . import alpaca, analyze as an, anthropic, experiment, journal, openrouter, sessions, yahoo
-from .config import KeyRejected, alpaca_keys, model_key, require, settings
+from .config import KeyRejected, alpaca_keys, model_key, require, scrub, settings
 from .edgar import Edgar, latest_frames
 from .records import Analysis
 
@@ -106,7 +106,11 @@ def cmd_snapshot(args, cfg) -> None:
 
 
 def cmd_analyze(args, cfg) -> None:
+    if args.days < 1:
+        raise SystemExit(f"--days must be 1 or more, not {args.days}")
     provider = make_provider(cfg, [args.model])
+    if args.days > 1:
+        return analyze_days(args, cfg, provider)
     conn, ctx = context_for(args, cfg)
     try:
         result = an.analyze(conn, ctx, provider, model=args.model, max_usd=args.max_usd,
@@ -117,6 +121,58 @@ def cmd_analyze(args, cfg) -> None:
         raise
     finally:
         provider.close()
+    print_analysis(result, cfg)
+
+
+def analyze_days(args, cfg, provider) -> None:
+    """The last args.days sessions ending at --session, oldest first: the daily bars fetched once for the span, then
+    one analysis (one paid call, one run file) per day. A failed day is one line and the next day runs; a refused
+    key stops the loop. Exit 1 when any day failed."""
+    try:
+        end = session_arg(args.session)
+        try:  # the oldest day's history has to start inside the exchange calendar
+            sessions.recent(args.days + an.LOOKBACK - 1, end)
+        except ValueError:
+            raise SystemExit(f"--days {args.days} reaches before the first calendar session") from None
+        days = sessions.recent(args.days, end)
+        conn = journal.connect(cfg.db_path)
+        prices = prices_for(cfg, [args.model])
+        done, failed = [], 0
+        with bars_client(cfg) as http:
+            edgar = edgar_client(cfg)
+            an.fetch_daily(conn, http, args.ticker, days[0], days[-1], cfg.feed, cfg.bars_source)
+            for i, day in enumerate(days, 1):
+                print(f"day {i}/{len(days)} {day}")
+                try:
+                    ctx = an.context_on(conn, http, edgar, args.ticker, day, cfg.data_dir, cfg.feed, cfg.bars_source)
+                    result = an.analyze(conn, ctx, provider, model=args.model, max_usd=args.max_usd, prices=prices,
+                                        data_dir=cfg.data_dir, prompt_version=args.prompt)
+                except (Exception, SystemExit) as error:
+                    failed += 1
+                    print(f"failed {day}: {reason(error, cfg)}")
+                    if provider.rejected:  # more calls would be refused too: stop; `tr` ends on the key's line
+                        break
+                    continue
+                print_analysis(result, cfg)
+                done.append(result)
+    finally:
+        provider.close()
+    print(f"{len(done)} analyses, {sum(len(r.analysis.claims) for r in done)} claims kept, "
+          f"{sum(len(r.rejected) for r in done)} rejected, recorded spend ${sum(r.spent_usd for r in done):.4f}"
+          + (f", {failed} failed" if failed else ""))
+    if provider.rejected:
+        raise provider.rejected
+    if failed:
+        raise SystemExit(1)
+
+
+def reason(error: BaseException, cfg) -> str:
+    """A failed day's cause as one line, the message `tr` would have ended on, with any key masked."""
+    text = str(error.code if isinstance(error, SystemExit) else error) or type(error).__name__
+    return scrub(text.splitlines()[0], cfg)
+
+
+def print_analysis(result, cfg) -> None:
     a = result.analysis
     print(f"analysis {a.analysis_id}  {a.ticker} {a.session}  prompt={a.prompt_version}  model={a.model}  "
           f"route={a.provider_route}{source_note(cfg)}")
@@ -258,10 +314,14 @@ def main(argv: list[str] | None = None) -> None:
 
     p = sub.add_parser("analyze", help="write a checked Analysis for one ticker-day (paid call)")
     p.add_argument("ticker")
-    p.add_argument("--session")
+    p.add_argument("--session", help="the session to analyze, or with --days the last session of the span (default: "
+                                     "the last completed NYSE session)")
+    p.add_argument("--days", type=int, default=1, help="how many sessions to analyze: the last N ending at --session, "
+                                                       "oldest first, one paid call each (default 1)")
     p.add_argument("--prompt", default=an.DEFAULT_PROMPT, help="prompt version: prompts/<version>.txt")
     p.add_argument("--model", default=an.DEFAULT_MODEL)
-    p.add_argument("--max-usd", type=float, default=0.25)
+    p.add_argument("--max-usd", type=float, default=0.25, help="cost cap in USD for each model call; with --days each "
+                                                              "session's call has its own cap (default 0.25)")
     p.set_defaults(func=cmd_analyze)
 
     p = sub.add_parser("check", help="every claim of an analysis beside the source values it cites")
