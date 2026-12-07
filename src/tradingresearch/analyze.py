@@ -23,7 +23,7 @@ from gigai_core.trace import CallError, ListTrace, ModelCall, ModelSpan, ToolSpa
 from pydantic import ValidationError
 from tokenizers import Tokenizer
 
-from . import alpaca, config, guards, indicators, news, sessions, trace, usage
+from . import alpaca, config, guards, indicators, news, sessions, trace, usage, yahoo
 from .edgar import Edgar, fact_source, latest_frames
 from .hashing import digest, new_id
 from .records import Analysis, Claim, IndicatorSnapshot, SourceRef
@@ -417,16 +417,18 @@ class Result:
 
 
 def gather(conn, http, edgar: Edgar, ticker: str, session: date, cache_dir, feed: str) -> Context:
+    """The context of one ticker-day; feed `yahoo` fetches from Yahoo Finance (`http` is then yahoo.client())."""
+    source = yahoo if feed == yahoo.FEED else alpaca
     start = sessions.recent(300, session)[0]  # 300 sessions: sma_200 plus SPY's 252-session volatility median
-    frame = alpaca.daily_bars(http, [ticker, "SPY"], start, session, feed=feed, adjustment="split")
+    frame = source.daily_bars(http, [ticker, "SPY"], start, session, feed=feed, adjustment="split")
     for symbol in (ticker, "SPY"):
         alpaca.store_daily(conn, frame[frame["ticker"] == symbol], feed=feed, adjustment="split")
     bars = alpaca.load_daily(conn, ticker, session, feed=feed)
     spy = alpaca.load_daily(conn, "SPY", session, feed=feed)
     if bars.empty or bars["session"].iloc[-1].date() != session:
         raise SystemExit(f"no {feed} daily bar for {ticker} on {session}")
-    minutes = alpaca.minute_bars(http, cache_dir / "bars_1m", ticker, session, feed=feed)
-    bars_src = alpaca.bars_source(bars, ticker=ticker, feed=feed, adjustment="split")
+    minutes = source.minute_bars(http, cache_dir / "bars_1m", ticker, session, feed=feed)
+    bars_src = source.bars_source(bars, ticker=ticker, feed=feed, adjustment="split")
     snapshot = build_snapshot(ticker, bars, spy, minutes, bars_src.source_id)
     s_sources, s_rows = snapshot_rows(snapshot)
     e_sources, e_rows = edgar_rows(edgar, ticker, session)

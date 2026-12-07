@@ -61,8 +61,9 @@ git -C ~/Developer/projects/tradingresearch-live checkout --detach <sha> && (cd 
 (`launchctl bootout gui/$(id -u) ~/Library/LaunchAgents/com.tradingresearch.daily.plist`, then `launchctl bootstrap
 gui/$(id -u) ~/Library/LaunchAgents/com.tradingresearch.daily.plist`), and run the dry run above with the same
 `TR_ENV_FILE=...` in front. Only then move the pin. Without it, the first live run stops with
-`OPENROUTER_API_KEY is not set`. With `TR_PROVIDER` unset in `verify.env` the agent stays on OpenRouter; it moves to
-Anthropic only when `TR_PROVIDER=anthropic` and `ANTHROPIC_API_KEY` are added there.
+`No model API key found. Add OPENROUTER_API_KEY or ANTHROPIC_API_KEY to <repo>/.env`. With `TR_PROVIDER` unset and
+`OPENROUTER_API_KEY` in `verify.env` the agent stays on OpenRouter, even once `ANTHROPIC_API_KEY` is added; it moves to
+Anthropic only when `TR_PROVIDER=anthropic` is added there too (or the OpenRouter key is removed).
 
 **When the pin moves past the provider change.** Not before the bake-off's 10 sessions are done (decided
 2026-11-17): the change makes OpenRouter calls wait the server's `Retry-After` time on 429 and 5xx replies, which alters
@@ -163,25 +164,35 @@ uv run tr report                    # per-horizon scorecards from 2026-11-17; --
 | `teachers <session>: skipped: credits: ...` or `... skipped: champion <step> <T> was refused for credit` | The teacher step did not run: the evening was refused, or a champion step got a 402 (the teachers' rows would have no champion row to compare with) | Top up, then rerun with `--teachers` |
 | `ALERT gap $G between the traced calls and the key ...` (`tr usage --account`, exit 1) | Two `/key` reads 60 s apart agree and still differ from the trace by more than `--alert-usd`: a call spent without a trace row, or a trace row without a charge | Compare `tr usage --by call` with the OpenRouter activity page for the window printed; a known cause is the 2026-11-17 `BudgetExceeded` run |
 | `ALERT credits $L left under --min-credit-usd ...` (exit 1) | Under 3 days of the daily budget left | Top up before the next `tr daily` |
-| `failed teacher <model>: ...` | One teacher call failed (e.g. `model call failed: http_400`); exit code unchanged | Nothing; the next `--teachers` run retries it. Repeated: check the slug against OpenRouter |
+| `failed teacher <model>: ...` | One teacher call failed (e.g. `model call failed: http_400`); exit code unchanged, except for a refused key (the `... rejected ...` row below) | Nothing; the next `--teachers` run retries it. Repeated: check the slug against OpenRouter |
 | `stopped teacher <model>: budget: ...` | The next teacher call's worst case would pass `--teacher-max-usd` for the session | Nothing; raise `--teacher-max-usd` only on purpose, then rerun |
 | `teachers <session>: stopped: ...` | The teacher step itself broke (e.g. the journal); the evening's rows are already stored | Read the error; rerun with `--teachers` |
 | `late: the entry window ...` | The run came after 09:30 ET next session | Nothing; that session has no theses |
 | `missed: <session>` | No run for a completed session | Nothing; it is not backfilled |
-| `ANTHROPIC_API_KEY is not set: ...` | `TR_PROVIDER=anthropic` and no key in the env file | Add the key, or set `TR_PROVIDER=openrouter` |
-| `TR_PROVIDER=anthropic cannot serve <model>` | The command's model belongs to another vendor (the judge, a non-Claude arm) | Run that command with `TR_PROVIDER=openrouter` |
-| `teachers skipped: OPENROUTER_API_KEY is not set` | `--teachers` under `TR_PROVIDER=anthropic` without an OpenRouter key | Nothing for the champion; add the key for the bake-off |
+| `No model API key found. Add OPENROUTER_API_KEY or ANTHROPIC_API_KEY to <file>. ...` | A command that calls a model, and the env file has neither key (or does not exist); the message lists the commands that need a key and those that work without one | Add either key to that file (`cp .env.example .env` first) |
+| `ANTHROPIC_API_KEY is not set: ...` (or `OPENROUTER_API_KEY is not set: ...`) | `TR_PROVIDER` names a provider whose key is not in the env file; the line ends with `... is set` when the other key is there | Add the key, or set `TR_PROVIDER` to the other provider (or leave it unset) |
+| `<model> is not a Claude model, so ANTHROPIC_API_KEY cannot serve it; only OPENROUTER_API_KEY can ...` | The provider is `anthropic` and the command's model belongs to another vendor (the judge, a non-Claude arm) | Do what the line says: add `OPENROUTER_API_KEY`, or run that command with `TR_PROVIDER=openrouter` |
+| `this step runs on OpenRouter only (it is not Claude): add OPENROUTER_API_KEY to <file>` | A teacher (`--arm teacher`), the judge or the batch judge without an OpenRouter key | Add the key to the file named |
+| `OpenRouter rejected OPENROUTER_API_KEY (401 Unauthorized). Check the key in <file>.` (or `Anthropic rejected ANTHROPIC_API_KEY ...`; `403 Forbidden` for a 403), exit 1 | The provider refused the key, on a model call or a key read (`tr usage`, `--account`, `tr slo --account`, the `tr daily` credit check). A failed call is still recorded, nothing more is sent to that provider (the other provider's calls, e.g. the teachers on OpenRouter after an Anthropic refusal, still go), and the command ends on this line, one line per provider that refused, `tr daily` too even when a teacher got the refusal | Fix the key in the file named (revoked, mistyped or from another account), then rerun |
+| `OPENROUTER_API_KEY holds an Anthropic key (sk-ant-...): move it to ANTHROPIC_API_KEY in <file>.` (or `ANTHROPIC_API_KEY holds an OpenRouter key (sk-or-...) ...`) | The key's prefix belongs to the other provider, so nothing was sent; commands that use no model key still run | Move the key to the slot named |
+| `teachers skipped: this step runs on OpenRouter only ...` | `--teachers` under provider `anthropic` without an OpenRouter key | Nothing for the champion; add the key for the bake-off |
 | `... failed: ... insufficient_credits` | Out of credit, billing refused or a spend limit reached (402; Anthropic's 400 "credit balance" or "You have reached your specified [workspace] API usage limits") | Top up, or raise the spend limit in the Console |
 | a run's reply with `finish_reason: content_filter` | Anthropic declined (`stop_reason: refusal`); billed, so the cost is in the trace, and the parse fails as for any non-JSON reply | Read the reply's `stop_details` in the trace call; it is not retried |
+| `Yahoo Finance: no daily bars for <T> (unknown ticker or no data in <start>..<end>)`, exit 1 | The bars come from Yahoo (no Alpaca keys, or `TR_BARS_SOURCE=yahoo`) and Yahoo has no such ticker, or no prices in that range | Check the ticker (Yahoo spells share classes with a dash; `tr` maps `BRK.B` to `BRK-B` itself) and the session |
+| `Yahoo Finance: rate limited (429) for <T> ...` / `server error (5xx) ...` / `could not reach Yahoo ...` / `unreadable reply ...`, exit 1 | Yahoo refused, failed or answered something that is not its chart JSON, after the retries below | Wait and rerun; repeated: set Alpaca keys (Yahoo's endpoint is undocumented and may change) |
+| `Yahoo Finance: 1-minute data is unavailable from Yahoo for <T> on <session> ...` | Yahoo keeps about 30 days of 1-minute bars; the snapshot is made without `vwap_session` | Nothing; with Alpaca keys the older minutes come from Alpaca |
+| `Yahoo Finance: dropped the <T> bar for <session>, a session not finished yet ...` (or `no finished daily bars for <T> ...`, exit 1, when that was the only one; `1-minute bars for <session> are not kept ...` for the minutes) | `--session` named a session that had not closed 15 minutes before; Yahoo's row for it holds running values, so it is not stored | Rerun after the close; without `--session` the last closed session is used |
+| `TR_FEED must be sip or iex, not '<value>'` | `TR_FEED` names something other than an Alpaca feed (Yahoo is picked by `TR_BARS_SOURCE`, never by `TR_FEED`) | Set `TR_FEED` to `sip` or `iex`, or leave it out |
+| `this command needs Alpaca market data (news, corporate actions or 1-minute history), which Yahoo Finance does not serve: ...` | `tr news`, `tr reconcile`, `tr grade`, `tr label show`, `tr dataset` or `tr daily` while the bars come from Yahoo | Add both Alpaca keys to the file named and leave `TR_BARS_SOURCE` empty (or `alpaca`) |
 
 ### Retries
 
-Every HTTP call (Alpaca bars and news, EDGAR, OpenRouter and Anthropic model calls, prices and key reads) goes through
-one policy, `retry.DEFAULT`: up to 4 tries, a full-jitter wait of `uniform(0, min(30, 2**retry))` seconds, or the
-server's `Retry-After` (seconds or a date) capped at 30 s, and never more than 300 s in all. Only 429, 5xx (and
-Anthropic's 529, overloaded) and connection or timeout errors are retried; a 400, 401, 402, 403 or 404 fails at once,
-and any reply that arrived is returned with its cost and never retried, whether it parses or not (a refusal or a
-reply cut at `max_tokens` included). An error after retries ends with `(gave up after N tries)` (or `; a
+Every HTTP call (Alpaca or Yahoo bars, Alpaca news, EDGAR, OpenRouter and Anthropic model calls, prices and key
+reads) goes through one policy, `retry.DEFAULT`: up to 4 tries, a full-jitter wait of `uniform(0, min(30, 2**retry))`
+seconds, or the server's `Retry-After` (seconds or a date) capped at 30 s, and never more than 300 s in all. Only 429,
+5xx (and Anthropic's 529, overloaded) and connection or timeout errors are retried; a 400, 401, 402, 403 or 404 fails
+at once, and any reply that arrived is returned with its cost and never retried, whether it parses or not (a refusal
+or a reply cut at `max_tokens` included). An error after retries ends with `(gave up after N tries)` (or `; a
 Xs wait would pass the 300s budget`). A model call that was retried records `retry_count` and `last_error_class` on
 its trace call, and its cost includes any cost a failed try reported; a call that gives up names that amount in its
 error. Repeated `gave up` lines: check the provider's status page before rerunning. Both providers' failures share
@@ -189,15 +200,19 @@ one taxonomy (`providers/errors.py`): credit_exhausted, rate_limited, upstream_5
 
 ## Providers
 
-`TR_PROVIDER` picks who serves every model call except the teachers': `openrouter` (the default) or `anthropic`
-(the Messages API, ADR-014). Set it in the env file or the shell. Only the chosen provider's key is read.
+`TR_PROVIDER` picks who serves every model call except the teachers': `openrouter` or `anthropic` (the Messages API,
+ADR-014). Set it in the env file or the shell. Left unset (or empty, as in `.env.example`), the keys in the env file
+pick it: `anthropic` when only `ANTHROPIC_API_KEY` is there, `openrouter` when only `OPENROUTER_API_KEY` is, when both
+are, and when neither is. Either key is enough to run the champion; only the chosen provider's key is read. With
+neither key, a command that calls a model stops with one message that names both keys, the env file, the commands
+that need a key and those that work without one.
 
 | Role | Provider |
 |---|---|
-| champion and challenger (`analyze`, `thesis`, `daily`) | `TR_PROVIDER` |
-| experiment arms (`tr exp run`) | `TR_PROVIDER`; an arm with an OpenRouter `provider` table needs `openrouter` |
-| the judge (`tr grade --judge`) | `TR_PROVIDER`; the judge, `openai/gpt-6-sol`, is not Claude, so run it with `TR_PROVIDER=openrouter` |
-| teachers (`--arm teacher`, `daily --teachers`, the bake-off) | always OpenRouter (pinned DeepInfra routes); skipped with one line if `OPENROUTER_API_KEY` is missing |
+| champion and challenger (`analyze`, `thesis`, `daily`) | the provider |
+| experiment arms (`tr exp run`) | the provider; an arm with an OpenRouter `provider` table needs `openrouter` |
+| the judge (`tr grade --judge`) | the provider; the judge, `openai/gpt-6-sol`, is not Claude, so it needs `OPENROUTER_API_KEY` and provider `openrouter` |
+| teachers (`--arm teacher`, `daily --teachers`, the bake-off) | always OpenRouter (pinned DeepInfra routes); without `OPENROUTER_API_KEY`, `daily --teachers` skips them with one line and `--arm teacher` stops (`this step runs on OpenRouter only`) |
 
 Configs keep the OpenRouter id (`anthropic/claude-sonnet-5.5`). The Anthropic adapter sends the API id
 (`claude-sonnet-5-5`: prefix dropped, dots to hyphens); another vendor's id is refused before any call. Anthropic
@@ -207,6 +222,14 @@ price table in `providers/anthropic.py` (cache writes and hits included), record
 OpenRouter's are `provider_reported`. US-only routing (`inference_geo: "us"`, a route ending in `/us`) costs 1.1x on
 every token category and is not modelled, so such a call's derived cost is 10% low; our requests never ask for it.
 `tr usage` has no key-spend line for Anthropic (there is no such endpoint): compare the trace total with the Console.
+Under provider `anthropic` it never reads OpenRouter, even with `OPENROUTER_API_KEY` set. It prints the trace tables,
+`recorded spend $X on Anthropic under <runs dir>: recorded by tradingresearch (derived from token counts and the
+price table, not an Anthropic balance)`, the sum of the calls Anthropic served (ending `; N call(s) have no recorded
+cost (lower bound)` when some have none), and then where the balance and the billed spend are: console.anthropic.com
+(Anthropic's usage and cost API needs an Admin key). It never prints a balance. `TR_PROVIDER=openrouter tr usage`
+reads the OpenRouter key. With `TR_PROVIDER=anthropic` and no Anthropic key, the same lines end on the missing-key
+line, exit 1. With no model key at all it prints the trace tables and `No model API key found in <file> (tr usage
+needs none)`.
 `tr daily` prints the provider on its first line, dry run included. Background for the learner, with links to each
 API's docs: `docs/providers.md`.
 

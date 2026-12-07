@@ -2,6 +2,39 @@
 
 ## Unreleased
 
+- **Bars without an Alpaca key.** With no Alpaca keys in the env file, `tr bars`, `tr snapshot`, `tr screen`,
+  `tr analyze` and `tr exp run` take their daily and 1-minute bars from Yahoo Finance's chart endpoint; with both keys
+  nothing changes. `TR_BARS_SOURCE=alpaca` or `yahoo` chooses (a bad value stops with one line naming both);
+  `TR_FEED` now takes only `sip` or `iex`, also in one line. Yahoo bars are split-adjusted, have no trade count or
+  VWAP, and are stored, read back and cited as `feed=yahoo`, so they never mix with Alpaca's; `tr bars` and
+  `tr analyze` say `source yahoo` on their header line, `tr snapshot` on stderr (its stdout stays JSON). A session
+  still trading is dropped with one line, never stored as a final bar. Yahoo keeps 1-minute bars for about 30 days:
+  an older session leaves `vwap_session` out and says so. Each Yahoo failure (rate limit, server error, unknown
+  ticker or no data, no connection, a reply that is not chart JSON) is one line and exit 1.
+  News, reconcile, grade, label show, dataset and daily still need the Alpaca keys and say so in one line. The README
+  covers SIP, IEX and Yahoo volume (not comparable across sources) and Yahoo's terms (personal research only).
+  No new dependency: the endpoint is one GET returning JSON, which the existing httpx client, retry policy and
+  error lines already handle; yfinance would add a package and its own HTTP stack, cache and retries for the one call
+  used, and would hide the request URL that each bar's source record cites.
+
+- **Either model key is enough.** With `TR_PROVIDER` unset or empty, the keys in the env file pick the provider:
+  `anthropic` when only `ANTHROPIC_API_KEY` is set, `openrouter` otherwise (only its key, both, or neither).
+  OpenRouter stays fully supported and `TR_PROVIDER` still wins. With neither key, a command that calls a model
+  stops with one message that names both keys and the env file and lists the commands that work without one; an
+  OpenRouter-only step (teachers, the judge, the batch judge) says so, and a non-Claude model on Anthropic names the
+  key that can serve it. `tr usage` with only an Anthropic key prints the spend tradingresearch recorded for the calls
+  Anthropic served and points to the Console for the balance, which it never prints. `tr usage --account` and
+  `tr slo --account` say `provider anthropic` (it may come from the keys). `.env.example` leaves `TR_PROVIDER` empty.
+
+- **A refused or misplaced model key is one line.** `tr usage` follows the provider: under provider `anthropic` it
+  never reads OpenRouter, even with `OPENROUTER_API_KEY` set (`TR_PROVIDER=openrouter tr usage` reads the OpenRouter
+  key). When OpenRouter or Anthropic refuses a key (HTTP 401 or 403) on a model call or a key read, the command ends
+  with `OpenRouter rejected OPENROUTER_API_KEY (401 Unauthorized). Check the key in <file>.` (or the Anthropic one)
+  and exit 1, instead of a traceback (one line per provider when both refuse); a failed call is still recorded and
+  nothing more is sent to that provider, while the other provider's calls still go. A key in the other provider's
+  slot, told by its `sk-ant-` or `sk-or-` prefix, stops the command before anything is sent with one line saying
+  where to move it. No line prints a key or the provider's reply.
+
 - COST-3b (2026-11-18): the OpenRouter account as a reading. `openrouter.key_reading()` / `credits()` (free GETs); `tr usage --account` compares the traced spend since the last `key_reading` ledger row with the key's own counter (a gap over `--alert-usd` $0.025 is re-read 60 s later and alerts only when two reads agree), alerts under `--min-credit-usd` ($1.80 = 3 x the daily budget), exit 1 on either; `tr slo --account` adds a `credits` reading (plain `tr slo` unchanged); a paid `tr daily` on OpenRouter plans the evening silently, reads the balance once before its first paid call and records every paid step `stopped credits: ...` with nothing spent when the balance is under the estimate, and a champion step refused with `insufficient_credits` skips the teacher step. Motivated by the 2026-11-17 W7RefB `BudgetExceeded` run ($1.029382 spent, no result, which a settled key-vs-trace gap would have flagged) and the COST-SPIKE 14:50 addendum (the live run at $0.365 left paid for 7 refused theses while the teacher step kept spending). Runbook "Credits", slo-review and ADR-004 addenda.
 
 - **Week 8 replication result (ADR-011 Amendment 1, "Result (replication)").** The pre-registered second `sonnet`

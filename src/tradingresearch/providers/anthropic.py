@@ -32,7 +32,7 @@ from gigai_core.providers import (
 from .. import redact
 from ..records import clean_route
 from ..retry import DEFAULT, Policy, retry_after
-from .errors import CREDIT_EXHAUSTED, HttpFailure
+from .errors import CREDIT_EXHAUSTED, STATUS, HttpFailure, key_rejected, not_sent
 from .openrouter import exchange_key
 
 API = "https://api.anthropic.com/v1"
@@ -226,6 +226,7 @@ class Anthropic:
         refused = [name for name in ("temperature", "top_p", "seed") if getattr(s, name) is not None]
         if refused:
             raise UnsupportedRequestField(refused)
+        not_sent("Anthropic")
         body = self.body(request)
         if all(t.role in ("system", "user") for t in request.turns):  # a fresh exchange, not a tool-loop follow-up
             self.routes[exchange_key(request)] = []
@@ -271,8 +272,8 @@ class Anthropic:
         t0 = time.monotonic()
         response = self._http.post("/messages", json=body)
         latency_ms = int((time.monotonic() - t0) * 1000)
-        if response.status_code == 401:
-            raise AuthenticationRequired("Anthropic rejected the key (401)")
+        if response.status_code in STATUS:
+            raise key_rejected("Anthropic", response.status_code)
         if response.status_code != 200:
             raise failure(response)
         data = response.json()

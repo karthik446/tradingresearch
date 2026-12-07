@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from .. import journal, screen, sessions
-from .common import alpaca_client, edgar_client, session_arg
+from .common import bars_client, edgar_client, session_arg, source_token
 
 
 def cmd_screen(args, cfg) -> None:
@@ -19,13 +19,13 @@ def cmd_screen(args, cfg) -> None:
     if results:
         note = f"stored run, {len(results)} rows (a re-run adds nothing)"
     else:
-        with alpaca_client(cfg) as http:
+        with bars_client(cfg) as http:
             fetched = screen.fetch_missing(conn, http, [*universe, "SPY"], day, cfg.feed)
         since = journal.last_screened(conn, day) or sessions.previous(day)
         results = screen.run(conn, edgar_client(cfg), universe, day, since, cfg.feed)
         note = f"fetched bars for {len(fetched)}, 8-Ks accepted after the {since} close"
     print(f"screen {day}  universe {len(universe)}  regime {screen.regime(conn, day, cfg.feed)}  "
-          f"code {screen.CODE_VERSION}  {note}")
+          f"code {screen.CODE_VERSION}  {note}{source_token(cfg)}")
     print("\n".join(screen.render(results, args.top)))
 
 

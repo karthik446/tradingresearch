@@ -14,7 +14,7 @@ from gigai_core.budget import BudgetExceeded
 from gigai_core.providers import ModelRequest, Turn, request_sha256
 
 from .. import evals, grade, journal, providers, reconcile_run, trace
-from ..config import require
+from ..config import model_key, openrouter_only, wrong_slot
 from ..providers import openrouter
 from ..records import Thesis
 from .common import alpaca_client
@@ -75,14 +75,13 @@ def judge_lines(conn, args, cfg) -> list[str]:
 
 def batch_key(cfg) -> str:
     """The OpenRouter key, or exit 2 naming the variable (never its value) before any request: a batch is
-    OpenRouter's whatever `TR_PROVIDER` says, and the judge's vendor rule refuses Anthropic anyway."""
-    try:
-        key = require(cfg.openrouter_key, providers.KEYS["openrouter"])
-    except SystemExit as exc:
-        print(exc, file=sys.stderr)
-        raise SystemExit(2) from None
+    OpenRouter's whatever `TR_PROVIDER` says, and the judge's vendor rule refuses Anthropic anyway. A key in the wrong
+    slot exits with `config.wrong_slot`'s line."""
+    if not cfg.openrouter_key and not wrong_slot(cfg, "openrouter"):
+        print(openrouter_only(), file=sys.stderr)
+        raise SystemExit(2)
     providers.check_models(cfg, "judge", [evals.JUDGE_MODEL])
-    return key
+    return model_key(cfg, "openrouter")
 
 
 def batch_price():

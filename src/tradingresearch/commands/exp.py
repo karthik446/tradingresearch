@@ -15,7 +15,7 @@ from gigai_core.budget import BudgetExceeded
 from gigai_core.comparison import ComparisonRefused
 
 from .. import analyze as an, experiment, guards, journal, providers
-from .common import alpaca_client, edgar_client
+from .common import bars_client, edgar_client, source_token
 
 
 def cmd_exp_run(args, cfg) -> None:
@@ -27,12 +27,13 @@ def cmd_exp_run(args, cfg) -> None:
                          f"TR_PROVIDER={cfg.provider} cannot carry (set TR_PROVIDER=openrouter)")
     provider = providers.make_provider(cfg, "experiment")
     conn = journal.connect(cfg.db_path)
-    with alpaca_client(cfg) as http:
+    with bars_client(cfg) as http:
         edgar = edgar_client(cfg)
         contexts = [an.gather(conn, http, edgar, t, s, cfg.data_dir, cfg.feed)
                     for s in config.sessions for t in config.tickers]
     print(f"experiment {config.name}: {len(contexts)} ticker-days x {len(config.arms)} arm(s), "
-          f"graders {', '.join(config.graders)}, cap ${config.max_usd_per_arm:.2f}/arm, provider {cfg.provider}")
+          f"graders {', '.join(config.graders)}, cap ${config.max_usd_per_arm:.2f}/arm, provider {cfg.provider}"
+          f"{source_token(cfg)}")
     for arm in config.arms:  # the models each arm asks: a pipeline arm's per step (its `route`) and its fallback
         steps = (f"analyze {arm.analyze_model}  thesis {arm.thesis_model}  fallback {arm.route.fallback or 'none'}"
                  if arm.kind == "pipeline" else f"model {arm.model}")

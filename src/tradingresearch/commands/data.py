@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 import json
+import sys
 
-from .. import alpaca, analyze as an, journal, sessions
+from .. import alpaca, analyze as an, journal, sessions, yahoo
 from ..edgar import latest_frames
-from .common import alpaca_client, context_for, edgar_client, session_arg
+from .common import bars_client, context_for, edgar_client, session_arg, source_token
 
 
 def cmd_sessions(args, cfg) -> None:
@@ -20,12 +21,13 @@ def cmd_bars(args, cfg) -> None:
     end = session_arg(args.session)
     start = sessions.recent(args.sessions, end)[0]
     conn = journal.connect(cfg.db_path)
-    with alpaca_client(cfg) as http:
-        frame = alpaca.daily_bars(http, args.tickers, start, end, feed=cfg.feed)
+    source = yahoo if cfg.feed == yahoo.FEED else alpaca
+    with bars_client(cfg) as http:
+        frame = source.daily_bars(http, args.tickers, start, end, feed=cfg.feed)
     for ticker in args.tickers:
         rows = frame[frame["ticker"] == ticker]
         alpaca.store_daily(conn, rows, feed=cfg.feed, adjustment="split")
-        print(f"{ticker}: {len(rows)} daily bars {start}..{end} feed={cfg.feed}")
+        print(f"{ticker}: {len(rows)} daily bars {start}..{end} feed={cfg.feed}{source_token(cfg)}")
     print(frame.groupby("ticker").tail(2).to_string(index=False))
 
 
@@ -40,6 +42,8 @@ def cmd_facts(args, cfg) -> None:
 
 def cmd_snapshot(args, cfg) -> None:
     _, ctx = context_for(args, cfg)
+    if source_token(cfg):  # on stderr, so stdout stays the JSON (or the prompt) alone
+        print(f"snapshot {ctx.ticker} {ctx.session}{source_token(cfg)}", file=sys.stderr)
     if args.prompt:
         print(an.render(ctx))
         print(f"\ncontext_tokens={an.context_tokens(an.system_prompt(an.DEFAULT_PROMPT), an.render(ctx))}")

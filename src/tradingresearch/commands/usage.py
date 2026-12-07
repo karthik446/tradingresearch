@@ -1,7 +1,9 @@
 """`tr usage`: cost per run, arm, day, call, step, model or tag from the saved run files joined with the cost ledger
 (`TR_LEDGER`), then the OpenRouter key's spend (a free read). `--all-dirs` reads every `runs` directory under `data/`
 and `data-dev/` and counts the ledger rows whose run file is gone (COST-SPIKE §2.2, §2.4). Anthropic has no key-spend
-endpoint: under TR_PROVIDER=anthropic the trace tables are the record.
+endpoint: under provider anthropic `tr usage` never reads OpenRouter, even with its key set; it prints the trace
+tables, the spend tradingresearch recorded for the calls Anthropic served (never a balance) and points to the Console
+for the billed amount. `TR_PROVIDER=openrouter tr usage` reads the OpenRouter key.
 
 `--account` (COST-3b, COST-SPIKE 2.5) also reads the account's credits, compares the key's move since the previous
 reading with the calls traced since then, appends a `key_reading` row to the ledger, and exits 1 on a settled gap
@@ -15,12 +17,18 @@ from datetime import UTC, date, datetime
 
 from .. import config, slo_check, trace, usage
 from ..analyze import append_ledger
-from ..config import Settings, require
+from ..config import Settings
 from ..providers import openrouter
 
 SETTLE_S = 60.0  # a call's cost lands at the key a little after the call: two reads this far apart must agree
 SLEEP: Callable[[float], None] = time.sleep  # the settled read's wait; tests replace it
 NO_KEY = "OPENROUTER_API_KEY is not set: key usage and the reconcile line are skipped (trace tables only)"
+NO_MODEL_KEY = ("No model API key found in {} (tr usage needs none): key usage and the reconcile line are skipped "
+                "(trace tables only)")
+RECORDED = "recorded by tradingresearch (derived from token counts and the price table, not an Anthropic balance)"
+CONSOLE = ("Account balance and billed spend: console.anthropic.com (Anthropic has no balance or per-key spend "
+           "endpoint for a normal API key; its usage and cost API needs an Admin key, "
+           "https://platform.claude.com/docs/en/manage-claude/usage-cost-api).")
 
 VIEWS = {"call": usage.by_call, "run": usage.by_run, "arm": usage.by_arm, "day": usage.by_day,
          "step": usage.by_step, "model": usage.by_model, "tag": usage.by_tag}
@@ -64,6 +72,12 @@ def traced_since(every: list[trace.Call], orphans: list[usage.LedgerRow], since:
     return round(calls + sum(row.spent_usd for row in orphans if row.created_at >= since), 6)
 
 
+def no_key(cfg: Settings) -> str:
+    """The note of a read on OpenRouter without its key: no model key at all names the env file and says none is
+    needed; an Anthropic key under TR_PROVIDER=openrouter names the missing OpenRouter key."""
+    return NO_KEY if cfg.anthropic_key else NO_MODEL_KEY.format(config.env_file_shown())
+
+
 def account(cfg: Settings, every: list[trace.Call], orphans: list[usage.LedgerRow], *, alert_usd: float,
             min_credit_usd: float, clock: Callable[[], datetime] | None = None,
             sleep: Callable[[float], None] | None = None) -> int:
@@ -73,12 +87,12 @@ def account(cfg: Settings, every: list[trace.Call], orphans: list[usage.LedgerRo
     Anthropic has no account endpoint, so the read is skipped and no row is written. The row's `at` is taken after
     the last /key read, so a call that lands during the waits is counted once, in the next window."""
     if cfg.provider == "anthropic":
-        print("TR_PROVIDER=anthropic: Anthropic has no account endpoint, so --account is skipped (no key_reading row)")
+        print("provider anthropic: Anthropic has no account endpoint, so --account is skipped (no key_reading row)")
         return 0
-    if not cfg.openrouter_key:
-        print(NO_KEY)
+    if not cfg.openrouter_key and not config.wrong_slot(cfg, "openrouter"):
+        print(no_key(cfg))
         return 0
-    key = require(cfg.openrouter_key, "OPENROUTER_API_KEY")
+    key = config.model_key(cfg, "openrouter")
     clock = clock or (lambda: datetime.now(UTC))
     sleep = sleep or SLEEP
     now = clock()
@@ -184,17 +198,24 @@ def cmd_usage(args, cfg) -> None:
     if args.by not in LEDGER_KEYS and orphans:
         print(f"{len(orphans)} ledger-only run(s) (run file not found) left out of --by {args.by}: a ledger row has "
               "no per-call detail; --by run, step, tag or day counts them")
-    if cfg.provider == "anthropic":
-        print("TR_PROVIDER=anthropic: Anthropic has no key-spend endpoint, so its calls are reconciled from the trace "
-              "tables above (costs derived from the price table); the Console shows the billed amount")
+    if cfg.provider == "anthropic":  # never an OpenRouter read, even with its key: no key line, never a balance
+        recorded = usage.total(call for call in every if call.provider == "anthropic")
+        lower = (f"; {recorded.calls_without_cost} call(s) have no recorded cost (lower bound)"
+                 if recorded.calls_without_cost else "")
+        print(f"recorded spend ${recorded.cost_usd:.6f} on Anthropic under {where}: {RECORDED}{lower}")
+        print(CONSOLE)
+        if args.account:
+            account(cfg, every, unfiltered, alert_usd=args.alert_usd, min_credit_usd=args.min_credit_usd)
+        config.model_key(cfg, "anthropic")  # never sent here: a missing key, or one in the wrong slot, is its line
+        return
     if args.account:
         if account(cfg, every, unfiltered, alert_usd=args.alert_usd, min_credit_usd=args.min_credit_usd):
             raise SystemExit(1)
         return
-    if not cfg.openrouter_key:
-        print(NO_KEY)
+    if not cfg.openrouter_key and not config.wrong_slot(cfg, "openrouter"):
+        print(no_key(cfg))
         return
-    key_usage = openrouter.key_usage(require(cfg.openrouter_key, "OPENROUTER_API_KEY"))
+    key_usage = openrouter.key_usage(config.model_key(cfg, "openrouter"))
     traced = usage.total(every).cost_usd
     print(f"openrouter key usage ${key_usage:.6f}")
     print(f"trace total ${traced:.6f} vs key lifetime ${key_usage:.6f} (the key also paid for runs outside "

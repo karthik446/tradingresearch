@@ -1,6 +1,7 @@
-"""One provider interface (ADR-014). `TR_PROVIDER` (`openrouter`, the default, or `anthropic`) picks the adapter for
-every model call except the teachers': the champion and challenger (`analyze`, `thesis`, `daily`), experiment arms
-and the judge. Teachers are not Claude and always run on OpenRouter. Only the chosen provider's key is read.
+"""One provider interface (ADR-014). `TR_PROVIDER` (`openrouter` or `anthropic`; unset: `anthropic` when only its key
+is in the env file, else `openrouter`, see `config.pick_provider`) picks the adapter for every model call except the
+teachers': the champion and challenger (`analyze`, `thesis`, `daily`), experiment arms and the judge. Teachers are not
+Claude and always run on OpenRouter. Only the chosen provider's key is read.
 
 Both adapters are gigai-core `ModelProvider`s with the same `route_for`, `routes` and `served`, and both map their
 failures into `errors.py`. A provider change for a role is a new route, never the same route: the trace's identity
@@ -15,15 +16,15 @@ from datetime import UTC, datetime
 from gigai_core.budget import Price
 from gigai_core.providers import ModelRequest, ModelResult, ProviderError, ProviderIdentity, TokenUsage, request_sha256
 
-from .. import redact
-from ..config import Settings, require
+from .. import config, redact
+from ..config import Settings
 from ..retry import retryable
 from . import anthropic, openrouter
 from .anthropic import Anthropic
 from .openrouter import OpenRouter, Routing
 
 ROLES = ("champion", "experiment", "judge", "teacher")
-KEYS = {"openrouter": "OPENROUTER_API_KEY", "anthropic": "ANTHROPIC_API_KEY"}
+OPENROUTER_ONLY = ("teacher", "judge")  # not Claude: a missing OpenRouter key is `config.openrouter_only`
 
 
 def name_for(cfg: Settings, role: str) -> str:
@@ -34,14 +35,28 @@ def name_for(cfg: Settings, role: str) -> str:
 
 
 def make_provider(cfg: Settings, role: str, *, routing: Routing | None = None) -> OpenRouter | Anthropic:
-    """The role's adapter, built with its provider's key only; a missing key exits with one line naming it. `routing`
+    """The role's adapter, built with its provider's key only (`config.model_key`): a key in the wrong slot or a
+    missing one exits with one line (`config.openrouter_only` for a missing key of a teacher or the judge). `routing`
     (a teacher's host pin) is OpenRouter's alone."""
     name = name_for(cfg, role)
     if name == "anthropic":
         if routing is not None:
             raise SystemExit("an OpenRouter routing table cannot run on TR_PROVIDER=anthropic")
-        return Anthropic(require(cfg.anthropic_key, KEYS[name]))
-    return OpenRouter(require(cfg.openrouter_key, KEYS[name]), routing=routing)
+        return Anthropic(config.model_key(cfg, name))
+    missing = config.openrouter_only() if role in OPENROUTER_ONLY else None
+    return OpenRouter(config.model_key(cfg, name, missing), routing=routing)
+
+
+def cannot_serve(cfg: Settings, role: str, model: str) -> str:
+    """Why Anthropic refuses `model` (another vendor's): the model and the key that can serve it, never its value."""
+    line = f"{model} is not a Claude model, so ANTHROPIC_API_KEY cannot serve it; only OPENROUTER_API_KEY can"
+    if cfg.openrouter_key:  # both keys and provider anthropic: TR_PROVIDER=anthropic was set
+        return f"{line}, and it is set: run this with TR_PROVIDER=openrouter"
+    if role == "judge":
+        line = f"the judge {model}: {config.openrouter_only()}"
+    else:
+        line += f": add it to {config.env_file_shown()}"
+    return line + (" and set TR_PROVIDER=openrouter" if cfg.provider_set else "")
 
 
 def check_models(cfg: Settings, role: str, models: list[str]) -> None:
@@ -51,7 +66,7 @@ def check_models(cfg: Settings, role: str, models: list[str]) -> None:
             try:
                 anthropic.wire_model(model)
             except anthropic.WrongProvider as error:
-                raise SystemExit(str(error)) from error
+                raise SystemExit(cannot_serve(cfg, role, model)) from error
 
 
 def prices(cfg: Settings, role: str, models: list[str]) -> dict[str, Price]:

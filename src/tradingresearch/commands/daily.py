@@ -17,6 +17,7 @@ from types import SimpleNamespace
 
 from .. import (analyze as an, daily, grade, journal, providers, reconcile_run, rules, screen, teacher as tc,
                 thesis as th)
+from ..config import model_key, openrouter_only
 from ..providers import anthropic, openrouter
 from .common import alpaca_client, edgar_client
 from .reconcile import completed_session
@@ -104,7 +105,7 @@ def credit_reader(cfg, paid: bool) -> Callable[[], float] | None:
     OpenRouter with a key has one (Anthropic has no account endpoint; a missing key is already the provider's line)."""
     if not paid or cfg.provider != "openrouter" or not cfg.openrouter_key:
         return None
-    key = cfg.openrouter_key.reveal()
+    key = model_key(cfg, "openrouter")
     return lambda: openrouter.credits(key).left
 
 
@@ -119,7 +120,7 @@ def cmd_daily(args, cfg) -> None:
     print(f"daily {day}: provider {cfg.provider}, champion {an.DEFAULT_MODEL}{wire}; teachers on openrouter")
     teaching = args.teachers
     if teaching and cfg.provider != "openrouter" and not cfg.openrouter_key:
-        print("teachers skipped: OPENROUTER_API_KEY is not set (teachers run on OpenRouter only)")
+        print(f"teachers skipped: {openrouter_only()}")
         teaching = False
     # the teachers share the champion's client on OpenRouter, as before; under another provider they get their own
     teacher_provider = (provider if cfg.provider == "openrouter" or not paid or not teaching
@@ -157,7 +158,7 @@ def register(sub) -> None:
                         "out)")
     p.add_argument("--teachers", action="store_true",
                    help="then run the 3 pinned teachers on the session's 4 drawn bake-off names (paid, SPIKE §9.4); "
-                        "a teacher failure never changes the exit code")
+                        "a teacher failure never changes the exit code, except a refused key (exit 1)")
     p.add_argument("--teacher-max-usd", type=float, default=daily.TEACHER_MAX_USD,
                    help="stop the teacher step before a call whose worst case would take this session's teacher "
                         "spend past this (default 0.40)")

@@ -62,7 +62,7 @@ def tr_exp(tmp_path: Path, monkeypatch, path: Path, provider, priced_models: dic
     monkeypatch.delitem(GRADERS, experiment.RESISTED, raising=False)
     by_ticker = {ctx.ticker: ctx for ctx in ten()}
     monkeypatch.setattr(an, "gather", lambda conn, http, edgar, ticker, session, cache, feed: by_ticker[ticker])
-    monkeypatch.setattr(exp, "alpaca_client", lambda cfg: nullcontext())
+    monkeypatch.setattr(exp, "bars_client", lambda cfg: nullcontext())
     monkeypatch.setattr(exp, "edgar_client", lambda cfg: None)
     monkeypatch.setattr(exp.providers, "check_models", lambda cfg, role, models: None)
     monkeypatch.setattr(exp.providers, "make_provider", lambda cfg, role: provider)

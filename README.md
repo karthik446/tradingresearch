@@ -31,7 +31,7 @@ The desk's daily loop, one command each (`uv run tr <command> --help` has the fl
 | `tr report` | one scorecard per arm and horizon (never pooled): Wilson win rate, mean r_net and real − shadow with a session-cluster bootstrap, MFE/MAE, MDE, P1 2x2, cost per run |
 | `tr learn` | the playbook per horizon and setup type (thin cells flagged, never hidden); `--status` lists pre-registered rule changes with their paired sessions, the §8.3 rule and the MDE; `--decide CHANGE_ID` writes only a final decision; no model call |
 | `tr slo` | the after-close SLOs from the first live session, 2026-11-17 (finished by 17:30 ET, zero missed sessions, fresh bars); exit 1 on a breach |
-| `tr usage` | cost per call, run, arm or day from the trace |
+| `tr usage` | cost per call, run, arm or day from the trace; under provider `anthropic` it never reads OpenRouter (`TR_PROVIDER=openrouter tr usage` reads the OpenRouter key) |
 | `tr bakeoff draw` / `report` | the date-seeded 4-name draw and the per-teacher report for the teacher bake-off |
 
 `uv run python ci/gate.py` is the free CI gate (reconcile goldens and prompt hashes). `tests/test_week2.py` fails by design at `week-2-start`: it is your week-2 acceptance test. Likewise `tests/test_week4.py` is the week-4 acceptance test (tools, the tool loop, ADR-005, the first rule change; runbook "Week 4 acceptance"), `tests/test_week5.py` the week-5 one (per-section grounding, the context ablation, ADR-007, ADR-008; runbook "Week 5 acceptance"), and `tests/test_week6.py` the week-6 one (retrieval scoping, 30 labelled queries, the `citation_accuracy` grader, the retrieval experiment, ADR-009; runbook "Week 6 contract").
@@ -141,15 +141,46 @@ Cross-cutting:
 
 ### Accounts and keys
 
-- **Alpaca market data:** `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` (a paper account is enough). `tr` calls
-  only Alpaca's market-data host (`DATA_HOST` in `alpaca.py`), never a trading endpoint.
+- **Bars need no key.** Without Alpaca keys, daily and 1-minute bars come from Yahoo Finance's chart endpoint
+  (`yahoo.py`): prices split-adjusted, no trade count or VWAP (`n` and `vw` stay empty). `TR_BARS_SOURCE=alpaca` or
+  `yahoo` chooses; left empty, it is `alpaca` when both Alpaca keys are in the settings file and `yahoo` otherwise, so a
+  setup with keys keeps its Alpaca bars. `TR_FEED` takes only `sip` or `iex` and never picks Yahoo. Under Yahoo the
+  stored rows say `feed=yahoo`, the bars' source record points at the chart URL, `tr bars` and `tr analyze` print
+  `source yahoo` on their header line, and `tr snapshot` prints its `source yahoo` header on stderr, so its stdout
+  stays plain JSON. A session still trading is never stored: Yahoo's row for it holds running values, so a session
+  after the last one closed at least 15 minutes ago is dropped, with one line. Yahoo keeps 1-minute bars for about
+  30 days, so an older session has no `vwap_session` (one line says so), and with Yahoo that value is weighted by each
+  minute's typical price (high + low + close) / 3, an approximation of Alpaca's.
+- **Alpaca market data (optional):** `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` (a paper account is enough). `tr`
+  calls only Alpaca's market-data host (`DATA_HOST` in `alpaca.py`), never a trading endpoint. News, corporate
+  actions and 1-minute bars older than Yahoo keeps come from Alpaca only, so `tr news`, `tr reconcile`, `tr grade`,
+  `tr label show`, `tr dataset` and `tr daily` need the keys; under Yahoo they stop with one line naming them.
+- **Feeds and volume.** Alpaca's `sip` feed (`TR_FEED`, the default) is the consolidated tape of every US exchange;
+  the free plan serves it on historical requests that end at least 15 minutes ago. `iex` is the one exchange IEX, so
+  its volume and trade count are a small part of the market's (Alpaca's FAQ shows AAPL on 2023-09-29: 923,134 shares
+  on IEX against 51,861,083 on the tape, https://docs.alpaca.markets/docs/market-data-faq). Yahoo's volume is the
+  whole market's. Rows from each feed are stored and read apart (`feed` is part of a bar's key), but `rel_volume` and
+  any volume rule are only comparable within one feed: do not compare runs made on different sources.
+- **Yahoo's terms.** Yahoo publishes no keyless market-data API; the chart endpoint is undocumented and may change or
+  stop. Yahoo's Terms of Service (https://legal.yahoo.com/us/en/yahoo/terms/otos/index.html, section 2) forbid
+  collecting data from its services by automated means without Yahoo's prior permission, reusing them for any
+  commercial purpose, and redistributing them; its Developer API Terms
+  (https://legal.yahoo.com/us/en/yahoo/terms/product-atos/apiforydn/index.html) let Yahoo rate-limit at its
+  discretion. The yfinance project, which reads the same endpoint, says in its README
+  (https://github.com/ranaroussi/yfinance) that the Yahoo Finance API "is intended for personal use only". Use Yahoo
+  bars for personal research only, never redistribute them, and use Alpaca or another licensed feed for anything else;
+  that choice and its risk are yours.
 - **SEC EDGAR:** no key; `TR_SEC_USER_AGENT` carries your name and email, as the SEC asks.
-- **A model provider:** `ANTHROPIC_API_KEY` with `TR_PROVIDER=anthropic`, or `OPENROUTER_API_KEY` with
-  `TR_PROVIDER=openrouter` (the default).
+- **A model key: either one is enough.** `ANTHROPIC_API_KEY` alone runs the model calls on Anthropic (all but the
+  OpenRouter-only steps below); `OPENROUTER_API_KEY` alone, or both keys, runs them on OpenRouter.
+  `TR_PROVIDER=anthropic` or `openrouter` chooses when you have both. Put the key in `.env` (below), which is
+  git-ignored and never committed; `.env` must exist for the commands that call a model (`tr analyze`, `tr thesis`,
+  `tr daily` unless `--dry-run` or `--no-model`, `tr exp run`, `tr grade --judge`). The other commands and `pytest`
+  need no model key.
 - **`OPENROUTER_API_KEY` whatever the provider,** but only for the teachers and the teacher bake-off (`--arm teacher`,
   `tr daily --teachers`), the P1 judge (`tr grade --judge`; the judge, `openai/gpt-6-sol`, is not Claude, so the
-  Anthropic adapter refuses it) and the batch judge (`tr grade --judge --batch`, always OpenRouter). With
-  `TR_PROVIDER=anthropic` and none of those, the OpenRouter key can stay empty.
+  Anthropic adapter refuses it) and the batch judge (`tr grade --judge --batch`, always OpenRouter). With only an
+  Anthropic key and none of those, the OpenRouter key can stay empty.
 
 ### The settings file
 
@@ -159,14 +190,20 @@ the shell. `TR_ENV_FILE=<path>` reads another file instead (the LaunchAgent uses
 
 | Variable | Needed for |
 |---|---|
-| `APCA_API_KEY_ID`, `APCA_API_SECRET_KEY` | Alpaca bars and news (a paper account is enough) |
+| `APCA_API_KEY_ID`, `APCA_API_SECRET_KEY` | optional: Alpaca bars and news (a paper account is enough) |
+| `TR_BARS_SOURCE` | where bars come from: `alpaca` or `yahoo`; empty: `alpaca` with both Alpaca keys, else `yahoo` |
 | `TR_SEC_USER_AGENT` | EDGAR: `"Your Name you@example.com"` |
-| `TR_PROVIDER` | who serves the model calls: `openrouter` (default) or `anthropic` (runbook, "Providers") |
-| `OPENROUTER_API_KEY` | model calls when `TR_PROVIDER=openrouter`, and the teachers whatever the provider |
-| `ANTHROPIC_API_KEY` | model calls when `TR_PROVIDER=anthropic` |
-| `TR_FEED` | `sip` (default) or `iex` |
+| `TR_PROVIDER` | who serves the model calls: `openrouter` or `anthropic`; empty: picked from the keys (runbook, "Providers") |
+| `OPENROUTER_API_KEY` | model calls on OpenRouter, and the teachers and the judge whatever the provider |
+| `ANTHROPIC_API_KEY` | model calls on Anthropic |
+| `TR_FEED` | the Alpaca feed: `sip` (default) or `iex` |
 
-Only the chosen provider's key is needed; a missing one stops the command with one line naming it.
+With neither key, a command that calls a model stops with one message naming both keys and the file to put them in,
+and listing the commands that work without one. With `TR_PROVIDER` set, a missing key for that provider stops the
+command with one line naming it. A key in the other provider's slot (an `sk-ant-` key in `OPENROUTER_API_KEY`, or an
+`sk-or-` key in `ANTHROPIC_API_KEY`) stops it before anything is sent, with one line saying where to move it. A key
+the provider refuses (HTTP 401 or 403) ends the command with one line and exit 1, for example
+`OpenRouter rejected OPENROUTER_API_KEY (401 Unauthorized). Check the key in .env.` The key is never printed.
 
 ### What it costs
 
@@ -179,10 +216,11 @@ experiments cost more: the week-8 routing run spent $5.6118 in all ("Week 8: rou
 
 ### US-only
 
-The market data, the screen and the SEC filings cover US-listed equities: bars and news come from Alpaca's US stock
-data (`TR_FEED` `sip` or `iex`), sessions follow the NYSE calendar (`sessions.py`), and EDGAR holds SEC filers'
-filings. The Alpaca account this repo was built with is a US data account. Whether Alpaca opens a data account for you
-where you live is Alpaca's decision; nothing here checks it.
+The market data, the screen and the SEC filings cover US-listed equities: bars come from Alpaca's US stock data
+(`TR_FEED` `sip` or `iex`) or from Yahoo Finance, news from Alpaca, sessions follow the NYSE calendar (`sessions.py`),
+and EDGAR holds SEC filers' filings. Yahoo also lists tickers on other exchanges, but their days would not match the
+NYSE sessions. The Alpaca account this repo was built with is a US data account. Whether Alpaca opens a data account
+for you where you live is Alpaca's decision; nothing here checks it.
 
 ### No orders
 
