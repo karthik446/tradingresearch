@@ -133,11 +133,11 @@ def credits(cfg: Settings, budget: float = COST_BUDGET_USD,
             read: Callable[[str], openrouter.Credits] | None = None) -> Slo:
     """`tr slo --account` only: the OpenRouter balance (GET /credits, a free read over the network) against
     `CREDIT_DAYS` x the daily budget, so a low account is a reading before a run is refused for it (COST-3b). No data
-    under TR_PROVIDER=anthropic (no account endpoint), with no key, or when the read fails."""
+    under provider anthropic (no account endpoint), with no key, or when the read fails."""
     floor = min_credit(budget)
     target = f"at least ${floor:.2f} left at OpenRouter ({CREDIT_DAYS} x the daily budget ${budget:.2f})"
     if cfg.provider == "anthropic":
-        return Slo("credits", None, "no data: TR_PROVIDER=anthropic has no account endpoint", target)
+        return Slo("credits", None, "no data: provider anthropic has no account endpoint", target)
     if not cfg.openrouter_key:
         return Slo("credits", None, "no data: OPENROUTER_API_KEY is not set", target)
     try:
@@ -205,7 +205,7 @@ def add_arguments(p: argparse.ArgumentParser) -> None:
                    help=f"the cost target for the session's first paid run (default {COST_BUDGET_USD:.2f})")
     p.add_argument("--account", action="store_true",
                    help=f"also read the OpenRouter balance (one network call): a `credits` line, met when at least "
-                        f"{CREDIT_DAYS} x --budget-usd is left; no data under TR_PROVIDER=anthropic")
+                        f"{CREDIT_DAYS} x --budget-usd is left; no data under provider anthropic")
 
 
 def run(args: argparse.Namespace, cfg: Settings, now: datetime | None = None) -> int:

@@ -15,4 +15,4 @@ options:
                         (default 0.60)
   --account             also read the OpenRouter balance (one network call): a
                         `credits` line, met when at least 3 x --budget-usd is
-                        left; no data under TR_PROVIDER=anthropic
+                        left; no data under provider anthropic

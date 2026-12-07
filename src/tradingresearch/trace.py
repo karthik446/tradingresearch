@@ -24,6 +24,7 @@ class Call(CoreModel):
     item_id: str
     started_at: AwareDatetime
     model: str
+    provider: str  # who served the call: the adapter identity's provider (`openrouter`, `anthropic`)
     provider_route: str  # the model OpenRouter says served the call; the upstream host is not in the trace
     arm: str | None
     prompt_tokens: int | None  # prompt tokens including cache writes and reads, as the adapter recorded them
@@ -105,7 +106,8 @@ def calls(run_path: Path) -> Iterator[Call]:
             cache_write, cache_read = cache_tokens(call.usage.raw)
             yield Call(
                 run_id=run.record.run_id, item_id=sample.item_id, started_at=span.started_at,
-                model=call.settings.model, provider_route=call.resolved_model, arm=run_arm,
+                model=call.settings.model, provider=call.identity.provider, provider_route=call.resolved_model,
+                arm=run_arm,
                 prompt_tokens=call.usage.input_tokens, cache_write_tokens=cache_write, cache_read_tokens=cache_read,
                 completion_tokens=call.usage.output_tokens, reasoning_tokens=reasoning_tokens(call.usage.raw),
                 cost_usd=call.cost_usd, latency_ms=call.latency_ms,

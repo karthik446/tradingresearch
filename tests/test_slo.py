@@ -232,7 +232,7 @@ def test_the_credits_reading_is_no_data_under_anthropic_or_when_the_read_fails(t
     assert (failed.ok, failed.measured) == (None, "no data: credits read failed (connection refused)")
     monkeypatch.setenv("TR_PROVIDER", "anthropic")
     skipped = slo_check.credits(settings(), read=lambda key: pytest.fail("read the account under anthropic"))
-    assert (skipped.ok, skipped.measured) == (None, "no data: TR_PROVIDER=anthropic has no account endpoint")
+    assert (skipped.ok, skipped.measured) == (None, "no data: provider anthropic has no account endpoint")
 
 
 def test_the_credits_reading_shows_and_turns_the_exit_code_with_no_live_run_yet(tmp_path, monkeypatch, capsys):

@@ -17,6 +17,7 @@ from types import SimpleNamespace
 
 from .. import (analyze as an, daily, grade, journal, providers, reconcile_run, rules, screen, teacher as tc,
                 thesis as th)
+from ..config import openrouter_only
 from ..providers import anthropic, openrouter
 from .common import alpaca_client, edgar_client
 from .reconcile import completed_session
@@ -119,7 +120,7 @@ def cmd_daily(args, cfg) -> None:
     print(f"daily {day}: provider {cfg.provider}, champion {an.DEFAULT_MODEL}{wire}; teachers on openrouter")
     teaching = args.teachers
     if teaching and cfg.provider != "openrouter" and not cfg.openrouter_key:
-        print("teachers skipped: OPENROUTER_API_KEY is not set (teachers run on OpenRouter only)")
+        print(f"teachers skipped: {openrouter_only()}")
         teaching = False
     # the teachers share the champion's client on OpenRouter, as before; under another provider they get their own
     teacher_provider = (provider if cfg.provider == "openrouter" or not paid or not teaching

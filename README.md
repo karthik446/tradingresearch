@@ -144,12 +144,16 @@ Cross-cutting:
 - **Alpaca market data:** `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` (a paper account is enough). `tr` calls
   only Alpaca's market-data host (`DATA_HOST` in `alpaca.py`), never a trading endpoint.
 - **SEC EDGAR:** no key; `TR_SEC_USER_AGENT` carries your name and email, as the SEC asks.
-- **A model provider:** `ANTHROPIC_API_KEY` with `TR_PROVIDER=anthropic`, or `OPENROUTER_API_KEY` with
-  `TR_PROVIDER=openrouter` (the default).
+- **A model key: either one is enough.** `ANTHROPIC_API_KEY` alone runs the model calls on Anthropic (all but the
+  OpenRouter-only steps below); `OPENROUTER_API_KEY` alone, or both keys, runs them on OpenRouter.
+  `TR_PROVIDER=anthropic` or `openrouter` chooses when you have both. Put the key in `.env` (below), which is
+  git-ignored and never committed; `.env` must exist for the commands that call a model (`tr analyze`, `tr thesis`,
+  `tr daily` unless `--dry-run` or `--no-model`, `tr exp run`, `tr grade --judge`). The other commands and `pytest`
+  need no model key.
 - **`OPENROUTER_API_KEY` whatever the provider,** but only for the teachers and the teacher bake-off (`--arm teacher`,
   `tr daily --teachers`), the P1 judge (`tr grade --judge`; the judge, `openai/gpt-6-sol`, is not Claude, so the
-  Anthropic adapter refuses it) and the batch judge (`tr grade --judge --batch`, always OpenRouter). With
-  `TR_PROVIDER=anthropic` and none of those, the OpenRouter key can stay empty.
+  Anthropic adapter refuses it) and the batch judge (`tr grade --judge --batch`, always OpenRouter). With only an
+  Anthropic key and none of those, the OpenRouter key can stay empty.
 
 ### The settings file
 
@@ -161,12 +165,14 @@ the shell. `TR_ENV_FILE=<path>` reads another file instead (the LaunchAgent uses
 |---|---|
 | `APCA_API_KEY_ID`, `APCA_API_SECRET_KEY` | Alpaca bars and news (a paper account is enough) |
 | `TR_SEC_USER_AGENT` | EDGAR: `"Your Name you@example.com"` |
-| `TR_PROVIDER` | who serves the model calls: `openrouter` (default) or `anthropic` (runbook, "Providers") |
-| `OPENROUTER_API_KEY` | model calls when `TR_PROVIDER=openrouter`, and the teachers whatever the provider |
-| `ANTHROPIC_API_KEY` | model calls when `TR_PROVIDER=anthropic` |
+| `TR_PROVIDER` | who serves the model calls: `openrouter` or `anthropic`; empty: picked from the keys (runbook, "Providers") |
+| `OPENROUTER_API_KEY` | model calls on OpenRouter, and the teachers and the judge whatever the provider |
+| `ANTHROPIC_API_KEY` | model calls on Anthropic |
 | `TR_FEED` | `sip` (default) or `iex` |
 
-Only the chosen provider's key is needed; a missing one stops the command with one line naming it.
+With neither key, a command that calls a model stops with one message naming both keys and the file to put them in,
+and listing the commands that work without one. With `TR_PROVIDER` set, a missing key for that provider stops the
+command with one line naming it.
 
 ### What it costs
 

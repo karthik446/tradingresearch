@@ -413,7 +413,7 @@ def test_tr_provider_picks_the_adapter_and_only_its_key_is_needed():
     teacher.close()
     with pytest.raises(SystemExit, match="^ANTHROPIC_API_KEY is not set"):
         make_provider(cfg("anthropic", openrouter="FAKEA"), "champion")
-    with pytest.raises(SystemExit, match="^OPENROUTER_API_KEY is not set"):
+    with pytest.raises(SystemExit, match="^this step runs on OpenRouter only .*OPENROUTER_API_KEY"):
         make_provider(cfg("openrouter", anthropic="FAKEA"), "judge")
 
 

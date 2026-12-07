@@ -126,7 +126,8 @@ total                                                3       7748        3505  $
 def test_tr_usage_without_a_key_prints_the_trace_table_and_a_note(tr_env, capsys):
     main(["usage"])
     assert capsys.readouterr().out == RUN_TABLE + (
-        "OPENROUTER_API_KEY is not set: key usage and the reconcile line are skipped (trace tables only)\n")
+        f"No model API key found in {tr_env} (tr usage needs none): key usage and the reconcile line are skipped "
+        "(trace tables only)\n")
 
 
 def test_tr_usage_with_a_key_ends_with_the_key_line_and_the_reconcile_line(tr_env, monkeypatch, capsys):
@@ -282,12 +283,13 @@ def test_tr_usage_account_without_a_key_or_under_anthropic_writes_no_row(tr_env,
     seen = account_api(monkeypatch, key_data(1.0), {"total_credits": 1.0, "total_usage": 0.0})
     main(["usage", "--account"])
     assert capsys.readouterr().out == RUN_TABLE + (
-        "OPENROUTER_API_KEY is not set: key usage and the reconcile line are skipped (trace tables only)\n")
+        f"No model API key found in {tr_env} (tr usage needs none): key usage and the reconcile line are skipped "
+        "(trace tables only)\n")
     tr_env.write_text(f"OPENROUTER_API_KEY={KEY}\n")
     monkeypatch.setenv("TR_PROVIDER", "anthropic")
     main(["usage", "--account"])
     assert capsys.readouterr().out.splitlines()[-1] == (
-        "TR_PROVIDER=anthropic: Anthropic has no account endpoint, so --account is skipped (no key_reading row)")
+        "provider anthropic: Anthropic has no account endpoint, so --account is skipped (no key_reading row)")
     assert seen == [] and ledger() == []
 
 
@@ -549,7 +551,7 @@ def test_all_dirs_counts_a_ledger_row_whose_scratch_dir_was_deleted_and_names_it
     for view in ("call", "model", "arm"):
         main(["usage", "--by", view, "--all-dirs"])
         out = lines(capsys)
-        assert out[0].startswith(view) and out[-1].startswith("OPENROUTER_API_KEY is not set")
+        assert out[0].startswith(view) and out[-1].startswith("No model API key found in ")
         assert out[-2] == ("1 ledger-only run(s) (run file not found) left out of --by " + view + ": a ledger row has "
                            "no per-call detail; --by run, step, tag or day counts them")
     main(["usage", "--by", "day", "--all-dirs"])  # the ledger-only run's day is its created_at; counted once

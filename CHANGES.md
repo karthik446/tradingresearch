@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- **Either model key is enough.** With `TR_PROVIDER` unset or empty, the keys in the env file pick the provider:
+  `anthropic` when only `ANTHROPIC_API_KEY` is set, `openrouter` otherwise (only its key, both, or neither).
+  OpenRouter stays fully supported and `TR_PROVIDER` still wins. With neither key, a command that calls a model
+  stops with one message that names both keys and the env file and lists the commands that work without one; an
+  OpenRouter-only step (teachers, the judge, the batch judge) says so, and a non-Claude model on Anthropic names the
+  key that can serve it. `tr usage` with only an Anthropic key prints the spend tradingresearch recorded for the calls
+  Anthropic served and points to the Console for the balance, which it never prints. `tr usage --account` and
+  `tr slo --account` say `provider anthropic` (it may come from the keys). `.env.example` leaves `TR_PROVIDER` empty.
+
 - COST-3b (2026-11-18): the OpenRouter account as a reading. `openrouter.key_reading()` / `credits()` (free GETs); `tr usage --account` compares the traced spend since the last `key_reading` ledger row with the key's own counter (a gap over `--alert-usd` $0.025 is re-read 60 s later and alerts only when two reads agree), alerts under `--min-credit-usd` ($1.80 = 3 x the daily budget), exit 1 on either; `tr slo --account` adds a `credits` reading (plain `tr slo` unchanged); a paid `tr daily` on OpenRouter plans the evening silently, reads the balance once before its first paid call and records every paid step `stopped credits: ...` with nothing spent when the balance is under the estimate, and a champion step refused with `insufficient_credits` skips the teacher step. Motivated by the 2026-11-17 W7RefB `BudgetExceeded` run ($1.029382 spent, no result, which a settled key-vs-trace gap would have flagged) and the COST-SPIKE 14:50 addendum (the live run at $0.365 left paid for 7 refused theses while the teacher step kept spending). Runbook "Credits", slo-review and ADR-004 addenda.
 
 - **Week 8 replication result (ADR-011 Amendment 1, "Result (replication)").** The pre-registered second `sonnet`
